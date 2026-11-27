@@ -11,6 +11,11 @@ function contentDate(value?: string): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
+/** Next.js does not XML-escape `images` entries in sitemap.ts, so escape `&` cleanly. */
+function xmlSafeUrl(url: string): string {
+  return url.replace(/&/g, "&amp;");
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rahulshekhawat.dev";
   const allInsights = getAllInsights();
@@ -22,10 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly",
     priority: 0.85,
     images: [
-      ogImageUrl({
-        title: post.title,
-        eyebrow: post.tags[0] ?? "Engineering Insights",
-      }),
+      xmlSafeUrl(
+        ogImageUrl({
+          title: post.title,
+          eyebrow: post.tags[0] ?? "Engineering Insights",
+        })
+      ),
     ],
   }));
 
@@ -34,10 +41,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly",
     priority: 0.85,
     images: [
-      ogImageUrl({
-        title: `${capability.h1} ${capability.h1Accent}`,
-        eyebrow: capability.name,
-      }),
+      xmlSafeUrl(
+        ogImageUrl({
+          title: `${capability.h1} ${capability.h1Accent}`,
+          eyebrow: capability.name,
+        })
+      ),
     ],
   }));
 
@@ -54,33 +63,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: latestInsightDate,
       changeFrequency: "weekly",
       priority: 0.9,
-      images: [ogImageUrl({ title: "Engineering Insights", eyebrow: "Writing" })],
+      images: [xmlSafeUrl(ogImageUrl({ title: "Engineering Insights", eyebrow: "Writing" }))],
     },
     ...insightUrls,
     {
       url: `${baseUrl}/specialization`,
       changeFrequency: "monthly",
       priority: 0.9,
-      images: [ogImageUrl({ title: "Technical focus areas", eyebrow: "Engineering" })],
+      images: [xmlSafeUrl(ogImageUrl({ title: "Technical focus areas", eyebrow: "Engineering" }))],
     },
     ...specializationUrls,
     {
       url: `${baseUrl}/system-design`,
       changeFrequency: "monthly",
       priority: 0.9,
-      images: [ogImageUrl({ title: "Cloud architecture and system design", eyebrow: "Engineering" })],
+      images: [
+        xmlSafeUrl(
+          ogImageUrl({ title: "Cloud architecture and system design", eyebrow: "Engineering" })
+        ),
+      ],
     },
     {
       url: `${baseUrl}/testimonials`,
       changeFrequency: "weekly",
       priority: 0.8,
-      images: [ogImageUrl({ title: "What collaborators say", eyebrow: "Testimonials" })],
+      images: [xmlSafeUrl(ogImageUrl({ title: "What collaborators say", eyebrow: "Testimonials" }))],
     },
     {
       url: `${baseUrl}/contact`,
       changeFrequency: "yearly",
       priority: 0.7,
-      images: [ogImageUrl({ title: "Get in touch", eyebrow: "Contact" })],
+      images: [xmlSafeUrl(ogImageUrl({ title: "Get in touch", eyebrow: "Contact" }))],
     },
   ];
 }
