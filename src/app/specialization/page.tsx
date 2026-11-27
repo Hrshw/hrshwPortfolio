@@ -47,7 +47,7 @@ const collectionSchema = {
 
 export default function SpecializationHubPage() {
   return (
-    <main className="w-full bg-zinc-50 dark:bg-[#030303] text-zinc-900 dark:text-zinc-200 min-h-screen pt-32 pb-32 px-8 md:px-24 transition-colors duration-500">
+    <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen pt-32 pb-28 px-6 md:px-12 overflow-x-clip transition-colors duration-300">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
@@ -93,7 +93,7 @@ export default function SpecializationHubPage() {
               <h2 className="text-2xl font-semibold tracking-tight mb-3 text-zinc-900 dark:text-zinc-100">
                 <Link
                   href={`/specialization/${capability.slug}`}
-                  className="group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"
+                  className="group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors"
                 >
                   {capability.name}
                   <span className="absolute inset-0" />

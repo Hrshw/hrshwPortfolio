@@ -124,9 +124,10 @@ export function constructMetadata({
         en: canonicalUrl,
         'x-default': canonicalUrl,
       },
-      // Feed autodiscovery so readers and aggregators find the RSS feed.
+      // Feed & LLM corpus autodiscovery so readers, aggregators, and AI agents discover structured feeds.
       types: {
         'application/rss+xml': `${siteMetadata.siteUrl}/rss.xml`,
+        'text/plain': `${siteMetadata.siteUrl}/llms.txt`,
       },
     },
     openGraph,

@@ -3,79 +3,71 @@
 import React from "react";
 import { motion } from "framer-motion";
 
-const certifications = [
+const CREDENTIALS = [
   {
     title: "Full-Stack Web Developer",
     issuer: "Udemy",
-    date: "June 2024",
-    link: "#"
+    date: "2024",
+    tag: "Full-Stack",
   },
   {
-    title: "AWS S3 Basics",
+    title: "AWS CloudFront: Multi-Origin S3 Content Delivery",
+    issuer: "Coursera",
+    date: "2023",
+    tag: "AWS Edge",
+  },
+  {
+    title: "AWS S3 Storage & Security Foundations",
     issuer: "Coursera Project Network",
-    date: "September 2023",
-    link: "#"
+    date: "2023",
+    tag: "AWS Cloud",
   },
   {
-    title: "AWS CloudFront: Serve Content from Multiple S3 Buckets",
-    issuer: "Coursera",
-    date: "August 2023",
-    link: "#"
-  },
-  {
-    title: "Configuring Your IDE for Absolute Beginners with AWS Cloud9",
-    issuer: "Coursera",
-    date: "August 2023",
-    link: "#"
-  },
-  {
-    title: "Web Development",
+    title: "Web Development Training",
     issuer: "Certificate of Training",
     date: "2023",
-    link: "#"
+    tag: "Engineering",
   },
-  {
-    title: "Fundamentals of Digital Marketing",
-    issuer: "Google Digital Garage",
-    date: "2023",
-    link: "#"
-  }
 ];
 
 export default function CertificationsSection() {
   return (
-    <section id="section-certifications" className="min-h-[70vh] flex flex-col justify-center px-8 md:px-24 py-32 relative" style={{ zIndex: 10 }}>
+    <section id="section-certifications" className="py-12 px-6 md:px-12 relative z-10">
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="rounded-3xl border border-black/[0.07] dark:border-white/[0.08] bg-white/60 dark:bg-[#0A0B0F]/70 backdrop-blur-xl p-6 sm:p-8 surface-specular"
       >
-        <div className="mb-20 text-center max-w-3xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-4 transition-colors duration-500">
-            Certifications.
-          </h2>
-          <p className="text-zinc-600 dark:text-zinc-500 text-lg md:text-xl font-light tracking-tight transition-colors duration-500">
-            Continuous learning and official recognition of technical proficiencies.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-zinc-500">
+            <span className="text-cyan-600 dark:text-cyan-400 font-semibold">08</span>
+            <span className="w-4 h-px bg-cyan-500/50" aria-hidden="true" />
+            <span>Credentials &amp; Training</span>
+          </div>
+          <span className="font-mono text-[11px] text-zinc-500">
+            Cloud &amp; Full-Stack Foundations
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-          {certifications.map((cert, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              whileHover={{ y: -5 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-black/5 dark:bg-zinc-900/30 backdrop-blur-xl border border-black/5 dark:border-white/5 rounded-2xl p-8 relative group hover:border-black/20 dark:hover:border-white/10 transition-colors duration-500"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {CREDENTIALS.map((cred) => (
+            <div
+              key={cred.title}
+              className="p-4 rounded-2xl border border-black/[0.06] dark:border-white/[0.07] bg-black/[0.02] dark:bg-white/[0.02] hover:border-cyan-500/35 transition-colors flex flex-col justify-between gap-3"
             >
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] opacity-0 group-hover:opacity-100 transition-opacity rounded-t-2xl" />
-              <div className="text-zinc-500 text-xs font-mono uppercase tracking-widest mb-3">{cert.date}</div>
-              <h3 className="text-xl font-medium text-zinc-900 dark:text-zinc-200 mb-2 leading-snug transition-colors duration-500">{cert.title}</h3>
-              <p className="text-zinc-600 dark:text-zinc-500 text-sm transition-colors duration-500">{cert.issuer}</p>
-            </motion.div>
+              <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-zinc-500">
+                <span className="text-cyan-600 dark:text-cyan-400 uppercase">{cred.tag}</span>
+                <span>{cred.date}</span>
+              </div>
+              <div>
+                <h3 className="font-display text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
+                  {cred.title}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1">{cred.issuer}</p>
+              </div>
+            </div>
           ))}
         </div>
       </motion.div>

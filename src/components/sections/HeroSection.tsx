@@ -1,34 +1,93 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { track } from "@vercel/analytics";
+import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
+import Magnetic from "@/components/ui/MagneticButton";
+import InteractiveHeadline from "@/components/hero/InteractiveHeadline";
+import type { HeroSystemKey } from "@/components/3d/HeroSculptureCanvas";
+
+const HeroSculptureCanvas = dynamic(
+  () => import("@/components/3d/HeroSculptureCanvas"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center">
+        <div className="w-44 h-44 rounded-full bg-gradient-to-tr from-cyan-500/20 via-violet-500/15 to-emerald-500/20 blur-2xl animate-pulse" />
+      </div>
+    ),
+  }
+);
 
 interface HeroProps {
-  /** Replaces the descriptive paragraph under the heading. */
   customTagline?: string;
-  /**
-   * Plain-text H1 for pages that need their own target phrase.
-   * The animated name treatment stays reserved for the homepage so that every
-   * other page ships a unique, keyword-bearing <h1> instead of a duplicate.
-   */
   heading?: string;
-  /** Optional second line of a custom heading, rendered in the accent colour. */
   headingAccent?: string;
-  /** Small label above the heading. Defaults to the role line. */
   eyebrow?: string;
 }
 
 const STATS = [
-  { value: "4", label: "SaaS Products Shipped", suffix: "+" },
-  { value: "35", label: "Cloud Cost Reduction", suffix: "%" },
-  { value: "10", label: "M+ Traces Processed", suffix: "+" },
+  { value: "4+", label: "Production SaaS" },
+  { value: "35%", label: "Avg AWS Cost Cut" },
+  { value: "10M+", label: "Traces Processed" },
+  { value: "99.9%", label: "Check Success" },
 ];
 
-const TECH_STACK = ["AWS", "Node.js", "React", "Next.js", "Python", "TypeScript", "MongoDB", "Redis"];
+const HERO_SYSTEMS: {
+  key: HeroSystemKey;
+  name: string;
+  formation: string;
+  metric: string;
+  summary: string;
+  insightHref: string;
+  accentDot: string;
+}[] = [
+  {
+    key: "observyze",
+    name: "Observyze",
+    formation: "NEURAL TRACE LATTICE",
+    metric: "2M+ traces/mo · 0.4ms overhead",
+    summary: "Zero-trust AI observability with local in-memory PII scrubbing & hybrid evals.",
+    insightHref: "/insights/observyze-llm-pipeline-audit",
+    accentDot: "bg-cyan-400",
+  },
+  {
+    key: "pulseguard",
+    name: "PulseGuard",
+    formation: "GLOBAL MERIDIAN RADAR",
+    metric: "500+ endpoints · 99.9% checks",
+    summary: "Event-driven ECS Fargate + BullMQ monitoring with Z-score anomaly filtering.",
+    insightHref: "/insights/pulseguard-realtime-monitoring-anomalies",
+    accentDot: "bg-emerald-400",
+  },
+  {
+    key: "subtrackhub",
+    name: "SubTrackHub",
+    formation: "MULTI-CLOUD STRATUM",
+    metric: "35% avg AWS spend reduction",
+    summary: "Multi-cloud billing telemetry paired with Gemini FinOps optimization plans.",
+    insightHref: "/insights/subtrackhub-cloud-cost-optimization",
+    accentDot: "bg-violet-400",
+  },
+  {
+    key: "env-secret-lock",
+    name: "env-secret-lock",
+    formation: "CIPHER HELIX SHIELD",
+    metric: "AES-256-GCM · 5+ eng teams",
+    summary: "Zero-knowledge local secret manager CLI with Git pre-commit leak protection.",
+    insightHref: "/insights/env-secret-lock-cryptography",
+    accentDot: "bg-amber-400",
+  },
+];
 
-const DEFAULT_EYEBROW = "//Full-Stack & Cloud Engineer · AI-Powered SaaS";
+const DEFAULT_EYEBROW = "Full-Stack · Cloud Infrastructure · AI Systems";
+
+function cleanEyebrow(raw: string): string {
+  return raw.replace(/^\/\/\s*/, "").trim();
+}
 
 export default function HeroSection({
   customTagline,
@@ -36,177 +95,247 @@ export default function HeroSection({
   headingAccent,
   eyebrow = DEFAULT_EYEBROW,
 }: HeroProps) {
-  return (
-    <section className="min-h-screen flex flex-col justify-center items-start px-8 md:px-24 pt-20 relative overflow-hidden" style={{ zIndex: 10 }}>
-      {/* Sophisticated Glows */}
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 bg-[var(--color-primary)]/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-96 h-96 bg-[var(--color-secondary)]/10 rounded-full blur-[120px] pointer-events-none" />
+  const [activeSystem, setActiveSystem] = useState<HeroSystemKey>("observyze");
+  const currentSys = HERO_SYSTEMS.find((s) => s.key === activeSystem) ?? HERO_SYSTEMS[0];
+  const eyebrowText = cleanEyebrow(eyebrow);
 
-      {/* DOM order puts the <h1> first; flex `order` keeps the visual layout. */}
-      <div className="max-w-4xl relative z-10 w-full flex flex-col items-start text-left">
-        {/* Main Heading */}
-        <motion.div
-          className="order-2"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        >
-          {heading ? (
-            <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[1.02] text-zinc-900 dark:text-white">
-              {heading}
-              {headingAccent ? (
-                <>
-                  {" "}
-                  <span className="bg-gradient-to-r from-cyan-500 to-emerald-500 dark:from-cyan-400 dark:to-emerald-400 bg-clip-text text-transparent">
-                    {headingAccent}
-                  </span>
-                </>
-              ) : null}
-            </h1>
-          ) : (
-            <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.95] text-zinc-900 dark:text-white">
-              Rahul Singh Shekhawat.
-              <br />
-              <span
-                className="inline-block transition-all duration-500 cursor-default group/design"
-                onMouseEnter={() => {
-                  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('setDesignMode', { detail: true }));
-                }}
-                onMouseLeave={() => {
-                  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('setDesignMode', { detail: false }));
-                }}
-              >
-                <span className="text-zinc-600 dark:text-zinc-400 group-hover/design:text-transparent group-hover/design:bg-clip-text group-hover/design:bg-gradient-to-r group-hover/design:from-cyan-500 group-hover/design:to-emerald-500 dark:group-hover/design:from-cyan-400 dark:group-hover/design:to-emerald-400 transition-all duration-500">
-                  {['D', 'e', 's', 'i', 'g', 'n', 'i', 'n', 'g'].map((char, i) => {
-                    const rX = Math.round(Math.sin(i * 12.9898) * 800);
-                    const rY = Math.round(Math.cos(i * 78.233) * 800);
-                    const rRot = Math.round(Math.sin(i * 43.11) * 720);
+  // Compact editorial Hero used on /specialization/[slug] sub-pages
+  if (heading) {
+    return (
+      <section className="pt-32 pb-16 px-6 md:px-12 relative z-10">
+        <div className="max-w-5xl">
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400 flex items-center gap-2.5"
+          >
+            <span className="text-cyan-600 dark:text-cyan-400 font-semibold">{"//"}</span>
+            {eyebrowText}
+          </motion.p>
 
-                    return (
-                      <motion.span
-                        key={i}
-                        initial={{ x: rX, y: rY, rotate: rRot, opacity: 0 }}
-                        animate={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-                        transition={{
-                          duration: 1.5,
-                          ease: "circOut",
-                          delay: 0.2 + (Math.abs(Math.sin(i)) * 0.5)
-                        }}
-                        className="inline-block origin-center"
-                      >
-                        {char}
-                      </motion.span>
-                    );
-                  })}
+          <motion.h1
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.035em] leading-[1.04] text-zinc-950 dark:text-white"
+          >
+            {heading}
+            {headingAccent && (
+              <>
+                {" "}
+                <span className="bg-gradient-to-r from-cyan-600 to-emerald-600 dark:from-cyan-400 dark:to-emerald-400 bg-clip-text text-transparent">
+                  {headingAccent}
                 </span>
-                <span className="text-zinc-600 dark:text-zinc-400 group-hover/design:text-transparent group-hover/design:bg-clip-text group-hover/design:bg-gradient-to-r group-hover/design:from-emerald-500 group-hover/design:to-cyan-500 dark:group-hover/design:from-emerald-400 dark:group-hover/design:to-cyan-400 transition-all duration-500"> scalable systems.</span>
-              </span>
-            </h1>
+              </>
+            )}
+          </motion.h1>
+
+          {customTagline && (
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-6 text-lg md:text-xl text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed"
+            >
+              {customTagline}
+            </motion.p>
           )}
-        </motion.div>
+        </div>
+      </section>
+    );
+  }
 
-        {/* Eyebrow — a <p> so the <h1> is the first heading in document order */}
-        <motion.p
-          className="order-1 mb-6 text-zinc-500 dark:text-zinc-500 font-mono text-sm tracking-[0.2em] uppercase"
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <span className="text-[var(--color-primary)] pr-2">{"//"}</span>
-          {eyebrow}
-        </motion.p>
+  // Flagship Homepage Asymmetric Observatory Hero
+  return (
+    <section
+      id="section-hero"
+      className="relative flex items-center pt-24 pb-12 md:pt-28 md:pb-16 px-6 md:px-12 z-10"
+    >
+      <div className="w-full relative border border-slate-900/10 dark:border-white/10 rounded-[2rem] bg-white/95 dark:bg-[#08090E]/90 backdrop-blur-xl surface-specular overflow-hidden">
+        <BlueprintCrosshairs />
 
-        {/* Description */}
-        <motion.p
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="order-3 text-zinc-600 dark:text-zinc-400 text-xl md:text-2xl max-w-3xl leading-relaxed mt-6 mb-10 font-light tracking-tight transition-colors duration-500"
-        >
-          {customTagline || "Full-Stack & Cloud Engineer building scalable SaaS, AI-powered products, and AWS cloud infrastructure. I write about the architecture behind it — serverless patterns, observability, and cloud cost control."}
-        </motion.p>
+        {/* Subtle internal blueprint hairline background */}
+        <div className="absolute inset-0 bg-blueprint-grid opacity-55 pointer-events-none" aria-hidden="true" />
+        <div
+          className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full bg-cyan-500/10 blur-[120px] pointer-events-none"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute -bottom-32 -right-20 w-[440px] h-[440px] rounded-full bg-violet-500/10 blur-[130px] pointer-events-none"
+          aria-hidden="true"
+        />
 
-        {/* Social Proof Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="order-4 flex flex-wrap gap-8 mb-10"
-        >
-          {STATS.map((stat, i) => (
-            <div key={i} className="flex items-baseline gap-2">
-              <span className="text-3xl md:text-4xl font-black text-zinc-900 dark:text-white tracking-tight">
-                {stat.value}
-              </span>
-              <span className="text-lg font-bold text-[var(--color-primary)]">
-                {stat.suffix}
-              </span>
-              <span className="text-sm text-zinc-500 dark:text-zinc-500 font-medium ml-1">
-                {stat.label}
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          {/* LEFT COLUMN (7 cols): Authoritative Engineering Identity */}
+          <div className="lg:col-span-7 p-6 sm:p-9 lg:p-11 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-900/[0.08] dark:border-white/[0.08]">
+            <div>
+              {/* Eyebrow status strip */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-slate-900/[0.1] dark:border-white/[0.1] bg-slate-900/[0.03] dark:bg-white/[0.04] mb-6"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-700 dark:text-zinc-200">
+                  {eyebrowText}
+                </span>
+              </motion.div>
+
+              {/* Main Display H1 — Signature Interactive "Designing scalable systems." */}
+              <InteractiveHeadline />
+
+              {/* Sharp technical summary */}
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-5 text-base sm:text-[17px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl"
+              >
+                {customTagline ||
+                  "Cloud & Full-Stack Engineer building event-driven AWS infrastructure, high-throughput Node.js services, and traceable AI observability platforms — and documenting the real architecture trade-offs behind them."}
+              </motion.p>
+
+              {/* Primary CTAs */}
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-7 flex flex-wrap items-center gap-3"
+              >
+                <Magnetic>
+                  <a
+                    href="#section-projects"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById("section-projects")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-semibold tracking-tight hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-lg shadow-slate-900/15 dark:shadow-white/5"
+                  >
+                    <span>Explore Systems</span>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                    </svg>
+                  </a>
+                </Magnetic>
+
+                <Magnetic>
+                  <Link
+                    href="/insights"
+                    onClick={() => track("cta_click", { cta: "read_insights", location: "hero" })}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-slate-900/15 dark:border-white/15 bg-white dark:bg-white/[0.04] text-zinc-900 dark:text-zinc-200 text-sm font-medium hover:border-cyan-600/60 dark:hover:border-cyan-400/50 hover:text-cyan-700 dark:hover:text-white transition-all"
+                  >
+                    <span>Engineering Writing</span>
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </Link>
+                </Magnetic>
+
+                <a
+                  href="/resume"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track("cta_click", { cta: "download_resume", location: "hero" })}
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-mono text-zinc-700 dark:text-zinc-300 hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Resume.pdf</span>
+                </a>
+              </motion.div>
+            </div>
+
+            {/* Bottom Verified Metric Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 pt-6 border-t border-slate-900/[0.08] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-5"
+            >
+              {STATS.map((stat) => (
+                <div key={stat.label}>
+                  <div className="font-display text-2xl sm:text-[1.75rem] font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
+                    {stat.value}
+                  </div>
+                  <div className="mt-0.5 text-xs font-mono text-zinc-600 dark:text-zinc-400">
+                    {stat.label}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </div>
+
+          {/* RIGHT COLUMN (5 cols): Recessed Studio Stage + 3D Kinetic Singularity + Live System HUD */}
+          <div className="lg:col-span-5 relative flex flex-col justify-between min-h-[420px] lg:min-h-[500px] bg-[radial-gradient(ellipse_at_center,#e4ebf5_0%,#edf2f8_62%,#e2e8f0_100%)] dark:bg-[radial-gradient(ellipse_at_center,#0b101d_0%,#06070c_70%,#040508_100%)]">
+            {/* Top Telemetry Header Overlay */}
+            <div className="relative z-20 flex items-center justify-between px-5 pt-4 pointer-events-none">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-black/65 backdrop-blur-md border border-slate-900/[0.1] dark:border-white/[0.1] font-mono text-[10px] tracking-widest uppercase text-zinc-800 dark:text-zinc-200 shadow-sm">
+                <span className={`w-1.5 h-1.5 rounded-full ${currentSys.accentDot}`} />
+                {currentSys.formation}
+              </div>
+              <span className="font-mono text-[10px] text-slate-600 dark:text-zinc-400 hidden sm:inline">
+                DRAG TO ORBIT · CLICK PULSE
               </span>
             </div>
-          ))}
-        </motion.div>
 
-        {/* Tech Stack Badges */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="order-5 flex flex-wrap gap-2 mb-12"
-        >
-          {TECH_STACK.map((tech) => (
-            <span
-              key={tech}
-              className="px-3 py-1.5 text-xs font-mono font-medium text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-full transition-colors duration-300 hover:border-[var(--color-primary)]/30 hover:text-[var(--color-primary)]"
-            >
-              {tech}
-            </span>
-          ))}
-        </motion.div>
+            {/* Interactive 3D WebGL Sculpture Stage */}
+            <div className="flex-1 min-h-[260px] sm:min-h-[300px] relative">
+              <HeroSculptureCanvas activeSystem={activeSystem} />
+            </div>
 
-        {/* CTAs */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="order-6 flex flex-wrap gap-4 items-center"
-        >
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Link
-              href="/insights"
-              onClick={() => track("cta_click", { cta: "read_insights", location: "hero" })}
-              className="inline-flex items-center gap-3 px-8 py-4 bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold tracking-wide rounded-full hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors duration-300 text-base"
-            >
-              <span>Read the writing</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-            </Link>
-          </motion.div>
+            {/* Docked Interactive System Selector HUD */}
+            <div className="relative z-20 p-4 sm:p-5 border-t border-slate-900/10 dark:border-white/10 bg-white/95 dark:bg-[#090A10]/95 backdrop-blur-xl">
+              {/* Morph pills */}
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                {HERO_SYSTEMS.map((sys) => {
+                  const active = sys.key === activeSystem;
+                  return (
+                    <button
+                      key={sys.key}
+                      type="button"
+                      onClick={() => setActiveSystem(sys.key)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-mono transition-all ${
+                        active
+                          ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold shadow-sm"
+                          : "bg-slate-900/[0.06] dark:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                      }`}
+                    >
+                      {sys.name}
+                    </button>
+                  );
+                })}
+              </div>
 
-          <motion.a
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            href="https://github.com/Hrshw"
-            target="_blank"
-            rel="me noopener noreferrer"
-            onClick={() => track("cta_click", { cta: "github", location: "hero" })}
-            className="inline-flex items-center gap-3 px-8 py-4 bg-transparent border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold tracking-wide rounded-full hover:border-zinc-900 hover:text-zinc-900 dark:hover:border-zinc-400 dark:hover:text-white transition-all duration-300 text-base"
-          >
-            <span>GitHub</span>
-          </motion.a>
-
-          <motion.a
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            href="/resume.pdf"
-            download="Rahul_Singh_Shekhawat_Resume.pdf"
-            onClick={() => track("cta_click", { cta: "download_resume", location: "hero" })}
-            className="inline-flex items-center gap-3 px-8 py-4 bg-transparent border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold tracking-wide rounded-full hover:border-zinc-900 hover:text-zinc-900 dark:hover:border-zinc-400 dark:hover:text-white transition-all duration-300 text-base"
-          >
-            <span>Download Resume</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-          </motion.a>
-        </motion.div>
+              {/* Active system telemetry readout */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-mono text-[11px] text-cyan-700 dark:text-cyan-400 font-semibold">
+                    {currentSys.metric}
+                  </div>
+                  <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed mt-0.5 line-clamp-2">
+                    {currentSys.summary}
+                  </p>
+                </div>
+                <Link
+                  href={currentSys.insightHref}
+                  className="shrink-0 mt-0.5 inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-900/15 dark:border-white/15 bg-white dark:bg-white/[0.04] hover:border-cyan-600 text-zinc-800 dark:text-zinc-200 hover:text-cyan-700 dark:hover:text-cyan-400 transition-colors"
+                  aria-label={`Read engineering insight for ${currentSys.name}`}
+                  title="Read Engineering Insight"
+                >
+                  <svg className="w-3.5 h-3.5 -rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

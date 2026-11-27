@@ -8,20 +8,25 @@ const NAME_MAX = 60;
 const MESSAGE_MAX = 1000;
 
 const inputClass =
-  "w-full px-4 py-3 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-amber-400/60 dark:focus:border-amber-400/50 transition-all duration-300 font-light";
+  "w-full px-4 py-3 bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl text-sm text-zinc-950 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-600 focus:outline-none focus:border-cyan-500/70 dark:focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-500/15 transition-all duration-200";
 
 function Field({
   label,
+  htmlFor,
   error,
   children,
 }: {
   label: string;
+  htmlFor: string;
   error?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tracking-widest uppercase">
+      <label
+        htmlFor={htmlFor}
+        className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 tracking-[0.16em] uppercase"
+      >
         {label}
       </label>
       {children}
@@ -47,7 +52,7 @@ export default function ContactForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [website, setWebsite] = useState(""); // honeypot — humans never see it
+  const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [serverError, setServerError] = useState<string | null>(null);
@@ -82,7 +87,7 @@ export default function ContactForm() {
           name: name.trim(),
           email: email.trim().toLowerCase(),
           message: message.trim(),
-          website, // honeypot
+          website,
           formStartedAt: startedAtRef.current,
         }),
       });
@@ -92,7 +97,7 @@ export default function ContactForm() {
       if (!res.ok) {
         setServerError(
           data.fields
-            ? Object.values(data.fields)[0] as string
+            ? (Object.values(data.fields)[0] as string)
             : (data.error ?? "Something went wrong. Please try again.")
         );
         setStatus("error");
@@ -112,7 +117,7 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
-      {/* Honeypot — hidden from humans, irresistible to bots */}
+      {/* Honeypot */}
       <div className="absolute -left-[9999px] top-auto" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input
@@ -126,7 +131,7 @@ export default function ContactForm() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Field label="Your Name *" error={errors.name}>
+        <Field label="Your Name *" htmlFor="contact-name" error={errors.name}>
           <input
             id="contact-name"
             type="text"
@@ -135,14 +140,14 @@ export default function ContactForm() {
               setName(e.target.value);
               setErrors((p) => ({ ...p, name: "" }));
             }}
-            placeholder="e.g. Elon Musk"
+            placeholder="Alex Chen"
             maxLength={NAME_MAX}
             className={inputClass}
             autoComplete="name"
           />
         </Field>
 
-        <Field label="Email Address *" error={errors.email}>
+        <Field label="Email Address *" htmlFor="contact-email" error={errors.email}>
           <input
             id="contact-email"
             type="email"
@@ -151,7 +156,7 @@ export default function ContactForm() {
               setEmail(e.target.value);
               setErrors((p) => ({ ...p, email: "" }));
             }}
-            placeholder="e.g. elon@spacex.com"
+            placeholder="alex@company.com"
             maxLength={200}
             className={inputClass}
             autoComplete="email"
@@ -159,7 +164,11 @@ export default function ContactForm() {
         </Field>
       </div>
 
-      <Field label={`Message * (${message.length}/${MESSAGE_MAX})`} error={errors.message}>
+      <Field
+        label={`Message * (${message.length}/${MESSAGE_MAX})`}
+        htmlFor="contact-message"
+        error={errors.message}
+      >
         <textarea
           id="contact-message"
           value={message}
@@ -167,7 +176,7 @@ export default function ContactForm() {
             setMessage(e.target.value);
             setErrors((p) => ({ ...p, message: "" }));
           }}
-          placeholder="Tell me about your project, question, or idea..."
+          placeholder="Tell me about the system, architecture question, or note you'd like to share..."
           maxLength={MESSAGE_MAX}
           rows={5}
           className={`${inputClass} resize-none`}
@@ -180,7 +189,7 @@ export default function ContactForm() {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="px-4 py-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-sm text-rose-500 dark:text-rose-400 font-mono"
+            className="px-4 py-3 bg-rose-500/10 border border-rose-500/25 rounded-xl text-xs text-rose-600 dark:text-rose-400 font-mono"
           >
             {serverError}
           </motion.div>
@@ -193,9 +202,9 @@ export default function ContactForm() {
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="px-4 py-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-sm text-emerald-600 dark:text-emerald-400 font-mono"
+            className="px-4 py-3 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-xs text-emerald-700 dark:text-emerald-400 font-mono"
           >
-            ✓ Message sent! I&apos;ll get back to you soon.
+            ✓ Message delivered. I&apos;ll reply soon.
           </motion.div>
         )}
       </AnimatePresence>
@@ -203,21 +212,20 @@ export default function ContactForm() {
       <motion.button
         type="submit"
         disabled={status === "loading"}
-        whileHover={status !== "loading" ? { scale: 1.02 } : {}}
-        whileTap={status !== "loading" ? { scale: 0.97 } : {}}
-        className="px-8 py-4 bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold tracking-wide rounded-full hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 w-full sm:w-auto sm:self-start"
+        whileHover={status !== "loading" ? { scale: 1.015 } : {}}
+        whileTap={status !== "loading" ? { scale: 0.985 } : {}}
+        className="px-7 py-3.5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-semibold tracking-tight rounded-full hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2.5 w-full sm:w-auto sm:self-start"
       >
         {status === "loading" ? (
           <>
-            <motion.span
-              animate={{ rotate: 360 }}
-              transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-              className="inline-block w-4 h-4 border-2 border-white/30 dark:border-black/30 border-t-white dark:border-t-black rounded-full"
-            />
-            Sending…
+            <span className="inline-block w-3.5 h-3.5 border-2 border-white/30 dark:border-black/30 border-t-white dark:border-t-black rounded-full animate-spin" />
+            <span>Sending…</span>
           </>
         ) : (
-          <>Send Message</>
+          <>
+            <span>Send Message</span>
+            <span aria-hidden="true">→</span>
+          </>
         )}
       </motion.button>
     </form>

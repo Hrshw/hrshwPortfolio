@@ -1,127 +1,246 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;600;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@variant dark (&:where(.dark, .dark *));
 
 :root {
-  --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Light Theme — Crisp Cool Architectural Alabaster (Stripe / Apple contrast) */
+  --surface-canvas: #f3f5f9;
+  --surface-elevated: #ffffff;
+  --surface-interactive: #e9edf5;
+  --border-hairline: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
 
-  /* Base Color Palette - Evolutionary Theme */
-  --bg-color: #030408; /* Deep space black */
-  --bg-card: rgba(9, 13, 26, 0.4);
-  --bg-terminal: rgba(6, 10, 20, 0.85);
-  --border-color: rgba(255, 255, 255, 0.08);
-  
-  --color-text: #f3f4f6;
-  --color-muted: #9ca3af;
-  
-  /* Primary and secondary will evolve via JS/Canvas, but we set defaults here */
-  --color-primary: #00f2fe; /* Electric Cyan */
-  --color-primary-rgb: 0, 242, 254;
-  --color-secondary: #a78bfa; /* Violet */
-  --color-accent: #ffffff; /* White energy */
+  --text-primary: #09090b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
 
-  --glow-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
-  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Signature Signal Accent + Semantic Telemetry */
+  --accent-cyan: #0891b2;
+  --accent-cyan-rgb: 8, 145, 178;
+  --accent-emerald: #059669;
+  --accent-amber: #d97706;
+  --accent-violet: #6d28d9;
+
+  --color-primary: #0891b2;
+  --color-primary-rgb: 8, 145, 178;
+  --color-secondary: #6d28d9;
+  --color-accent: #09090b;
+  --bg-color: #f3f5f9;
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-terminal: rgba(9, 11, 18, 0.96);
+  --border-color: rgba(15, 23, 42, 0.1);
+
+  --spotlight-color: rgba(8, 145, 178, 0.08);
+  --spotlight-border: rgba(8, 145, 178, 0.42);
+  --grid-line: rgba(15, 23, 42, 0.055);
 }
 
+.dark {
+  /* Dark Theme — Precision Obsidian Observatory */
+  --surface-canvas: #050507;
+  --surface-elevated: #0b0c12;
+  --surface-interactive: #12141d;
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+
+  --accent-cyan: #22d3ee;
+  --accent-cyan-rgb: 34, 211, 238;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-violet: #a78bfa;
+
+  --color-primary: #22d3ee;
+  --color-primary-rgb: 34, 211, 238;
+  --color-secondary: #a78bfa;
+  --color-accent: #ffffff;
+  --bg-color: #050507;
+  --bg-card: rgba(11, 12, 18, 0.88);
+  --bg-terminal: rgba(7, 9, 14, 0.96);
+  --border-color: rgba(255, 255, 255, 0.09);
+
+  --spotlight-color: rgba(34, 211, 238, 0.11);
+  --spotlight-border: rgba(34, 211, 238, 0.45);
+  --grid-line: rgba(255, 255, 255, 0.045);
 }
 
-html, body {
-  width: 100%;
-  height: 100%;
-  overscroll-behavior: none;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+  }
+
+  code, pre, kbd {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  }
+
+  ::selection {
+    background-color: rgba(var(--accent-cyan-rgb), 0.24);
+    color: var(--text-primary);
+  }
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--bg-color);
-  color: var(--color-text);
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Custom Scrollbar hidden for pure immersion */
 ::-webkit-scrollbar {
-  display: none;
+  width: 6px;
+  height: 6px;
 }
 
-/* Lenis Scroll Styles */
-html.lenis, html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-/* Glassmorphism utilities for HUD elements */
-.glass-hud {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
-  border-radius: 12px;
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.3);
+  border-radius: 9999px;
 }
 
-.glow-text {
-  text-shadow: 0 0 12px rgba(var(--color-primary-rgb), 0.6);
-  color: var(--color-primary);
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--accent-cyan-rgb), 0.55);
 }
 
-/* Fullscreen Canvas Wrapper */
-.canvas-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1; /* Base layer */
-  pointer-events: none; /* Let clicks pass through to HTML unless explicitly caught by R3F */
+.bg-blueprint-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-/* The scroll container needs height to allow scrolling, driving the camera */
-.scroll-container {
+.bg-blueprint-dots {
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Crisp studio card elevation in Light Mode, top-lit obsidian specular in Dark Mode */
+.surface-specular {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px 0 rgba(15, 23, 42, 0.05),
+    0 12px 32px -18px rgba(15, 23, 42, 0.14);
+}
+
+.dark .surface-specular {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 18px 44px -22px rgba(0, 0, 0, 0.85);
+}
+
+/* Cursor-tracked Spotlight Card */
+.spotlight-card {
   position: relative;
-  width: 100%;
-  /* Height is determined by the number of sections we have in 3D. 
-     e.g., 5 sections * 100vh = 500vh */
-  height: 700vh; 
+  --mx: -999px;
+  --my: -999px;
+  --spot-color: var(--spotlight-color);
+  --spot-border: var(--spotlight-border);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--spot-color),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    var(--spot-border),
+    transparent 60%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
   z-index: 2;
-  pointer-events: none; /* We will use Html component from Drei for interactive overlay */
 }
 
-/* HUD Overlay Layer */
-.hud-layer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 100;
-  pointer-events: none; /* Only specific HUD elements should capture pointer events */
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 2rem;
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+  opacity: 1;
 }
 
-.hud-interactive {
-  pointer-events: auto;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Liquid-chrome shimmer gradient for the signature "scalable" hero word */
+.hero-liquid-text {
+  background-image: linear-gradient(
+    110deg,
+    #0891b2 0%,
+    #0284c7 28%,
+    #059669 52%,
+    #0ea5e9 76%,
+    #0891b2 100%
+  );
+  background-size: 220% 100%;
+  animation: liquidTextSweep 5.5s linear infinite;
+}
+
+.dark .hero-liquid-text {
+  background-image: linear-gradient(
+    110deg,
+    #22d3ee 0%,
+    #7dd3fc 24%,
+    #34d399 48%,
+    #a78bfa 74%,
+    #22d3ee 100%
+  );
+  background-size: 220% 100%;
+  animation: liquidTextSweep 5.5s linear infinite;
+}
+
+@keyframes liquidTextSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

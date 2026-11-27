@@ -1,173 +1,300 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
+import { motion } from "framer-motion";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import SectionHeader from "@/components/ui/SectionHeader";
+import type { GitHubTelemetryResponse } from "@/app/api/github/route";
+
+const GlobalEdgeGlobe3D = dynamic(
+  () => import("@/components/3d/GlobalEdgeGlobe3D"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[240px] sm:h-[260px] flex items-center justify-center font-mono text-xs text-zinc-500">
+        Loading 3D Edge Topology...
+      </div>
+    ),
+  }
+);
+
+function LiveISTClock() {
+  const [time, setTime] = useState<string>("--:-- IST");
+
+  useEffect(() => {
+    const update = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setTime(`${formatted} IST`);
+      } catch {
+        setTime("UTC+5:30");
+      }
+    };
+    update();
+    const id = setInterval(update, 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return <span className="tabular-nums">{time}</span>;
+}
 
 export default function AboutSection() {
+  const [gh, setGh] = useState<GitHubTelemetryResponse | null>(null);
+  const [copiedCmd, setCopiedCmd] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/github")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: GitHubTelemetryResponse | null) => {
+        if (active && data) setGh(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const copyCli = async () => {
+    try {
+      await navigator.clipboard.writeText("npx env-secret-lock");
+      setCopiedCmd(true);
+      window.dispatchEvent(new CustomEvent("portfolio-toast", { detail: "Copied: npx env-secret-lock" }));
+      setTimeout(() => setCopiedCmd(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  };
+
   return (
-    <section id="section-about" className="min-h-screen flex flex-col justify-center px-8 md:px-24 py-32 relative" style={{ zIndex: 10 }}>
+    <section id="section-about" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start"
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Left Column: Image & Quick Stats */}
-        <div className="lg:col-span-5 relative group">
-          <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-primary)]/20 to-[var(--color-secondary)]/20 rounded-3xl blur-2xl group-hover:blur-3xl transition-all duration-700 pointer-events-none" />
-          <div className="relative rounded-3xl overflow-hidden border border-black/10 dark:border-white/10 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-xl aspect-[4/5]">
-            <Image 
-              src="/rahul.png" 
-              alt="Rahul Singh Shekhawat" 
-              fill
-              priority 
-              className="object-cover object-center grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-            />
-          </div>
-          
-          <div className="mt-8 grid grid-cols-2 gap-4">
-            <div className="p-6 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-2xl transition-colors duration-500">
-              <div className="text-zinc-500 text-xs font-mono uppercase tracking-widest mb-2">Mindset</div>
-              <div className="text-zinc-800 dark:text-zinc-200 font-medium text-sm space-y-1 transition-colors duration-500">
-                <p>Always Learning.</p>
-                <p>Always Building.</p>
-                <p>Always Exploring.</p>
+        <SectionHeader
+          index="01"
+          eyebrow="Engineering Dossier"
+          title="From whiteboard architecture to production AWS."
+          description="I take systems end-to-end — designing the failure boundaries, writing the typed backend and interface, provisioning the cloud infrastructure as code, and instrumenting what ships."
+        />
+
+        {/* 12-Col Bento Dossier */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Portrait + Live IST Clock (4 cols) */}
+          <SpotlightCard accent="cyan" className="lg:col-span-4 p-4 flex flex-col">
+            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-zinc-900 border border-black/[0.06] dark:border-white/[0.08]">
+              <Image
+                src="/rahul.webp"
+                alt="Rahul Singh Shekhawat"
+                fill
+                sizes="(max-width: 1024px) 100vw, 33vw"
+                className="object-cover object-center grayscale-[15%] hover:grayscale-0 hover:scale-[1.03] transition-all duration-700"
+              />
+              <div className="absolute inset-x-3 bottom-3 px-3.5 py-2.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-between text-white font-mono text-[11px]">
+                <span className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                  Mumbai, India
+                </span>
+                <LiveISTClock />
               </div>
             </div>
-            <div className="p-6 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-2xl transition-colors duration-500">
-              <div className="text-zinc-500 text-xs font-mono uppercase tracking-widest mb-2">Location</div>
-              <div className="text-zinc-800 dark:text-zinc-200 font-medium text-sm transition-colors duration-500">Building from India,<br/>Deploying Worldwide</div>
-            </div>
-          </div>
-        </div>
 
-        {/* Right Column: Bio Content */}
-        <div className="lg:col-span-7 space-y-12">
-          <div>
-            <h2 className="text-4xl md:text-6xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-8 transition-colors duration-500">
-              Hello Visitor,
-            </h2>
-            <div className="space-y-6 text-lg md:text-xl text-zinc-600 dark:text-zinc-400 font-light leading-relaxed transition-colors duration-500">
-              <p>
-                I&apos;m <span className="text-zinc-900 dark:text-white font-medium">Rahul Singh Shekhawat</span>. A Cloud Engineer and Full-Stack Developer who genuinely enjoys turning ideas into real-world products — from AI-powered SaaS platforms and AWS cloud infrastructure to Next.js apps and serverless backends.
-              </p>
-              <p>
-                My journey started with curiosity — understanding how applications work, how systems scale, and how technology can solve real problems. Over time, that curiosity evolved into building production-grade applications, cloud infrastructure, automation systems, and AI-powered tools.
-              </p>
-              <p>
-                I enjoy taking a concept from a simple idea on paper, designing the architecture, writing the code, deploying the infrastructure, and watching it become something people can actually use.
-              </p>
+            <div className="mt-4 px-2 pb-1 flex items-center justify-between text-xs font-mono text-zinc-500">
+              <span>ap-south-1 · Remote Ready</span>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event("open-terminal-drawer"))}
+                className="text-cyan-600 dark:text-cyan-400 hover:underline underline-offset-4"
+              >
+                Open Shell (~)
+              </button>
             </div>
-          </div>
+          </SpotlightCard>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-8 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-3xl transition-colors duration-500">
-              <h3 className="text-zinc-900 dark:text-white font-semibold mb-4 tracking-tight text-xl transition-colors duration-500">Core Interests</h3>
-              <ul className="space-y-4 text-zinc-600 dark:text-zinc-400 font-light transition-colors duration-500">
-                <li><strong className="text-zinc-800 dark:text-zinc-200 font-medium">Cloud Architecture</strong><br/><span className="text-sm">Designing scalable, secure, and reliable infrastructure.</span></li>
-                <li><strong className="text-zinc-800 dark:text-zinc-200 font-medium">Full-Stack Dev</strong><br/><span className="text-sm">Building end-to-end applications with robust backends.</span></li>
-                <li><strong className="text-zinc-800 dark:text-zinc-200 font-medium">Artificial Intelligence</strong><br/><span className="text-sm">Exploring AI systems, observability, and automation.</span></li>
-                <li><strong className="text-zinc-800 dark:text-zinc-200 font-medium">Product Dev</strong><br/><span className="text-sm">Transforming ideas into value-driven products.</span></li>
-              </ul>
-            </div>
-
-            <div className="p-8 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-3xl transition-colors duration-500">
-              <h3 className="text-zinc-900 dark:text-white font-semibold mb-4 tracking-tight text-xl transition-colors duration-500">What Drives Me</h3>
-              <p className="text-zinc-600 dark:text-zinc-400 font-light text-sm mb-4 transition-colors duration-500">
-                I enjoy solving complex challenges, learning new technologies, and continuously improving my craft.
-              </p>
-              <p className="text-zinc-600 dark:text-zinc-400 font-light text-sm mb-4 transition-colors duration-500">
-                Whether it&apos;s optimizing cloud infrastructure, designing architectures, or building monitoring platforms, I love the process of turning problems into solutions.
-              </p>
-              <p className="text-zinc-800 dark:text-zinc-200 font-medium text-sm italic transition-colors duration-500">
-                &quot;Engineering is about understanding people, solving meaningful problems, and building technology that makes an impact.&quot;
-              </p>
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-12 space-y-6"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-8 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-3xl transition-colors duration-500">
-               <h3 className="text-zinc-900 dark:text-white font-semibold mb-4 tracking-tight text-xl transition-colors duration-500">Personality Traits</h3>
-               <div className="flex flex-wrap gap-2.5">
-                 {["Builder", "Curious", "Problem Solver", "Continuous Learner", "Product Thinker", "Technology Enthusiast"].map(trait => (
-                   <span key={trait} className="px-3.5 py-1.5 bg-black/5 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-xs rounded-full border border-black/10 dark:border-white/10 transition-colors duration-500">
-                     {trait}
-                   </span>
-                 ))}
-               </div>
-            </div>
-
-            <div className="p-8 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-3xl transition-colors duration-500">
-               <h3 className="text-zinc-900 dark:text-white font-semibold mb-3 tracking-tight text-xl transition-colors duration-500">GitHub Contributions</h3>
-               <div className="flex items-center gap-4 mb-4">
-                 <div className="text-3xl font-bold text-zinc-900 dark:text-white font-mono">1,200+</div>
-                 <div className="text-xs text-zinc-500 dark:text-zinc-400 font-light">Commits & PRs across cloud systems in the last 12 months</div>
-               </div>
-               {/* Visual Contribution Grid */}
-               <div className="flex gap-[3px] flex-wrap max-w-full overflow-hidden opacity-80 mb-2">
-                 {Array.from({ length: 48 }).map((_, i) => {
-                   const opacity = [0.1, 0.3, 0.6, 0.8, 1.0][(i * 7) % 5];
-                   return (
-                     <span 
-                       key={i} 
-                       className="w-3.5 h-3.5 rounded-sm flex-shrink-0" 
-                       style={{ 
-                         backgroundColor: `rgba(16, 185, 129, ${opacity})`,
-                         border: '1px solid rgba(16, 185, 129, 0.1)'
-                       }} 
-                     />
-                   );
-                 })}
-               </div>
-               <div className="text-[10px] text-zinc-500 font-mono flex justify-between">
-                 <span>Less active</span>
-                 <span>More active</span>
-               </div>
-            </div>
-          </div>
-
-          <div className="p-8 bg-black/5 dark:bg-zinc-900/40 backdrop-blur-md border border-black/5 dark:border-white/5 rounded-3xl transition-colors duration-500 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <span className="text-zinc-500 font-mono text-[10px] uppercase tracking-wider">Featured Open Source Project</span>
-                <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-md font-mono text-[9px] uppercase">NPM CLI Utility</span>
+          {/* Narrative + Engineering Principles (8 cols) */}
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            <SpotlightCard accent="cyan" className="p-7 sm:p-8 flex-1">
+              <div className="space-y-4 text-base sm:text-[17px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <p>
+                  I&apos;m{" "}
+                  <strong className="text-zinc-950 dark:text-white font-semibold">
+                    Rahul Singh Shekhawat
+                  </strong>
+                  , a Cloud &amp; Full-Stack Engineer focused on event-driven AWS systems, high-throughput Node.js services, and production AI observability.
+                </p>
+                <p>
+                  My work sits at the boundary where software meets infrastructure: keeping ingestion decoupled from processing with queues, turning silent LLM reasoning failures into inspectable trace trees, and treating cloud spend as a continuous engineering metric rather than a quarterly surprise.
+                </p>
+                <p className="font-mono text-xs sm:text-[13px] text-zinc-800 dark:text-zinc-200 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
+                  &ldquo;Engineering is about understanding failure modes early, solving meaningful problems, and shipping systems people can rely on.&rdquo;
+                </p>
               </div>
-              <h4 className="text-2xl font-bold text-zinc-900 dark:text-white tracking-tight">
-                <a 
-                  href="https://github.com/Hrshw/env-secret-lock" 
-                  target="_blank" 
+
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {[
+                  {
+                    title: "Infrastructure as Code",
+                    body: "Reproducible AWS CDK & Serverless stacks deployed via CI — never hand-clicked consoles.",
+                  },
+                  {
+                    title: "Observability by Default",
+                    body: "Structured spans, moving Z-score baselines, and circuit breakers designed in from day one.",
+                  },
+                  {
+                    title: "Typed End-to-End",
+                    body: "Shared TypeScript contracts paired with strict runtime validation and zero-trust boundaries.",
+                  },
+                  {
+                    title: "FinOps Discipline",
+                    body: "Every architectural choice weighed against latency, failure blast radius, and cloud bill.",
+                  },
+                ].map((pillar) => (
+                  <div
+                    key={pillar.title}
+                    className="p-4 rounded-2xl bg-black/[0.025] dark:bg-white/[0.025] border border-black/[0.05] dark:border-white/[0.06]"
+                  >
+                    <div className="font-display text-sm font-semibold text-zinc-950 dark:text-white">
+                      {pillar.title}
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      {pillar.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </SpotlightCard>
+          </div>
+
+          {/* 3D Global Edge Deployment Globe (5 cols) */}
+          <SpotlightCard accent="emerald" className="lg:col-span-5 p-6 flex flex-col justify-between overflow-hidden">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
+                  Global Cloud Footprint
+                </div>
+                <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-white mt-0.5">
+                  Building from India, Deploying Worldwide
+                </h3>
+              </div>
+              <span className="font-mono text-[10px] text-zinc-500 shrink-0">DRAG 3D</span>
+            </div>
+
+            <div className="my-1">
+              <GlobalEdgeGlobe3D />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/[0.06] dark:border-white/[0.06] font-mono text-[10px] text-zinc-500">
+              <span>Origin: Mumbai (ap-south-1)</span>
+              <span className="text-cyan-600 dark:text-cyan-400">
+                us-east-1 · eu-central-1 · ap-southeast-1
+              </span>
+            </div>
+          </SpotlightCard>
+
+          {/* Real Live GitHub Telemetry & Open Source Spotlight (7 cols) */}
+          <SpotlightCard accent="amber" className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    GitHub Telemetry · @Hrshw
+                    {gh?.source === "live" && (
+                      <span className="text-emerald-600 dark:text-emerald-400">(LIVE)</span>
+                    )}
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-zinc-950 dark:text-white mt-1">
+                    Open Source &amp; Recent Repositories
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-4 font-mono text-xs">
+                  <div className="text-right">
+                    <div className="text-zinc-950 dark:text-white font-bold tabular-nums">
+                      1,200+
+                    </div>
+                    <div className="text-[10px] text-zinc-500">12m commits</div>
+                  </div>
+                  {gh && (
+                    <div className="text-right pl-4 border-l border-black/10 dark:border-white/10">
+                      <div className="text-zinc-950 dark:text-white font-bold tabular-nums">
+                        {gh.publicRepos}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">public repos</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Live / Recent Repos List */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {(gh?.recentRepos ?? []).slice(0, 3).map((repo) => (
+                  <a
+                    key={repo.name}
+                    href={repo.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group p-3.5 rounded-2xl bg-black/[0.025] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07] hover:border-cyan-500/40 transition-colors flex flex-col justify-between gap-2"
+                  >
+                    <div>
+                      <div className="font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 truncate">
+                        {repo.name}
+                      </div>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
+                        {repo.description || "Production code & engineering tooling."}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+                      <span>{repo.language || "TypeScript"}</span>
+                      <span>↗</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* Featured NPM CLI Copy Card */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-zinc-950 text-zinc-100 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
+                    Featured Open Source · npm CLI
+                  </span>
+                </div>
+                <a
+                  href="https://github.com/Hrshw/env-secret-lock"
+                  target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-blue-500 dark:hover:text-blue-400 transition-colors"
+                  className="font-display text-base font-semibold hover:text-cyan-400 transition-colors"
                 >
                   Hrshw/env-secret-lock
                 </a>
-              </h4>
-              <p className="text-zinc-600 dark:text-zinc-400 text-sm font-light max-w-2xl leading-relaxed">
-                A fast, local-first developer environment secret manager CLI with Git protection pre-commit hook and in-memory process environment execution. AES-256-GCM symmetric encryption prevents raw API keys from being leaked or committed.
-              </p>
-            </div>
-            <div className="flex items-center gap-4 flex-shrink-0">
-              <a 
-                href="https://github.com/Hrshw/env-secret-lock" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="px-6 py-3.5 bg-zinc-900 dark:bg-white text-white dark:text-black rounded-full font-medium text-xs tracking-tight hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"
+                <p className="text-xs text-zinc-400 mt-0.5">
+                  AES-256-GCM local secret vault + Git pre-commit leak protection.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={copyCli}
+                className="shrink-0 inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 font-mono text-xs text-cyan-300 transition-colors"
               >
-                View Repository
-              </a>
+                <span>$ npx env-secret-lock</span>
+                <span className="text-[10px] text-zinc-400">{copiedCmd ? "✓" : "Copy"}</span>
+              </button>
             </div>
-          </div>
+          </SpotlightCard>
+        </div>
       </motion.div>
     </section>
   );

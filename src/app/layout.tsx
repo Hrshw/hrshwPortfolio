@@ -1,24 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import HUDHeader from "@/components/HUDHeader";
 import Footer from "@/components/Footer";
+import GlobalCommandLayer from "@/components/GlobalCommandLayer";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { constructMetadata } from "@/lib/metadata";
+import { getAllInsights } from "@/lib/insights";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = constructMetadata();
 
-// Matches the page background in each theme so mobile browser chrome blends in.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#030303" },
+    { media: "(prefers-color-scheme: dark)", color: "#050507" },
   ],
 };
 
@@ -27,16 +44,26 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const insightsIndex = getAllInsights().map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    date: post.date,
+    tags: post.tags,
+  }));
+
   return (
-    <html lang="en" suppressHydrationWarning className={inter.className}>
-      <body className="bg-white dark:bg-[#030303] text-zinc-900 dark:text-zinc-200 transition-colors duration-500">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-[var(--surface-canvas)] text-[var(--text-primary)] font-sans antialiased transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <HUDHeader />
           {children}
           <Footer />
+          <GlobalCommandLayer insights={insightsIndex} />
         </ThemeProvider>
-        {/* First-party, cookie-free page + event analytics. Served from
-            /_vercel/* so it satisfies the Content-Security-Policy above. */}
         <Analytics />
       </body>
     </html>

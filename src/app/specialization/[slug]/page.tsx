@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import HeroSection from "@/components/sections/HeroSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
-import StructuredData from "@/components/seo/StructuredData";
 import { capabilities, getCapability } from "@/lib/capabilities";
 import { getInsightCards } from "@/lib/insights";
 import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
@@ -64,30 +63,50 @@ export default async function SpecializationPage({ params }: PageProps) {
     ],
   };
 
-  const webPageSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    '@id': `${pageUrl}#page`,
-    url: pageUrl,
-    name: capability.title,
-    description: capability.metaDescription,
-    inLanguage: 'en-US',
-    isPartOf: { '@id': `${siteMetadata.siteUrl}/#website` },
-    author: { '@id': `${siteMetadata.siteUrl}/#person` },
-    about: { '@type': 'Thing', name: capability.name },
-    breadcrumb,
+  const faqEntities = capability.approach.map((section) => ({
+    "@type": "Question",
+    name: `How do you approach ${section.heading.toLowerCase()} in ${capability.name}?`,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: section.body,
+    },
+  }));
+
+  const graphSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${pageUrl}#page`,
+        url: pageUrl,
+        headline: `${capability.h1} ${capability.h1Accent}`,
+        name: capability.title,
+        description: capability.metaDescription,
+        abstract: capability.summary,
+        proficiencyLevel: "Expert",
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+        author: { "@id": `${siteMetadata.siteUrl}/#person` },
+        about: { "@type": "Thing", name: capability.name },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", ".aeo-lead"],
+        },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: faqEntities,
+      },
+      breadcrumb,
+    ],
   };
 
   return (
-    <main className="w-full bg-zinc-50 dark:bg-[#030303] text-zinc-900 dark:text-zinc-200 selection:bg-zinc-800 selection:text-white min-h-screen relative overflow-hidden transition-colors duration-500">
-      <StructuredData />
+    <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen relative overflow-x-clip transition-colors duration-300">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(webPageSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(graphSchema) }}
       />
 
       {/* 3D background */}
@@ -104,7 +123,7 @@ export default async function SpecializationPage({ params }: PageProps) {
           customTagline={capability.summary}
         />
 
-        <div className="px-8 md:px-24 pb-32">
+        <div className="px-6 md:px-12 pb-24">
           {/* Visible breadcrumb trail, matching the BreadcrumbList schema above */}
           <nav aria-label="Breadcrumb" className="mb-10">
             <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-500">
@@ -130,20 +149,23 @@ export default async function SpecializationPage({ params }: PageProps) {
           </nav>
 
           {/* Lead paragraph */}
-          <div className="bg-black/5 dark:bg-zinc-900/30 backdrop-blur-xl border border-black/5 dark:border-white/5 rounded-3xl p-8 md:p-10 transition-colors duration-500">
-            <p className="text-zinc-700 dark:text-zinc-300 text-lg md:text-xl font-light leading-relaxed max-w-4xl">
+          <div className="aeo-lead bg-white/95 dark:bg-[#0A0B10]/90 backdrop-blur-xl border border-slate-900/10 dark:border-white/10 rounded-3xl p-8 md:p-10 transition-colors duration-300 surface-specular">
+            <p className="text-zinc-800 dark:text-zinc-200 text-lg md:text-xl leading-relaxed max-w-4xl">
               {capability.intro}
             </p>
           </div>
 
-          {/* Approach */}
-          <div className="mt-20 space-y-14">
+          {/* Visible Q&A Engineering Breakdown (mirrors FAQPage JSON-LD 1:1 for AEO/GEO) */}
+          <div className="mt-16 space-y-10">
             {capability.approach.map((section) => (
-              <section key={section.heading}>
-                <h2 className="text-3xl md:text-4xl font-bold tracking-tighter text-zinc-900 dark:text-white mb-5 transition-colors duration-500">
+              <section key={section.heading} className="border-l-2 border-cyan-500/40 pl-6">
+                <p className="font-mono text-xs text-cyan-700 dark:text-cyan-400 mb-1.5">
+                  Q: How do you approach {section.heading.toLowerCase()} in {capability.name}?
+                </p>
+                <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white mb-3">
                   {section.heading}
                 </h2>
-                <p className="text-zinc-600 dark:text-zinc-400 text-lg leading-relaxed font-light max-w-4xl transition-colors duration-500">
+                <p className="text-zinc-700 dark:text-zinc-300 text-base md:text-lg leading-relaxed max-w-4xl">
                   {section.body}
                 </p>
               </section>
@@ -222,7 +244,7 @@ export default async function SpecializationPage({ params }: PageProps) {
                   >
                     <span className="block font-mono text-xs text-zinc-500 mb-3">{post.date}</span>
                     <h3 className="text-lg font-semibold tracking-tight mb-3 text-zinc-900 dark:text-zinc-100">
-                      <Link href={`/insights/${post.slug}`} className="group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                      <Link href={`/insights/${post.slug}`} className="group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors">
                         {post.title}
                         <span className="absolute inset-0" />
                       </Link>

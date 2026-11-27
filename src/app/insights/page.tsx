@@ -1,37 +1,49 @@
-import React from 'react';
-import Link from 'next/link';
-import { getAllInsights } from '@/lib/insights';
-import { capabilities } from '@/lib/capabilities';
-import { constructMetadata, ogImageUrl, siteMetadata } from '@/lib/metadata';
+import React, { Suspense } from "react";
+import Link from "next/link";
+import { getAllInsights, getInsightBySlugOrNull } from "@/lib/insights";
+import { capabilities } from "@/lib/capabilities";
+import { readingTimeMinutes } from "@/lib/markdown-toc";
+import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import InsightsBrowser from "@/components/insights/InsightsBrowser";
 
 export const metadata = constructMetadata({
-  title: 'Engineering Insights | Rahul Singh Shekhawat',
+  title: "Engineering Insights | Rahul Singh Shekhawat",
   description:
-    'Technical deep dives into cloud architecture, system design breakdowns, AWS serverless patterns, Node.js performance, and AI engineering — from real production builds.',
-  path: '/insights',
-  image: ogImageUrl({ title: 'Engineering Insights', eyebrow: 'Writing' }),
+    "Technical deep dives into cloud architecture, system design breakdowns, AWS serverless patterns, Node.js performance, and AI engineering — from real production builds.",
+  path: "/insights",
+  image: ogImageUrl({ title: "Engineering Insights", eyebrow: "Writing" }),
 });
 
 export default function InsightsPage() {
-  const insights = getAllInsights();
+  const insights = getAllInsights().map((item) => {
+    const full = getInsightBySlugOrNull(item.slug);
+    return {
+      slug: item.slug,
+      title: item.title,
+      date: item.date,
+      summary: item.summary,
+      tags: item.tags,
+      minutes: full ? readingTimeMinutes(full.content) : 5,
+    };
+  });
 
   const collectionSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    '@id': `${siteMetadata.siteUrl}/insights#collection`,
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${siteMetadata.siteUrl}/insights#collection`,
     url: `${siteMetadata.siteUrl}/insights`,
-    name: 'Engineering Insights',
+    name: "Engineering Insights",
     description:
-      'Technical write-ups on cloud architecture, serverless patterns, Node.js performance, and AI engineering.',
-    inLanguage: 'en-US',
-    isPartOf: { '@id': `${siteMetadata.siteUrl}/#website` },
-    author: { '@id': `${siteMetadata.siteUrl}/#person` },
+      "Technical write-ups on cloud architecture, serverless patterns, Node.js performance, and AI engineering.",
+    inLanguage: "en-US",
+    isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+    author: { "@id": `${siteMetadata.siteUrl}/#person` },
     mainEntity: {
-      '@type': 'ItemList',
-      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      "@type": "ItemList",
+      itemListOrder: "https://schema.org/ItemListOrderDescending",
       numberOfItems: insights.length,
       itemListElement: insights.map((insight, index) => ({
-        '@type': 'ListItem',
+        "@type": "ListItem",
         position: index + 1,
         url: `${siteMetadata.siteUrl}/insights/${insight.slug}`,
         name: insight.title,
@@ -40,16 +52,16 @@ export default function InsightsPage() {
   };
 
   const breadcrumb = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: siteMetadata.siteUrl },
-      { '@type': 'ListItem', position: 2, name: 'Engineering Insights', item: `${siteMetadata.siteUrl}/insights` },
+      { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
+      { "@type": "ListItem", position: 2, name: "Engineering Insights", item: `${siteMetadata.siteUrl}/insights` },
     ],
   };
 
   return (
-    <main className="w-full bg-zinc-50 dark:bg-[#030303] text-zinc-900 dark:text-zinc-200 min-h-screen pt-32 pb-32 px-8 md:px-24">
+    <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen pt-32 pb-28 px-6 md:px-12 overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
@@ -59,11 +71,11 @@ export default function InsightsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
       />
 
-      <div className="max-w-4xl mx-auto">
-        <nav aria-label="Breadcrumb" className="mb-10">
+      <div className="max-w-5xl mx-auto">
+        <nav aria-label="Breadcrumb" className="mb-8">
           <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-500">
             <li>
-              <Link href="/" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              <Link href="/" className="hover:text-zinc-950 dark:hover:text-white transition-colors">
                 Home
               </Link>
             </li>
@@ -74,39 +86,39 @@ export default function InsightsPage() {
           </ol>
         </nav>
 
-        <h1 className="text-5xl font-bold tracking-tight mb-4">Engineering Insights</h1>
-        <p className="text-zinc-600 dark:text-zinc-400 text-lg mb-6">
-          Deep dives into system architectures, complex bug fixes, and lessons learned while
-          building scalable software.
+        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-[-0.035em] mb-4">
+          Engineering Insights.
+        </h1>
+        <p className="text-zinc-600 dark:text-zinc-400 text-lg max-w-2xl mb-6 leading-relaxed">
+          Deep dives into cloud topologies, production bottlenecks, cryptography, and AI observability from shipped systems.
         </p>
 
-        <div className="flex flex-wrap items-center gap-4 text-sm font-mono mb-10">
+        <div className="flex flex-wrap items-center gap-4 text-xs font-mono mb-10">
           <a
             href="/rss.xml"
-            className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
+            className="text-cyan-600 dark:text-cyan-400 hover:underline underline-offset-4"
           >
             RSS feed
           </a>
           <span className="text-zinc-400 dark:text-zinc-600" aria-hidden="true">•</span>
           <Link
             href="/specialization"
-            className="text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition-colors"
+            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors"
           >
             Technical focus areas
           </Link>
         </div>
 
-        {/* Browse by focus area — crawlable links that keep the cluster connected */}
-        <section className="mb-16">
-          <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-4">
+        <section className="mb-12">
+          <h2 className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500 mb-3.5">
             Browse by focus area
           </h2>
-          <ul className="flex flex-wrap gap-3">
+          <ul className="flex flex-wrap gap-2">
             {capabilities.map((capability) => (
               <li key={capability.slug}>
                 <Link
                   href={`/specialization/${capability.slug}`}
-                  className="inline-flex items-center px-4 py-2 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-full text-sm text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-white transition-colors duration-300"
+                  className="inline-flex items-center px-3.5 py-1.5 bg-black/[0.03] dark:bg-white/[0.04] border border-black/[0.08] dark:border-white/[0.08] rounded-full text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
                 >
                   {capability.name}
                 </Link>
@@ -115,33 +127,9 @@ export default function InsightsPage() {
           </ul>
         </section>
 
-        <div className="space-y-12">
-          {insights.map((insight) => (
-            <article key={insight.slug} className="group relative border-l-2 border-zinc-200 dark:border-zinc-800 pl-6 hover:border-zinc-500 dark:hover:border-zinc-500 transition-colors">
-              <time dateTime={insight.date} className="text-sm font-mono text-zinc-500 mb-2 block">
-                {insight.date}
-              </time>
-              <h2 className="text-2xl font-semibold mb-3 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                <Link href={`/insights/${insight.slug}`}>
-                  {insight.title}
-                  <span className="absolute inset-0"></span>
-                </Link>
-              </h2>
-              <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                {insight.summary}
-              </p>
-              {insight.tags && (
-                <div className="flex gap-2 mt-4 flex-wrap">
-                  {insight.tags.map(tag => (
-                    <span key={tag} className="text-xs bg-zinc-100 dark:bg-zinc-800 px-2 py-1 rounded-md text-zinc-600 dark:text-zinc-300">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
+        <Suspense fallback={<div className="py-10 font-mono text-xs text-zinc-500">Loading articles…</div>}>
+          <InsightsBrowser items={insights} />
+        </Suspense>
       </div>
     </main>
   );

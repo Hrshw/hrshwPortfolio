@@ -1,17 +1,10 @@
-import { MetadataRoute } from 'next';
-import { getAllInsights } from '@/lib/insights';
-import { capabilities } from '@/lib/capabilities';
+import { MetadataRoute } from "next";
+import { getAllInsights } from "@/lib/insights";
+import { capabilities } from "@/lib/capabilities";
+import { ogImageUrl } from "@/lib/metadata";
 
-export const dynamic = 'force-static';
+export const dynamic = "force-static";
 
-// ---------------------------------------------------------------------------
-// Sitemap
-//
-// Previously every entry carried `lastModified: new Date()`, so all 21 URLs
-// reported the same build timestamp and the signal was worthless. Posts now
-// report their real publication/update date from frontmatter; pages with no
-// meaningful modification date simply omit the field rather than fake it.
-// ---------------------------------------------------------------------------
 function contentDate(value?: string): string | undefined {
   if (!value) return undefined;
   const date = new Date(value);
@@ -19,55 +12,75 @@ function contentDate(value?: string): string | undefined {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rahulshekhawat.dev';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rahulshekhawat.dev";
+  const allInsights = getAllInsights();
+  const latestInsightDate = contentDate(allInsights[0]?.updated ?? allInsights[0]?.date);
 
-  const insightUrls: MetadataRoute.Sitemap = getAllInsights().map((post) => ({
+  const insightUrls: MetadataRoute.Sitemap = allInsights.map((post) => ({
     url: `${baseUrl}/insights/${post.slug}`,
     lastModified: contentDate(post.updated ?? post.date),
-    changeFrequency: 'yearly',
-    priority: 0.8,
+    changeFrequency: "monthly",
+    priority: 0.85,
+    images: [
+      ogImageUrl({
+        title: post.title,
+        eyebrow: post.tags[0] ?? "Engineering Insights",
+      }),
+    ],
   }));
 
   const specializationUrls: MetadataRoute.Sitemap = capabilities.map((capability) => ({
     url: `${baseUrl}/specialization/${capability.slug}`,
-    changeFrequency: 'monthly',
+    changeFrequency: "monthly",
     priority: 0.85,
+    images: [
+      ogImageUrl({
+        title: `${capability.h1} ${capability.h1Accent}`,
+        eyebrow: capability.name,
+      }),
+    ],
   }));
 
   return [
     {
       url: baseUrl,
-      changeFrequency: 'monthly',
+      lastModified: latestInsightDate,
+      changeFrequency: "weekly",
       priority: 1,
-      images: [`${baseUrl}/og-image.png`, `${baseUrl}/rahul.png`],
+      images: [`${baseUrl}/og-image.png`, `${baseUrl}/rahul.webp`],
     },
     {
       url: `${baseUrl}/insights`,
-      changeFrequency: 'weekly',
+      lastModified: latestInsightDate,
+      changeFrequency: "weekly",
       priority: 0.9,
-      images: [`${baseUrl}/og?title=Engineering%20Insights&eyebrow=Writing`],
+      images: [ogImageUrl({ title: "Engineering Insights", eyebrow: "Writing" })],
     },
     ...insightUrls,
     {
       url: `${baseUrl}/specialization`,
-      changeFrequency: 'monthly',
+      changeFrequency: "monthly",
       priority: 0.9,
+      images: [ogImageUrl({ title: "Technical focus areas", eyebrow: "Engineering" })],
     },
     ...specializationUrls,
     {
       url: `${baseUrl}/system-design`,
-      changeFrequency: 'monthly',
+      changeFrequency: "monthly",
       priority: 0.9,
+      images: [ogImageUrl({ title: "Cloud architecture and system design", eyebrow: "Engineering" })],
     },
     {
       url: `${baseUrl}/testimonials`,
-      changeFrequency: 'weekly',
+      changeFrequency: "weekly",
       priority: 0.8,
+      images: [ogImageUrl({ title: "What collaborators say", eyebrow: "Testimonials" })],
     },
     {
       url: `${baseUrl}/contact`,
-      changeFrequency: 'yearly',
+      changeFrequency: "yearly",
       priority: 0.7,
+      images: [ogImageUrl({ title: "Get in touch", eyebrow: "Contact" })],
     },
   ];
 }

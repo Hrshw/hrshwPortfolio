@@ -3,6 +3,7 @@ import Link from "next/link";
 import TestimonialsInteractive from "@/components/feedback/TestimonialsInteractive";
 import { getApprovedFeedback } from "@/lib/feedback";
 import { hasRedis } from "@/lib/store";
+import { siteMetadata } from "@/lib/metadata";
 
 // ---------------------------------------------------------------------------
 // /testimonials
@@ -26,9 +27,38 @@ export const revalidate = 120;
 
 export default async function TestimonialsPage() {
   const initialFeedbacks = hasRedis ? await getApprovedFeedback() : undefined;
+  const pageUrl = `${siteMetadata.siteUrl}/testimonials`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#page`,
+        url: pageUrl,
+        name: "Developer Testimonials — Rahul Singh Shekhawat",
+        description:
+          "Verified notes from engineers, founders, and collaborators on building cloud and full-stack software with Rahul Singh Shekhawat.",
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+        about: { "@id": `${siteMetadata.siteUrl}/#person` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
+          { "@type": "ListItem", position: 2, name: "Testimonials", item: pageUrl },
+        ],
+      },
+    ],
+  };
 
   return (
-    <main className="w-full bg-zinc-50 dark:bg-[#030303] text-zinc-900 dark:text-zinc-200 min-h-screen relative overflow-hidden transition-colors duration-500">
+    <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen relative overflow-x-clip transition-colors duration-300">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Background mesh */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.1),rgba(255,255,255,0))]" />

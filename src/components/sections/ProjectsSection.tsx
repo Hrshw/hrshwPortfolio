@@ -1,137 +1,262 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import SectionHeader from "@/components/ui/SectionHeader";
+import {
+  ObservyzeTraceDemo,
+  PulseGuardWaveformDemo,
+  SubTrackHubFinOpsDemo,
+  EnvSecretLockCliDemo,
+} from "@/components/projects/ProjectDemos";
 
-const projects = [
+interface FlagshipProject {
+  id: string;
+  title: string;
+  category: string;
+  metricBadge: string;
+  description: string;
+  tech: string[];
+  accent: "cyan" | "emerald" | "violet" | "amber";
+  colSpan: string;
+  liveUrl?: string;
+  liveLabel?: string;
+  insightLink: string;
+  archTab?: "pulseguard" | "observyze" | "subtrackhub";
+  demo: React.ReactNode;
+}
+
+const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
-    title: "PulseGuard",
-    category: "AI-Powered Server & Website Monitoring",
-    description: "A real-time monitoring platform for websites and servers featuring uptime tracking, DNS monitoring, SSL expiry alerts, and AI-driven insights for anomaly detection. Monitors 500+ endpoints with 99.9% check success and sub-second alert latency.",
-    tech: ["Node.js", "Python", "Redis", "React", "AWS"],
-    color: "from-blue-500/20 to-cyan-500/0",
-    colSpan: "md:col-span-2",
-    link: "#",
-    insightLink: "/insights/pulseguard-realtime-monitoring-anomalies"
-  },
-  {
+    id: "observyze",
     title: "Observyze",
     category: "AI Observability & Governance Platform",
-    description: "Enterprise-grade AI observability platform with a Zero-Trust/GDPR-compliant architecture. Features local in-memory PII scrubbing and direct proxy bypass. Processes 2M+ traces/month, reducing debugging cycles by 70%.",
-    tech: ["Next.js", "Node.js", "Security / Compliance", "Cloud Architecture"],
-    color: "from-indigo-500/20 to-blue-500/0",
-    colSpan: "md:col-span-1",
-    link: "https://observyze.com",
-    insightLink: "/insights/observyze-llm-pipeline-audit"
+    metricBadge: "2M+ traces/mo · -70% debug time",
+    description:
+      "Enterprise-grade AI observability platform with Zero-Trust GDPR architecture. Performs local in-memory PII scrubbing with direct proxy bypass and runs a 4-layer hybrid hallucination evaluator.",
+    tech: ["Next.js", "Node.js", "MongoDB Atlas", "DynamoDB", "Zero-Trust PII"],
+    accent: "cyan",
+    colSpan: "lg:col-span-7",
+    liveUrl: "https://observyze.com",
+    liveLabel: "observyze.com",
+    insightLink: "/insights/observyze-llm-pipeline-audit",
+    archTab: "observyze",
+    demo: <ObservyzeTraceDemo />,
   },
   {
-    title: "Env Secret Lock",
-    category: "Developer Tool",
-    description: "A developer environment Secret Manager that solves the problem of secret sprawl. Secures secrets locally with zero-overhead AES-256-GCM. Active in production across 5+ engineering teams.",
-    tech: ["CLI", "Cryptography", "Node.js"],
-    color: "from-yellow-500/20 to-amber-500/0",
-    colSpan: "md:col-span-1",
-    link: "https://github.com/Hrshw/env-secret-lock",
-    insightLink: "/insights/env-secret-lock-cryptography"
+    id: "pulseguard",
+    title: "PulseGuard",
+    category: "Event-Driven Monitoring Engine",
+    metricBadge: "500+ endpoints · 99.9% checks",
+    description:
+      "Real-time uptime, DNS, and SSL/TLS inspection engine built on AWS ECS Fargate, BullMQ, and TimescaleDB. Eliminated libuv thread bottlenecks via async UDP DNS resolution and moving Z-score jitter filtering.",
+    tech: ["Node.js", "AWS ECS Fargate", "BullMQ / Redis", "TimescaleDB"],
+    accent: "emerald",
+    colSpan: "lg:col-span-5",
+    insightLink: "/insights/pulseguard-realtime-monitoring-anomalies",
+    archTab: "pulseguard",
+    demo: <PulseGuardWaveformDemo />,
   },
   {
+    id: "subtrackhub",
     title: "SubTrackHub",
-    category: "Cloud Cost Optimization",
-    description: "Analyzes cloud infrastructure usage to identify idle resources. Integrates LLMs to generate efficiency scores and recommendations, yielding an average AWS spend reduction of 35%.",
-    tech: ["Node.js", "React", "MongoDB", "LLMs"],
-    color: "from-purple-500/20 to-fuchsia-500/0",
-    colSpan: "md:col-span-2",
-    link: "#",
-    insightLink: "/insights/subtrackhub-cloud-cost-optimization"
+    category: "Multi-Cloud FinOps Analyzer",
+    metricBadge: "-35% avg AWS spend",
+    description:
+      "Aggregates multi-cloud billing & utilization signals across AWS, Azure, and GCP, synthesizing safe, rollback-ready cleanup recommendations via Gemini models to eliminate idle cloud waste.",
+    tech: ["Node.js", "React", "MongoDB", "Gemini AI", "AWS Cost Explorer"],
+    accent: "violet",
+    colSpan: "lg:col-span-5",
+    insightLink: "/insights/subtrackhub-cloud-cost-optimization",
+    archTab: "subtrackhub",
+    demo: <SubTrackHubFinOpsDemo />,
   },
   {
-    title: "VidVerbalize",
-    category: "AI Video Generator",
-    description: "Converts YouTube videos into short, captioned clips optimized for social media using AI-based transcription and automated highlight extraction.",
-    tech: ["Node.js", "AI APIs", "Video Processing"],
-    color: "from-emerald-500/20 to-teal-500/0",
-    colSpan: "md:col-span-2",
-    link: "#"
+    id: "env-secret-lock",
+    title: "env-secret-lock",
+    category: "Open-Source Cryptography CLI",
+    metricBadge: "AES-256-GCM · 5+ eng teams",
+    description:
+      "Local-first developer environment secret manager published on npm. Combines PBKDF2 key derivation, AES-256-GCM authenticated encryption, in-memory process injection, and Git pre-commit leak guards.",
+    tech: ["Node.js CLI", "AES-256-GCM", "PBKDF2", "Git Hooks", "npm"],
+    accent: "amber",
+    colSpan: "lg:col-span-7",
+    liveUrl: "https://github.com/Hrshw/env-secret-lock",
+    liveLabel: "GitHub / npm",
+    insightLink: "/insights/env-secret-lock-cryptography",
+    demo: <EnvSecretLockCliDemo />,
   },
-  {
-    title: "NFT Showcase",
-    category: "Web3 Static Platform",
-    description: "A responsive NFT showcase website featuring curated collections. Hosted on AWS S3 with Route 53 domain routing for scalable delivery.",
-    tech: ["AWS S3", "HTML/CSS", "JavaScript"],
-    color: "from-rose-500/20 to-orange-500/0",
-    colSpan: "md:col-span-1",
-    link: "#"
-  }
 ];
 
 export default function ProjectsSection() {
+  const jumpToArchitecture = (tab: "pulseguard" | "observyze" | "subtrackhub") => {
+    window.dispatchEvent(new CustomEvent("select-architecture-tab", { detail: tab }));
+    document.getElementById("section-system-design")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
-    <section id="section-projects" className="min-h-screen flex flex-col justify-center px-8 md:px-24 py-32 relative" style={{ zIndex: 10 }}>
+    <section id="section-projects" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="mb-24">
-          <h2 className="text-4xl md:text-6xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-4 transition-colors duration-500">
-            Selected Work.
-          </h2>
-          <p className="text-zinc-600 dark:text-zinc-500 text-lg md:text-xl font-light tracking-tight max-w-2xl transition-colors duration-500">
-            A showcase of my recent projects, focusing on scalable architecture, AI integration, and sleek user experiences.
-          </p>
-        </div>
-
-        {/* Bento Box Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {projects.map((project, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              whileHover={{ y: -5 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className={`bg-black/5 dark:bg-zinc-900/40 backdrop-blur-2xl border border-black/5 dark:border-white/5 rounded-3xl p-8 relative overflow-hidden group transition-colors duration-500 ${project.colSpan}`}
+        <SectionHeader
+          index="02"
+          eyebrow="Selected Systems"
+          title="Production builds & interactive proofs."
+          description="Four flagship platforms and open-source tools engineered for reliability, observability, and cost discipline. Click inside each card to test live mechanics."
+          action={
+            <a
+              href="https://github.com/Hrshw"
+              target="_blank"
+              rel="me noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
             >
-              {/* Subtle animated gradient glow inside the card */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none`} />
-              
-              <div className="relative z-10 h-full flex flex-col">
-                <div className="flex justify-between items-start mb-3">
-                  <div className="font-mono text-xs text-zinc-600 dark:text-zinc-500 tracking-wider uppercase transition-colors duration-500">{project.category}</div>
-                  {project.link !== "#" && (
-                    <a href={project.link} target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-white transition-colors duration-500">
-                      <svg className="w-5 h-5 -rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                    </a>
-                  )}
-                </div>
-                <h3 className="text-3xl font-semibold text-zinc-900 dark:text-zinc-100 mb-4 tracking-tight transition-colors duration-500">
-                  {project.link !== "#" ? <a href={project.link} target="_blank" rel="noreferrer" className="hover:underline decoration-black/30 dark:decoration-white/30 underline-offset-4">{project.title}</a> : project.title}
-                </h3>
-                <p className="text-zinc-700 dark:text-zinc-400 font-light leading-relaxed mb-8 flex-grow transition-colors duration-500">
-                  {project.description}
-                </p>
-                
-                {project.insightLink && (
-                  <div className="mb-6">
-                    <a href={project.insightLink} className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-full transition-colors">
-                      View Engineering Insight
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path></svg>
-                    </a>
-                  </div>
-                )}
+              <span>All repos on GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          }
+        />
 
-                <div className="flex flex-wrap gap-2 mt-auto">
-                  {project.tech.map((t, i) => (
-                    <span key={i} className="px-3 py-1.5 bg-black/5 dark:bg-white/5 text-zinc-700 dark:text-zinc-300 text-xs font-medium rounded-full border border-black/10 dark:border-white/10 backdrop-blur-md transition-colors duration-500">
-                      {t}
+        {/* Flagship 12-Col Bento Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {FLAGSHIP_PROJECTS.map((project, idx) => (
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className={project.colSpan}
+            >
+              <SpotlightCard accent={project.accent} as="article" className="h-full p-6 sm:p-8">
+                <div className="h-full flex flex-col gap-6">
+                  {/* Top metadata row */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
+                      {project.category}
                     </span>
-                  ))}
+                    <span className="px-2.5 py-1 rounded-full font-mono text-[10px] font-medium bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 tabular-nums">
+                      {project.metricBadge}
+                    </span>
+                  </div>
+
+                  {/* Title + Copy */}
+                  <div>
+                    <div className="flex items-center justify-between gap-4">
+                      <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
+                        {project.liveUrl ? (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors inline-flex items-center gap-2"
+                          >
+                            {project.title}
+                            <svg className="w-4 h-4 -rotate-45 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                          </a>
+                        ) : (
+                          project.title
+                        )}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-sm sm:text-[15px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  {/* Interactive Micro-Demo */}
+                  <div className="mt-auto">{project.demo}</div>
+
+                  {/* Action bar + Stack */}
+                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-black/[0.06] dark:border-white/[0.06]">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-black/[0.035] dark:bg-white/[0.045] border border-black/[0.06] dark:border-white/[0.07] text-zinc-600 dark:text-zinc-400"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      {project.archTab && (
+                        <button
+                          type="button"
+                          onClick={() => jumpToArchitecture(project.archTab!)}
+                          className="text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                        >
+                          3D Topology ↓
+                        </button>
+                      )}
+                      <Link
+                        href={project.insightLink}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-cyan-600 dark:hover:bg-cyan-300 transition-colors"
+                      >
+                        <span>Case Study</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </SpotlightCard>
             </motion.div>
           ))}
+        </div>
+
+        {/* Additional Builds Compact Strip (keeps flagship grid senior-grade) */}
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <SpotlightCard accent="emerald" className="p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                  Additional Build · Media Pipeline
+                </div>
+                <h3 className="font-display text-lg font-semibold text-zinc-950 dark:text-white mt-1">
+                  VidVerbalize
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                  Automated pipeline transforming long-form YouTube videos into captioned short clips using AI transcription and highlight extraction.
+                </p>
+              </div>
+              <span className="shrink-0 font-mono text-[10px] px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.05] text-zinc-500">
+                Node.js · AI APIs
+              </span>
+            </div>
+          </SpotlightCard>
+
+          <SpotlightCard accent="cyan" className="p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-4 h-full">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
+                  Open Source &amp; Experiments
+                </div>
+                <h3 className="font-display text-lg font-semibold text-zinc-950 dark:text-white mt-1">
+                  More builds, CLIs &amp; infrastructure templates
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+                  Explore CDK modules, serverless boilerplates, and static edge experiments on GitHub.
+                </p>
+              </div>
+              <a
+                href="https://github.com/Hrshw"
+                target="_blank"
+                rel="me noopener noreferrer"
+                className="shrink-0 px-4 py-2 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-800 dark:text-zinc-200 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              >
+                @Hrshw ↗
+              </a>
+            </div>
+          </SpotlightCard>
         </div>
       </motion.div>
     </section>

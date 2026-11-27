@@ -1,163 +1,191 @@
-import React from 'react';
-import { ogImageUrl, siteMetadata } from '@/lib/metadata';
+import React from "react";
+import { ogImageUrl, siteMetadata } from "@/lib/metadata";
 
 // ---------------------------------------------------------------------------
-// Site-wide structured data.
+// Homepage Connected Entity Graph (JSON-LD @graph)
 //
-// Removed in the SEO overhaul (both were invalid and risky):
-//  - FAQPage: the questions were never visible on any page. Google requires the
-//    content to exist on the page, and FAQ rich results are now limited to
-//    authoritative government/health sites — so it was pure risk, no upside.
-//  - SearchAction: it pointed at `/insights?q=…` but the site has no search.
-//
-// Everything emitted here is visible on the page that renders it.
+// Optimized for SEO + AEO + GEO:
+//  - Emits `ProfilePage` + `Person` + `WebSite` (with real working SearchAction)
+//    + all 4 production SoftwareApplication/SoftwareSourceCode entities linked
+//    via stable `@id` references.
+//  - Disambiguates `knowsAbout` topics using canonical Wikidata `sameAs` URIs
+//    so Google Knowledge Graph and LLM entity resolvers map Rahul unambiguously.
+//  - Strictly mirrors visible homepage content (zero hidden/fake claims).
 // ---------------------------------------------------------------------------
 
-const PERSON_ID = `${siteMetadata.siteUrl}/#person`;
-const WEBSITE_ID = `${siteMetadata.siteUrl}/#website`;
+const SITE_URL = siteMetadata.siteUrl;
+const PERSON_ID = `${SITE_URL}/#person`;
+const WEBSITE_ID = `${SITE_URL}/#website`;
+const PROFILE_PAGE_ID = `${SITE_URL}/#profilepage`;
 
-const personSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  '@id': PERSON_ID,
-  name: 'Rahul Singh Shekhawat',
-  jobTitle: 'Full-Stack & Cloud Engineer',
-  url: siteMetadata.siteUrl,
-  mainEntityOfPage: siteMetadata.siteUrl,
-  image: `${siteMetadata.siteUrl}/rahul.png`,
-  email: 'rahulsinghpilani7@gmail.com',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Mumbai',
-    addressRegion: 'Maharashtra',
-    addressCountry: 'IN',
-  },
-  sameAs: [
-    'https://github.com/Hrshw',
-    'https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab',
-    'https://www.instagram.com/hr.shw/',
+const KNOWLEDGE_TOPICS = [
+  { name: "Amazon Web Services", sameAs: "https://www.wikidata.org/wiki/Q1047510" },
+  { name: "Serverless computing", sameAs: "https://www.wikidata.org/wiki/Q28136841" },
+  { name: "Cloud computing", sameAs: "https://www.wikidata.org/wiki/Q483639" },
+  { name: "Node.js", sameAs: "https://www.wikidata.org/wiki/Q756100" },
+  { name: "TypeScript", sameAs: "https://www.wikidata.org/wiki/Q978185" },
+  { name: "Next.js", sameAs: "https://www.wikidata.org/wiki/Q56062435" },
+  { name: "React", sameAs: "https://www.wikidata.org/wiki/Q19399674" },
+  { name: "Large language models", sameAs: "https://www.wikidata.org/wiki/Q115305900" },
+  { name: "Retrieval-augmented generation", sameAs: "https://www.wikidata.org/wiki/Q123338998" },
+  { name: "AI Observability", sameAs: "https://www.wikidata.org/wiki/Q17072716" },
+  { name: "Cloud FinOps & Cost Optimization" },
+  { name: "Distributed System Design" },
+  { name: "AES-256-GCM Cryptography", sameAs: "https://www.wikidata.org/wiki/Q4654231" },
+];
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": PROFILE_PAGE_ID,
+      url: SITE_URL,
+      name: siteMetadata.title,
+      description: siteMetadata.description,
+      inLanguage: "en-US",
+      isPartOf: { "@id": WEBSITE_ID },
+      mainEntity: { "@id": PERSON_ID },
+      about: { "@id": PERSON_ID },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "#section-about p"],
+      },
+    },
+    {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: "Rahul Singh Shekhawat",
+      alternateName: ["Rahul Shekhawat", "Hrshw"],
+      jobTitle: "Full-Stack & Cloud Engineer",
+      url: SITE_URL,
+      mainEntityOfPage: { "@id": PROFILE_PAGE_ID },
+      image: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/rahul.webp`,
+        width: 960,
+        height: 1200,
+      },
+      email: "mailto:rahulsinghpilani7@gmail.com",
+      worksFor: {
+        "@type": "Organization",
+        name: "Envint Services LLP",
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Mumbai",
+        addressRegion: "Maharashtra",
+        addressCountry: "IN",
+      },
+      sameAs: [
+        "https://github.com/Hrshw",
+        "https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab",
+        "https://www.npmjs.com/package/env-secret-lock",
+        "https://www.instagram.com/hr.shw/",
+      ],
+      description: siteMetadata.description,
+      knowsLanguage: ["en", "hi"],
+      hasOccupation: {
+        "@type": "Occupation",
+        name: "Full-Stack & Cloud Engineer",
+        occupationLocation: {
+          "@type": "City",
+          name: "Mumbai",
+        },
+        skills:
+          "AWS CDK, Lambda, ECS Fargate, API Gateway, SQS, DynamoDB, RDS PostgreSQL, Node.js, Fastify, TypeScript, React, Next.js, Redis, BullMQ, MongoDB Atlas Vector Search, RAG, AI Observability, Cloud FinOps",
+      },
+      knowsAbout: KNOWLEDGE_TOPICS.map((t) => ({
+        "@type": "Thing",
+        name: t.name,
+        ...(t.sameAs ? { sameAs: t.sameAs } : {}),
+      })),
+    },
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      name: siteMetadata.name,
+      alternateName: "Rahul Shekhawat Portfolio",
+      url: SITE_URL,
+      description: siteMetadata.description,
+      inLanguage: "en-US",
+      author: { "@id": PERSON_ID },
+      publisher: { "@id": PERSON_ID },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${SITE_URL}/insights?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software-observyze`,
+      name: "Observyze",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      author: { "@id": PERSON_ID },
+      creator: { "@id": PERSON_ID },
+      image: ogImageUrl({ title: "Observyze", eyebrow: "AI Observability" }),
+      description:
+        "Enterprise AI observability and governance platform with Zero-Trust GDPR architecture, local in-memory PII scrubbing with direct proxy bypass, and a 4-layer hybrid hallucination evaluator processing 2M+ traces/month.",
+      url: "https://observyze.com",
+      sameAs: `${SITE_URL}/insights/observyze-llm-pipeline-audit`,
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software-pulseguard`,
+      name: "PulseGuard",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      author: { "@id": PERSON_ID },
+      creator: { "@id": PERSON_ID },
+      image: ogImageUrl({ title: "PulseGuard", eyebrow: "Monitoring Engine" }),
+      description:
+        "Event-driven server, DNS, and SSL/TLS monitoring platform built on AWS ECS Fargate, BullMQ, Redis, and TimescaleDB with async UDP DNS resolution and Z-score anomaly filtering across 500+ endpoints.",
+      url: `${SITE_URL}/insights/pulseguard-realtime-monitoring-anomalies`,
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software-subtrackhub`,
+      name: "SubTrackHub",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any",
+      author: { "@id": PERSON_ID },
+      creator: { "@id": PERSON_ID },
+      image: ogImageUrl({ title: "SubTrackHub", eyebrow: "Cloud FinOps" }),
+      description:
+        "Multi-cloud FinOps billing aggregator for AWS, Azure, and GCP using Gemini models to surface idle resources and rollback-ready cleanup plans yielding an average 35% AWS spend reduction.",
+      url: `${SITE_URL}/insights/subtrackhub-cloud-cost-optimization`,
+    },
+    {
+      "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+      "@id": `${SITE_URL}/#software-env-secret-lock`,
+      name: "env-secret-lock",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Windows, macOS, Linux",
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "Node.js",
+      author: { "@id": PERSON_ID },
+      creator: { "@id": PERSON_ID },
+      image: ogImageUrl({ title: "env-secret-lock", eyebrow: "Open Source CLI" }),
+      description:
+        "Local-first developer environment secret manager CLI using PBKDF2 key derivation, AES-256-GCM authenticated encryption, in-memory process injection, and Git pre-commit leak protection.",
+      url: "https://github.com/Hrshw/env-secret-lock",
+      codeRepository: "https://github.com/Hrshw/env-secret-lock",
+      downloadUrl: "https://www.npmjs.com/package/env-secret-lock",
+      license: "https://opensource.org/licenses/MIT",
+    },
   ],
-  description: siteMetadata.description,
-  inLanguage: 'en-US',
-  knowsLanguage: ['en', 'hi'],
-  hasOccupation: {
-    '@type': 'Occupation',
-    name: 'Full-Stack & Cloud Engineer',
-    skills:
-      'AWS, serverless architecture, Node.js, TypeScript, React, Next.js, DynamoDB, Redis, MongoDB, LLM integration, observability, cloud cost optimization',
-  },
-  knowsAbout: [
-    'Cloud Engineering',
-    'Serverless Architecture',
-    'AWS',
-    'Lambda',
-    'DynamoDB',
-    'S3',
-    'Route 53',
-    'Node.js',
-    'TypeScript',
-    'React',
-    'Next.js',
-    'Fastify',
-    'Redis',
-    'MongoDB',
-    'AI Systems',
-    'LLM Integration',
-    'AI Observability',
-    'RAG Pipelines',
-    'Observability',
-    'Cloud Cost Optimization',
-    'System Design',
-    'Software Architecture',
-  ],
-};
-
-const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  '@id': WEBSITE_ID,
-  name: siteMetadata.name,
-  url: siteMetadata.siteUrl,
-  description: siteMetadata.description,
-  inLanguage: 'en-US',
-  author: { '@id': PERSON_ID },
-  publisher: { '@id': PERSON_ID },
-};
-
-const pulseGuardSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'PulseGuard',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Any',
-  author: { '@id': PERSON_ID },
-  image: ogImageUrl({ title: 'PulseGuard', eyebrow: 'Project' }),
-  description:
-    'AI-powered uptime monitoring, SSL certificate tracking, and global status pages with real-time anomaly detection.',
-  url: `${siteMetadata.siteUrl}/#section-projects`,
-};
-
-const observyzeSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Observyze',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Any',
-  author: { '@id': PERSON_ID },
-  image: ogImageUrl({ title: 'Observyze', eyebrow: 'Project' }),
-  description:
-    'High-throughput cloud observability and telemetry ingestion platform using Fastify, Redis, and MongoDB Time-Series collections.',
-  url: `${siteMetadata.siteUrl}/#section-projects`,
-};
-
-const envSecretLockSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'env-secret-lock',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Windows, macOS, Linux',
-  author: { '@id': PERSON_ID },
-  image: ogImageUrl({ title: 'env-secret-lock', eyebrow: 'Open source' }),
-  description:
-    'A local-first developer CLI tool for AES-256-GCM encrypted environment secret management with Git pre-commit protection.',
-  url: 'https://github.com/Hrshw/env-secret-lock',
-  downloadUrl: 'https://www.npmjs.com/package/env-secret-lock',
-  softwareVersion: '1.0.0',
-  license: 'https://opensource.org/licenses/MIT',
-};
-
-const subtrackHubSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'SubTrackHub',
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Any',
-  author: { '@id': PERSON_ID },
-  image: ogImageUrl({ title: 'SubTrackHub', eyebrow: 'Project' }),
-  description:
-    'Cloud cost optimization platform that finds idle AWS resources and uses LLMs to generate efficiency scores and safe cleanup recommendations.',
-  url: `${siteMetadata.siteUrl}/#section-projects`,
 };
 
 export default function StructuredData() {
-  const schemas = [
-    personSchema,
-    websiteSchema,
-    pulseGuardSchema,
-    observyzeSchema,
-    envSecretLockSchema,
-    subtrackHubSchema,
-  ];
-
   return (
-    <>
-      {schemas.map((schema, i) => (
-        <script
-          key={i}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
-      ))}
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
+    />
   );
 }

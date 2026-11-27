@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { constructMetadata } from '@/lib/metadata';
+import { constructMetadata, ogImageUrl } from '@/lib/metadata';
 
 // NOTE: this layout used to emit a hardcoded aggregateRating (5/5 from 5
 // reviews). It was removed because:
@@ -13,6 +13,7 @@ export const metadata: Metadata = constructMetadata({
   description:
     'What engineers, founders, and collaborators say about building software with Rahul Singh Shekhawat — Full-Stack & Cloud Engineer working on AWS, Node.js, and AI systems.',
   path: '/testimonials',
+  image: ogImageUrl({ title: 'What collaborators say', eyebrow: 'Testimonials' }),
 });
 
 export default function TestimonialsLayout({ children }: { children: React.ReactNode }) {

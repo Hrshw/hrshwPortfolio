@@ -1,359 +1,494 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
+import SectionHeader from "@/components/ui/SectionHeader";
+import SpotlightCard from "@/components/ui/SpotlightCard";
+import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
+import {
+  ARCH_TOPOLOGIES,
+  type ArchNodeMeta,
+  type ArchSpecCategory,
+  type ArchSystemId,
+} from "@/components/3d/ArchitectureScene3D";
 
-interface ArchitectureTab {
-  id: string;
+const ArchitectureScene3D = dynamic(
+  () => import("@/components/3d/ArchitectureScene3D"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[460px] sm:h-[520px] flex flex-col items-center justify-center gap-3 font-mono text-xs text-zinc-500">
+        <div className="w-10 h-10 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin" />
+        <span>Initializing 3D Holographic Topology...</span>
+      </div>
+    ),
+  }
+);
+
+interface ArchitectureSpec {
+  id: ArchSystemId;
   title: string;
   subtitle: string;
-  diagram: React.ReactNode;
+  insightHref: string;
+  spikeSummary: string;
   scaling: string[];
   costOpt: string[];
   monitoring: string[];
   cicd: string[];
 }
 
+const ARCH_SPECS: ArchitectureSpec[] = [
+  {
+    id: "pulseguard",
+    title: "PulseGuard",
+    subtitle: "Event-Driven Global Uptime & SSL Monitoring Engine",
+    insightHref: "/insights/pulseguard-realtime-monitoring-anomalies",
+    spikeSummary:
+      "BullMQ buffers 10× check burst · 2 extra Fargate Spot blades spin up automatically · 0 dropped checks.",
+    scaling: [
+      "Eliminated libuv thread-pool lock contention on concurrent checks by overriding DNS resolution with async UDP dns.resolve4.",
+      "Auto-scaled ECS Fargate polling workers dynamically from BullMQ Redis queue-depth signals.",
+      "Engineered non-blocking raw TLS socket audits for SNI certificate expiry checks with minimal memory footprint.",
+    ],
+    costOpt: [
+      "Adopted Fargate Spot capacity for non-critical worker tiers, cutting active compute spend by up to 70%.",
+      "Added localized DNS and connection metadata caching to avoid redundant external lookups.",
+      "Configured automated TimescaleDB compression policies on telemetry chunks older than 7 days.",
+    ],
+    monitoring: [
+      "Continuously tracks endpoint uptime, DNS integrity, TLS handshake latency, and SSL expiry thresholds.",
+      "Applies a moving Z-score latency baseline to filter transient network jitter and eliminate false alerts.",
+      "Dispatches fan-out notifications across Email, SMS, Slack, and Discord webhooks on confirmed incidents.",
+    ],
+    cicd: [
+      "GitHub Actions builds multi-platform Docker images and pushes immutable tags to AWS ECR.",
+      "Triggers zero-downtime rolling ECS service deployments via versioned task definition updates.",
+    ],
+  },
+  {
+    id: "observyze",
+    title: "Observyze",
+    subtitle: "Zero-Trust AI Observability & Agent Safety Platform",
+    insightHref: "/insights/observyze-llm-pipeline-audit",
+    spikeSummary:
+      "Async buffer absorbs 10× trace surge · Local in-memory PII scrubber & NLI filters protect GDPR boundary & API budget.",
+    scaling: [
+      "Compiled the hot-path SDK instrumentation core for sub-millisecond overhead per LLM span.",
+      "Decoupled ingestion from database persistence using an async message buffer to absorb traffic spikes cleanly.",
+      "Batched hierarchical trace writes to protect DynamoDB and MongoDB connection pools at 2M+ traces/month.",
+    ],
+    costOpt: [
+      "Deterministic checks (schema/syntax validation) catch common failures at zero LLM token cost.",
+      "Local NLI grounding evaluators resolve ~85% of checks without calling frontier models.",
+      "Cold-storage archival keeps hot analytical collections fast while preserving full GDPR audit trails.",
+    ],
+    monitoring: [
+      "Renders parent-child trace trees mapping prompts, vector retrieval chunks, tool calls, latency, and token cost.",
+      "Scores hallucinations with a 3-class verdict system (entailed / neutral / contradicted) and circuit breakers.",
+      "Executes local in-memory PII scrubbing with direct proxy bypass so sensitive payloads never cross third-party proxies.",
+    ],
+    cicd: [
+      "Monorepo workspace pipelines selectively build, lint, and test affected SDK & ingest packages on every PR.",
+      "Automated TypeScript compilation and containerized staging verification before production rollout.",
+    ],
+  },
+  {
+    id: "subtrackhub",
+    title: "SubTrackHub",
+    subtitle: "Multi-Cloud Billing Aggregator & Gemini FinOps Optimizer",
+    insightHref: "/insights/subtrackhub-cloud-cost-optimization",
+    spikeSummary:
+      "BullMQ paces multi-cloud Cost Explorer queries · Gemini API key rotator sustains throughput with zero duplicate AWS API fees.",
+    scaling: [
+      "Distributed cron sweeps via BullMQ + ioredis pace concurrent AWS Cost Explorer, Azure ARM, and GCP queries.",
+      "Compacts raw 14-day hourly billing streams into structured daily utilization vectors before LLM synthesis.",
+    ],
+    costOpt: [
+      "Pairs Gemini Flash-Lite and Pro tiers with multi-key rotation and MongoDB state caching to eliminate duplicate Cost Explorer fees.",
+      "Produces rollback-ready cleanup proposals yielding an average 35% AWS infrastructure spend reduction.",
+    ],
+    monitoring: [
+      "Generates efficiency health scores per idle EC2, unattached EBS volume, and oversized RDS instance.",
+      "Turns raw FinOps spreadsheets into developer-friendly cost diagnostics and actionable markdown remediation roadmaps.",
+    ],
+    cicd: [
+      "Version-controlled AWS CDK infrastructure definitions validated through automated GitHub Actions integration checks.",
+      "Containerized microservice deployments with explicit schema checks before release.",
+    ],
+  },
+];
+
+// Clean Animated 2D Blueprint Topology (both selectable mode & accessible fallback)
+function Blueprint2DTopology({
+  systemId,
+  selectedNodeId,
+  spikeMode,
+  onSelectNode,
+}: {
+  systemId: ArchSystemId;
+  selectedNodeId: string | null;
+  spikeMode: boolean;
+  onSelectNode: (node: ArchNodeMeta) => void;
+}) {
+  const topology = ARCH_TOPOLOGIES[systemId];
+  const visibleNodes = topology.nodes.filter((n) => !n.spikeOnly || spikeMode);
+
+  // Map 3D x/y coords cleanly into 2D SVG coordinates (viewBox 0 0 420 420)
+  const mapX = (x: number) => 210 + x * 62;
+  const mapY = (y: number) => 210 - y * 74;
+
+  return (
+    <div className="w-full h-[460px] sm:h-[520px] p-4 flex items-center justify-center relative bg-blueprint-dots">
+      <svg
+        viewBox="0 0 420 420"
+        className="w-full h-full max-w-[440px]"
+        role="img"
+        aria-label={`${systemId} interactive architecture blueprint`}
+      >
+        {/* Flowing Bézier data conduits */}
+        {topology.edges
+          .filter((e) => !e.spikeOnly || spikeMode)
+          .map((edge, idx) => {
+            const x1 = mapX(edge.from[0]);
+            const y1 = mapY(edge.from[1]);
+            const x2 = mapX(edge.to[0]);
+            const y2 = mapY(edge.to[1]);
+            const midY = (y1 + y2) / 2;
+            const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+            return (
+              <g key={idx}>
+                <path d={d} fill="none" stroke={edge.color} strokeOpacity="0.22" strokeWidth="2" />
+                <path
+                  d={d}
+                  fill="none"
+                  stroke={edge.color}
+                  strokeWidth="2.2"
+                  strokeDasharray="6 18"
+                  className={spikeMode ? "animate-beam-flow-fast" : "animate-beam-flow"}
+                />
+              </g>
+            );
+          })}
+
+        {/* Interactive nodes */}
+        {visibleNodes.map((node) => {
+          const cx = mapX(node.position[0]);
+          const cy = mapY(node.position[1]);
+          const active = selectedNodeId === node.id;
+          const w = node.spikeOnly ? 124 : 148;
+          const h = 44;
+
+          return (
+            <g
+              key={node.id}
+              transform={`translate(${cx - w / 2}, ${cy - h / 2})`}
+              onClick={() => onSelectNode(node)}
+              className="cursor-pointer"
+            >
+              <rect
+                width={w}
+                height={h}
+                rx="10"
+                className={
+                  active
+                    ? "fill-zinc-900 dark:fill-zinc-950 stroke-cyan-400"
+                    : "fill-white/95 dark:fill-[#0E1018]/95 stroke-zinc-300 dark:stroke-white/15"
+                }
+                strokeWidth={active ? 1.8 : 1}
+              />
+              <circle cx="12" cy={h / 2} r="3.5" fill={node.color} />
+              <text
+                x="22"
+                y="19"
+                className={`font-mono text-[10px] font-semibold ${active ? "fill-white" : "fill-zinc-900 dark:fill-zinc-100"
+                  }`}
+              >
+                {node.label}
+              </text>
+              <text
+                x="22"
+                y="33"
+                className="font-mono text-[8px] fill-zinc-500 dark:fill-zinc-400"
+              >
+                {node.sublabel}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 interface SystemDesignSectionProps {
-  /** Render the section title as an <h1> when the section is a standalone page (e.g. /system-design). */
   headingLevel?: "h1" | "h2";
 }
 
-export default function SystemDesignSection({ headingLevel = "h2" }: SystemDesignSectionProps) {
-  const [activeTab, setActiveTab] = useState("pulseguard");
+export default function SystemDesignSection({
+  headingLevel = "h2",
+}: SystemDesignSectionProps) {
+  const [activeTab, setActiveTab] = useState<ArchSystemId>("pulseguard");
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [spikeMode, setSpikeMode] = useState(false);
+  const [selectedNode, setSelectedNode] = useState<ArchNodeMeta>(
+    ARCH_TOPOLOGIES.pulseguard.nodes[1]
+  );
 
-  const tabs: ArchitectureTab[] = [
-    {
-      id: "pulseguard",
-      title: "PulseGuard",
-      subtitle: "Event-Driven Global Uptime & SSL Monitoring Engine",
-      diagram: (
-        <div className="flex flex-col items-center justify-center p-6 bg-zinc-950/30 dark:bg-black/40 rounded-3xl border border-black/5 dark:border-white/5 font-mono text-xs text-zinc-400 min-h-[300px]">
-          <div className="flex flex-col gap-6 w-full max-w-md items-center">
-            {/* Top Node */}
-            <div className="px-4 py-3 bg-zinc-900/80 border border-zinc-700/60 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-zinc-500 text-[10px] tracking-wider uppercase mb-1">Trigger Scheduler</div>
-              <div className="text-white font-semibold">AWS ECS Scheduled Task</div>
-              <div className="text-[10px] text-cyan-400 mt-0.5">Cron checks at 30s intervals</div>
-            </div>
+  const selectTab = (tabId: ArchSystemId) => {
+    setActiveTab(tabId);
+    setSelectedNode(ARCH_TOPOLOGIES[tabId].nodes[1] ?? ARCH_TOPOLOGIES[tabId].nodes[0]);
+  };
 
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Distributes Checks</div>
+  // Listen for cross-section jumps from ProjectsSection
+  useEffect(() => {
+    const onJump = (e: Event) => {
+      const detail = (e as CustomEvent<ArchSystemId>).detail;
+      if (detail && ARCH_TOPOLOGIES[detail]) {
+        selectTab(detail);
+      }
+    };
+    window.addEventListener("select-architecture-tab", onJump);
+    return () => window.removeEventListener("select-architecture-tab", onJump);
+  }, []);
 
-            {/* Queue Node */}
-            <div className="px-4 py-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-amber-500 text-[10px] tracking-wider uppercase mb-1">Queue Broker</div>
-              <div className="text-white font-semibold">Redis Queue (BullMQ)</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">Managed task queues</div>
-            </div>
+  const currentSpec = ARCH_SPECS.find((s) => s.id === activeTab) ?? ARCH_SPECS[0];
+  const activeCategory: ArchSpecCategory = selectedNode.category;
 
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Polls Jobs (Auto-scales)</div>
-
-            {/* Worker Nodes */}
-            <div className="grid grid-cols-2 gap-4 w-full">
-              <div className="px-3 py-2.5 bg-blue-500/10 border border-blue-500/30 rounded-xl text-center shadow-md">
-                <div className="text-blue-400 text-[10px] uppercase font-semibold mb-0.5">Fargate Node A</div>
-                <div className="text-zinc-300 font-light text-[11px]">Async DNS Override</div>
-                <div className="text-[9px] text-zinc-500 mt-1">dns.resolve4 resolver</div>
-              </div>
-              <div className="px-3 py-2.5 bg-blue-500/10 border border-blue-500/30 rounded-xl text-center shadow-md">
-                <div className="text-blue-400 text-[10px] uppercase font-semibold mb-0.5">Fargate Node B</div>
-                <div className="text-zinc-300 font-light text-[11px]">TLS socket auditor</div>
-                <div className="text-[9px] text-zinc-500 mt-1">SNI certificate inspection</div>
-              </div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Persists Logs</div>
-
-            {/* Database Node */}
-            <div className="px-4 py-3 bg-zinc-900/80 border border-zinc-700/60 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-zinc-500 text-[10px] tracking-wider uppercase mb-1">Telemetry Storage</div>
-              <div className="text-white font-semibold">PostgreSQL (TimescaleDB)</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">Optimized time-series metrics</div>
-            </div>
-          </div>
-        </div>
-      ),
-      scaling: [
-        "Eliminated libuv thread lock contention on concurrent uptime queries by overriding standard DNS resolution with async UDP-based dns.resolve4.",
-        "Scaled task polling clusters dynamically by deploying Fargate instances integrated with BullMQ queue size monitors.",
-        "Engineered non-blocking raw socket connection queries for certificate and response monitoring to reduce thread footprint."
-      ],
-      costOpt: [
-        "Enabled Fargate spot pricing models, cutting active worker node costs by 70% in staging and dev environments.",
-        "Integrated localized DNS and connection caching logic, reducing API requests and external lookups.",
-        "Configured automatic TimescaleDB compression policies for raw records older than 7 days, maximizing storage capacity."
-      ],
-      monitoring: [
-        "Tracks endpoint status (uptime, TLS configurations, SSL expiry warnings, response time).",
-        "Applies a moving Z-score latency checker across historical check distributions to suppress noise and filter out network jitter.",
-        "Integrates multi-channel notifications (Email, SMS, Slack, Discord webhook hooks) to warn developers of outages."
-      ],
-      cicd: [
-        "GitHub Workflows build multi-platform Docker container packages, pushing to AWS ECR.",
-        "Triggers rolling blue-green container service rollouts on ECS via task definition updates."
-      ]
-    },
-    {
-      id: "observyze",
-      title: "Observyze",
-      subtitle: "AI Observability & Agent Safety Platform",
-      diagram: (
-        <div className="flex flex-col items-center justify-center p-6 bg-zinc-950/30 dark:bg-black/40 rounded-3xl border border-black/5 dark:border-white/5 font-mono text-xs text-zinc-400 min-h-[300px]">
-          <div className="flex flex-col gap-6 w-full max-w-md items-center">
-            {/* Top Node */}
-            <div className="px-4 py-3 bg-zinc-900/80 border border-zinc-700/60 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-zinc-500 text-[10px] tracking-wider uppercase mb-1">SDK Client</div>
-              <div className="text-white font-semibold">1-Line Auto-Instrumentation</div>
-              <div className="text-[10px] text-cyan-400 mt-0.5">Traces spans & tool execution</div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Async Buffered Ingestion</div>
-
-            {/* Ingestion Node */}
-            <div className="px-4 py-3 bg-indigo-500/10 border border-indigo-500/30 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-indigo-400 text-[10px] tracking-wider uppercase mb-1">API Gateway</div>
-              <div className="text-white font-semibold">Authenticated Ingest Endpoint</div>
-              <div className="text-[10px] text-cyan-400 mt-0.5">Validates & transforms traces</div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Decouples Write Path</div>
-
-            {/* Buffer Node */}
-            <div className="px-4 py-3 bg-zinc-900/80 border border-zinc-700/60 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-zinc-500 text-[10px] tracking-wider uppercase mb-1">Message Queue</div>
-              <div className="text-white font-semibold">Async Buffer Layer</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">Absorbs peak traffic spikes</div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Batch Processing</div>
-
-            {/* Consumer Node */}
-            <div className="px-4 py-3 bg-purple-500/10 border border-purple-500/30 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-purple-400 text-[10px] tracking-wider uppercase mb-1">Evaluation Engine</div>
-              <div className="text-white font-semibold">Hallucination Detection</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">4-layer hybrid scoring</div>
-            </div>
-          </div>
-        </div>
-      ),
-      scaling: [
-        "Built the SDK core in a systems language compiled to a native addon, maintaining sub-millisecond overhead per LLM call.",
-        "Decoupled ingestion from persistence using an async message buffer to absorb traffic spikes without dropping traces.",
-        "Batched trace writes to reduce database connection pressure at high throughput."
-      ],
-      costOpt: [
-        "Deterministic checks (syntax validation, format verification) catch the majority of issues at zero LLM cost.",
-        "Local NLI models handle grounding checks without API calls, reserving frontier models for hard cases only.",
-        "Cold storage archival keeps the hot database fast while maintaining audit-ready traces for compliance."
-      ],
-      monitoring: [
-        "Visualizes hierarchical parent-child traces mapping LLM prompts, latency, token spend, and tool execution timelines.",
-        "Runs hallucination and safety evaluators with a 3-class verdict system (entailed / neutral / contradicted).",
-        "Automatic circuit breakers halt affected scopes when persistent issues are detected."
-      ],
-      cicd: [
-        "Monorepo workspace management builds and tests modular packages dynamically on PR checks.",
-        "Automated CI/CD pipelines compile TypeScript bundles, verify linting, and deploy containerized services."
-      ]
-    },
-    {
-      id: "subtrackhub",
-      title: "SubTrackHub",
-      subtitle: "Multi-Cloud Billing Aggregator & Gemini AI cost-optimizer",
-      diagram: (
-        <div className="flex flex-col items-center justify-center p-6 bg-zinc-950/30 dark:bg-black/40 rounded-3xl border border-black/5 dark:border-white/5 font-mono text-xs text-zinc-400 min-h-[300px]">
-          <div className="flex flex-col gap-6 w-full max-w-md items-center">
-            {/* Top Node */}
-            <div className="px-4 py-3 bg-zinc-900/80 border border-zinc-700/60 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-zinc-500 text-[10px] tracking-wider uppercase mb-1">Target Cloud APIs</div>
-              <div className="text-white font-semibold">AWS SDK / Azure ARM / GCP APIs</div>
-              <div className="text-[10px] text-cyan-400 mt-0.5">Aggregates CPU & Billing JSON</div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Scheduled Cron Trigger</div>
-
-            {/* Pipeline Node */}
-            <div className="px-4 py-3 bg-purple-500/10 border border-purple-500/30 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-purple-400 text-[10px] tracking-wider uppercase mb-1">Aggregation Node</div>
-              <div className="text-white font-semibold">Cron Worker (BullMQ + Redis)</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">Node-cron fetches hourly metrics</div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Normalizes & Context-Frames</div>
-
-            {/* LLM Node */}
-            <div className="px-4 py-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-emerald-400 text-[10px] tracking-wider uppercase mb-1">AI Cost Broker</div>
-              <div className="text-white font-semibold">Google Gemini API integration</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">Rotated GEMINI_API_KEY tokens</div>
-            </div>
-
-            {/* Down Arrow */}
-            <div className="text-zinc-600 text-lg">↓ Decouples Action</div>
-
-            {/* UI Node */}
-            <div className="px-4 py-3 bg-zinc-900/80 border border-zinc-700/60 rounded-xl text-center shadow-lg w-full max-w-[240px]">
-              <div className="text-zinc-500 text-[10px] tracking-wider uppercase mb-1">FinOps Portal</div>
-              <div className="text-white font-semibold">React client dashboard</div>
-              <div className="text-[10px] text-zinc-500 mt-0.5">Dev reviews cost roasts & fixes</div>
-            </div>
-          </div>
-        </div>
-      ),
-      scaling: [
-        "Configured distributed task workers using BullMQ and ioredis to pace API requests during cron cost collection sweeps.",
-        "Compacts raw 14-day AWS Cost Explorer hourly metrics into structured daily indicators, reducing the LLM context token load."
-      ],
-      costOpt: [
-        "Direct integration with Gemini models (gemini-2.5-flash-lite, gemini-2.5-pro via @google/generative-ai) with fallback rotators across multiple API keys.",
-        "Caches AWS/Azure resource states to MongoDB, preventing duplicate Cost Explorer queries and AWS API rate fees."
-      ],
-      monitoring: [
-        "Runs cost-saving analysis triggers (PromptRegistry.INSIGHT_SYNTHESIZER_PROMPT) to generate actionable markdown roadmap scripts.",
-        "Employs witty, developer-friendly cost roasts (RoastRegistry) to make optimization and billing reports engaging for engineers."
-      ],
-      cicd: [
-        "CDK-based infrastructure configuration schemas versioned in Git for automated integration testing.",
-        "Deployments managed through GitHub Actions pushing microservice image updates."
-      ]
-    }
-  ];
-
-  const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0];
+  const specGroups: {
+    key: ArchSpecCategory;
+    title: string;
+    dot: string;
+    items: string[];
+  }[] = [
+      { key: "scaling", title: "Scaling & Throughput", dot: "bg-cyan-400", items: currentSpec.scaling },
+      { key: "costOpt", title: "FinOps & Cost Boundaries", dot: "bg-amber-400", items: currentSpec.costOpt },
+      { key: "monitoring", title: "Observability & Safety", dot: "bg-violet-400", items: currentSpec.monitoring },
+      { key: "cicd", title: "Deployment & CI/CD", dot: "bg-emerald-400", items: currentSpec.cicd },
+    ];
 
   return (
-    <section id="section-system-design" className="min-h-screen flex flex-col justify-center px-8 md:px-24 py-32 relative" style={{ zIndex: 10 }}>
+    <section
+      id="section-system-design"
+      className="py-24 md:py-32 px-6 md:px-12 relative z-10"
+    >
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
-        {/* Header */}
-        <div className="mb-20">
-          {headingLevel === "h1" ? (
-            <h1 className="text-4xl md:text-6xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-4 transition-colors duration-500">
-              System Design Blueprint.
-            </h1>
-          ) : (
-            <h2 className="text-4xl md:text-6xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-4 transition-colors duration-500">
-              System Design Blueprint.
-            </h2>
-          )}
-          <p className="text-zinc-600 dark:text-zinc-500 text-lg md:text-xl font-light tracking-tight max-w-2xl transition-colors duration-500">
-            Interactive breakdowns of structural design decisions, cloud scaling models, cost efficiency boundaries, and deployment configurations.
-          </p>
-        </div>
-
-        {/* Tab Selection Row */}
-        <div className="flex gap-3 mb-10 overflow-x-auto pb-4 scrollbar-none border-b border-black/5 dark:border-white/5">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-6 py-3 rounded-full text-sm font-medium tracking-tight whitespace-nowrap transition-all duration-300 ${
-                activeTab === tab.id
-                  ? "bg-zinc-900 text-white dark:bg-white dark:text-black shadow-lg"
-                  : "bg-black/5 dark:bg-zinc-900/40 text-zinc-600 dark:text-zinc-400 hover:bg-black/10 dark:hover:bg-zinc-800/60"
-              }`}
+        <SectionHeader
+          index="03"
+          eyebrow="System Design Studio"
+          title="Interactive cloud topologies."
+          description="Explore real production architectures in 3D or 2D. Click any compute layer to inspect its trade-offs, or simulate a 10× traffic spike to watch back-pressure and auto-scaling engage."
+          headingLevel={headingLevel}
+          action={
+            <Link
+              href={currentSpec.insightHref}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
             >
-              {tab.title}
+              <span>Read {currentSpec.title} Deep Dive</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          }
+        />
+
+        {/* Controls Bar: System Tabs + 3D/2D Switch + 10x Spike Simulator */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-wrap gap-2">
+            {ARCH_SPECS.map((tab) => {
+              const active = tab.id === activeTab;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => selectTab(tab.id)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium tracking-tight transition-all ${active
+                    ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 shadow-md"
+                    : "bg-black/[0.04] dark:bg-white/[0.05] text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-black/[0.06] dark:border-white/[0.07]"
+                    }`}
+                >
+                  {tab.title}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Simulate 10x Traffic Spike Toggle */}
+            <button
+              type="button"
+              onClick={() => setSpikeMode((v) => !v)}
+              aria-pressed={spikeMode}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono font-medium border transition-all ${spikeMode
+                ? "bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300 shadow-lg shadow-amber-500/10"
+                : "bg-white/70 dark:bg-white/[0.04] border-black/10 dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:border-amber-500/40"
+                }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${spikeMode ? "bg-amber-400 animate-ping" : "bg-emerald-400"
+                  }`}
+              />
+              <span>{spikeMode ? "10× Spike Active (Reset)" : "Simulate 10× Traffic Spike"}</span>
             </button>
-          ))}
+
+            {/* 3D / 2D Mode Toggle */}
+            <div className="inline-flex rounded-full p-0.5 border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/[0.04] font-mono text-[11px]">
+              <button
+                type="button"
+                onClick={() => setViewMode("3d")}
+                className={`px-3 py-1.5 rounded-full transition-colors ${viewMode === "3d"
+                  ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold"
+                  : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  }`}
+              >
+                3D Stage
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("2d")}
+                className={`px-3 py-1.5 rounded-full transition-colors ${viewMode === "2d"
+                  ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold"
+                  : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  }`}
+              >
+                2D Spec
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Active Tab Panel */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left Column: Visual Diagram */}
-          <div className="lg:col-span-5 flex flex-col justify-center">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.4 }}
-                className="h-full flex flex-col justify-center"
-              >
-                <div className="text-zinc-500 font-mono text-xs mb-3 tracking-wider uppercase">{currentTab.subtitle}</div>
-                {currentTab.diagram}
-              </motion.div>
+        {/* Main 12-Col Studio Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* LEFT (6 cols): Interactive 3D / 2D Canvas + Node Telemetry Bar */}
+          <div className="lg:col-span-6 relative rounded-3xl border border-slate-900/10 dark:border-white/10 bg-white/95 dark:bg-[#08090E]/90 backdrop-blur-xl surface-specular overflow-hidden flex flex-col">
+            <BlueprintCrosshairs />
+
+            {/* Top bar */}
+            <div className="px-5 py-3.5 border-b border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between gap-2 bg-black/[0.015] dark:bg-white/[0.015]">
+              <div className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
+                {currentSpec.subtitle}
+              </div>
+              <span className="shrink-0 font-mono text-[10px] text-zinc-500">
+                {viewMode === "3d" ? "CLICK NODE · DRAG TO TILT" : "CLICK NODE TO INSPECT"}
+              </span>
+            </div>
+
+            {/* Spike status banner */}
+            <AnimatePresence>
+              {spikeMode && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden border-b border-amber-500/25 bg-amber-500/10"
+                >
+                  <div className="px-5 py-2.5 font-mono text-[11px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                    <span>⚡</span>
+                    <span>{currentSpec.spikeSummary}</span>
+                  </div>
+                </motion.div>
+              )}
             </AnimatePresence>
+
+            {/* Stage */}
+            <div className="flex-1 relative bg-[radial-gradient(ellipse_at_center,#edf2f8_0%,#f5f8fc_100%)] dark:bg-[radial-gradient(ellipse_at_center,#0b1120_0%,#06080f_72%,#040509_100%)]">
+              {viewMode === "3d" ? (
+                <ArchitectureScene3D
+                  systemId={activeTab}
+                  selectedNodeId={selectedNode.id}
+                  spikeMode={spikeMode}
+                  onSelectNode={setSelectedNode}
+                  fallback={
+                    <Blueprint2DTopology
+                      systemId={activeTab}
+                      selectedNodeId={selectedNode.id}
+                      spikeMode={spikeMode}
+                      onSelectNode={setSelectedNode}
+                    />
+                  }
+                />
+              ) : (
+                <Blueprint2DTopology
+                  systemId={activeTab}
+                  selectedNodeId={selectedNode.id}
+                  spikeMode={spikeMode}
+                  onSelectNode={setSelectedNode}
+                />
+              )}
+            </div>
+
+            {/* Bottom Selected Node Telemetry Inspector */}
+            <div className="px-5 py-4 border-t border-black/[0.07] dark:border-white/[0.08] bg-white/80 dark:bg-[#0B0C12]/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: selectedNode.color }}
+                />
+                <div>
+                  <div className="font-mono text-xs font-semibold text-zinc-950 dark:text-white">
+                    {selectedNode.label}{" "}
+                    <span className="font-normal text-zinc-500">· {selectedNode.sublabel}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="font-mono text-[11px] text-cyan-600 dark:text-cyan-400">
+                {spikeMode ? selectedNode.telemetrySpike : selectedNode.telemetryNormal}
+              </div>
+            </div>
           </div>
 
-          {/* Right Column: In-depth Technical Specs */}
-          <div className="lg:col-span-7 bg-black/5 dark:bg-zinc-900/20 backdrop-blur-xl border border-black/5 dark:border-white/5 rounded-3xl p-8 md:p-10 flex flex-col justify-between transition-colors duration-500">
+          {/* RIGHT (6 cols): Interactive Synced Technical Spec Panel */}
+          <SpotlightCard accent="cyan" className="lg:col-span-6 p-6 sm:p-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.4 }}
-                className="space-y-8"
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-5 h-full flex flex-col justify-between"
               >
-                {/* Scaling */}
-                <div>
-                  <h4 className="text-sm font-semibold tracking-wider text-zinc-900 dark:text-white uppercase mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                    Scaling Decisions
-                  </h4>
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
-                    {currentTab.scaling.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Cost Optimization */}
-                <div>
-                  <h4 className="text-sm font-semibold tracking-wider text-zinc-900 dark:text-white uppercase mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                    Cost Optimization
-                  </h4>
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
-                    {currentTab.costOpt.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Monitoring Stack */}
-                <div>
-                  <h4 className="text-sm font-semibold tracking-wider text-zinc-900 dark:text-white uppercase mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
-                    Monitoring Stack
-                  </h4>
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
-                    {currentTab.monitoring.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* CI/CD Pipeline */}
-                <div>
-                  <h4 className="text-sm font-semibold tracking-wider text-zinc-900 dark:text-white uppercase mb-3 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    CI/CD Pipeline
-                  </h4>
-                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 font-light leading-relaxed">
-                    {currentTab.cicd.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
+                <div className="space-y-5">
+                  {specGroups.map((group) => {
+                    const highlighted = activeCategory === group.key;
+                    return (
+                      <div
+                        key={group.key}
+                        className={`rounded-2xl p-4 border transition-all duration-300 ${highlighted
+                          ? "border-cyan-500/40 bg-cyan-500/[0.06] dark:bg-cyan-400/[0.06]"
+                          : "border-black/[0.05] dark:border-white/[0.06] bg-black/[0.015] dark:bg-white/[0.015]"
+                          }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-zinc-900 dark:text-white flex items-center gap-2">
+                            <span className={`w-2 h-2 rounded-full ${group.dot}`} />
+                            {group.title}
+                          </h3>
+                          {highlighted && (
+                            <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-400">
+                              Linked to {selectedNode.label}
+                            </span>
+                          )}
+                        </div>
+                        <ul className="space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                          {group.items.map((item, idx) => (
+                            <li key={idx} className="flex gap-2.5">
+                              <span className="text-zinc-400 dark:text-zinc-600 select-none">—</span>
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </SpotlightCard>
         </div>
       </motion.div>
     </section>

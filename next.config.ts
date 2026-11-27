@@ -52,6 +52,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    const privateNoIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
       {
         source: "/(.*)",
@@ -60,6 +61,9 @@ const nextConfig: NextConfig = {
             ? [...securityHeaders, { key: "Content-Security-Policy", value: csp }]
             : securityHeaders,
       },
+      { source: "/admin/:path*", headers: privateNoIndex },
+      { source: "/hire/:path*", headers: privateNoIndex },
+      { source: "/api/:path*", headers: privateNoIndex },
     ];
   },
 };
