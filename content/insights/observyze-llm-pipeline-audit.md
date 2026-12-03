@@ -1,9 +1,10 @@
 ---
-title: "Why Your LLM Pipeline is Failing Silently (And How to Fix It)"
+title: "How to Redact PII Before Sending Prompts to OpenAI & Gemini in Node.js"
 date: "2026-06-10"
-summary: "Traditional logging told me the API call succeeded, but the logic inside my agent failed. Here is how I built an observability tool to trace reasoning chains."
+updated: "2026-12-03"
+summary: "How to scrub emails, API keys, SSNs, and card numbers in memory (<3ms overhead) before LLM calls leave your VPC — plus async reasoning-chain tracing in Node.js."
 slug: "observyze-llm-pipeline-audit"
-tags: ["Observability", "LLM", "AWS", "AI Engineering"]
+tags: ["Node.js", "LLM", "Security", "Observability", "AI Engineering", "AWS"]
 project: "Observyze"
 ---
 
@@ -25,7 +26,7 @@ Traditional logging (like `console.log` or basic Datadog traces) cannot tell you
 
 I realized that AI observability isn't just about latency or uptime; it's about **semantic correctness**. You need to trace the "Thought Process" of the agent. 
 
-That's why I built **[Observyze](/#section-projects)**—to visualize the exact trace of every agent call. 
+That's why I built **[Observyze](https://observyze.com)**—to visualize the exact trace of every agent call. 
 
 Instead of treating the LLM as a black box, Observyze intercepts the input/output of every node in the reasoning chain, calculating latency, cost, and tracking the exact prompts passed at every step.
 
@@ -82,6 +83,43 @@ To bridge the gap between telemetry and corporate compliance (GDPR, HIPAA), I ar
 2. **Local SDK-side PII Scrubbing (`enablePiiRedaction: true`):** The SDK acts as in-memory middleware, scrubbing credit cards, SSNs, API keys, and emails on the client VPC before shipping the sanitized metadata logs.
 3. **Server-side Gatekeeping:** The Fastify gateway runs a secondary high-performance regex parsing stream, immediately redacting any PII before it gets committed to the MongoDB store.
 
+Here is a simplified version of the deterministic in-memory scrubber you can run right before sending a prompt or telemetry span to OpenAI, Gemini, or Anthropic:
+
+```typescript
+function passesLuhn(digits: string): boolean {
+  let sum = 0;
+  let shouldDouble = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = Number(digits[i]);
+    if (shouldDouble) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    shouldDouble = !shouldDouble;
+  }
+  return digits.length >= 13 && digits.length <= 19 && sum % 10 === 0;
+}
+
+const PII_PATTERNS = {
+  apiKey: /\b(sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|Bearer\s+[A-Za-z0-9._-]{20,})\b/g,
+  email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+  ssn: /\b\d{3}-\d{2}-\d{4}\b/g,
+  cardCandidate: /\b(?:\d[ -]*?){13,19}\b/g,
+};
+
+export function scrubPromptPii(input: string): string {
+  return input
+    .replace(PII_PATTERNS.apiKey, "[REDACTED_API_KEY]")
+    .replace(PII_PATTERNS.email, "[REDACTED_EMAIL]")
+    .replace(PII_PATTERNS.ssn, "[REDACTED_SSN]")
+    .replace(PII_PATTERNS.cardCandidate, (match) => {
+      const digits = match.replace(/\D/g, "");
+      return passesLuhn(digits) ? "[REDACTED_CARD]" : match;
+    });
+}
+```
+
 This zero-data-leak pipeline runs with `<3ms` of overhead, giving developers deep visibility without security compromise.
 
 ## The Engineering Value
@@ -90,6 +128,10 @@ Building AI systems requires a shift in how we monitor software. You are no long
 
 I built Observyze to solve this exact bottleneck for myself, and it has fundamentally changed how confidently I can deploy multi-agent systems to production.
 
-Want to integrate this into your own stack or see the architecture? 
+Want to trace your OpenAI, Anthropic, or Gemini pipeline with local PII redaction built in? Install the SDK or try the hosted dashboard:
 
-**[Check out the project details on my portfolio](/#section-projects)** or explore the architecture on GitHub.
+```bash
+npm install @observyze/sdk
+```
+
+Explore live tracing at **[observyze.com](https://observyze.com)** or review the **[zero-trust ingestion blueprint](/system-design)**.

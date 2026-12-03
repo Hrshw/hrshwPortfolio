@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import ContactForm from "@/components/ContactForm";
+import CalBookingTrigger from "@/components/CalBookingTrigger";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import SectionHeader from "@/components/ui/SectionHeader";
 
@@ -36,7 +37,14 @@ export default function ContactSection() {
           index="09"
           eyebrow="Direct Channel"
           title="Let's compare notes."
-          description="Questions about an architecture decision, something I wrote, or an engineering problem worth exploring — send a message straight to my inbox."
+          description="Available for fixed-scope 5-day AWS FinOps audits, AI/RAG pipeline hardening, and backend architecture sprints — or reach out to compare notes on engineering."
+          action={
+            <CalBookingTrigger
+              label="Book 15-Min Scope Call"
+              intent="aws-audit"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-xs font-mono font-medium text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors"
+            />
+          }
         />
 
         <div className="relative rounded-[2rem] border border-black/[0.08] dark:border-white/[0.08] bg-white/75 dark:bg-[#090A0F]/85 backdrop-blur-2xl surface-specular overflow-hidden">

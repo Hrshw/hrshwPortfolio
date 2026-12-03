@@ -1,6 +1,7 @@
 ---
-title: "AWS Cloud Migration for Startups: A Practical Guide from Real Projects"
+title: "VPS to AWS Migration Checklist: Serverless vs EC2 & Fargate Costs"
 date: "2026-08-25"
+updated: "2026-12-03"
 summary: "Moving from a VPS to AWS is not just a hosting change — it is an architecture decision. Here is a practical guide to migrating startups to AWS, with real cost comparisons, serverless patterns, and lessons from production."
 slug: "aws-cloud-migration-startups-guide"
 tags: ["AWS", "Cloud Migration", "Startups", "Serverless", "Infrastructure"]
@@ -10,7 +11,7 @@ Every startup hits the same inflection point. You start on a $5/month DigitalOce
 
 Moving to AWS is the natural next step. But most migration guides assume you are migrating from an enterprise data center. For a startup moving from a VPS, the decision is different: you are not migrating existing infrastructure — you are **choosing your next architecture**.
 
-Here is how I approach AWS migrations for startups, based on projects like **[SubTrackHub](/#section-projects)** and **[PulseGuard](/#section-projects)**.
+Here is how I approach AWS migrations for startups, based on projects like **[SubTrackHub](/system-design)** and **[PulseGuard](/system-design)**.
 
 ---
 
@@ -153,7 +154,7 @@ The serverless option is **3–10x cheaper** at startup scale. The trade-off is 
 
 ### 1. Start with Lambda, Graduate to Containers
 
-When [PulseGuard](/#section-projects) launched, it ran entirely on Lambda. As the check frequency increased and the worker pool grew, I migrated the monitoring workers to AWS Fargate (containers) because long-running DNS inspections and TLS handshakes are better suited to persistent processes. The API layer stayed on Lambda.
+When [PulseGuard](/system-design) launched, it ran entirely on Lambda. As the check frequency increased and the worker pool grew, I migrated the monitoring workers to AWS Fargate (containers) because long-running DNS inspections and TLS handshakes are better suited to persistent processes. The API layer stayed on Lambda.
 
 **Rule of thumb:** Use Lambda for request/response APIs. Use containers (ECS/Fargate) for long-running jobs, WebSocket servers, or processes that need persistent connections.
 
@@ -161,7 +162,7 @@ When [PulseGuard](/#section-projects) launched, it ran entirely on Lambda. As th
 
 Many tutorials suggest migrating from PostgreSQL to DynamoDB. Do not do this unless your access pattern is truly key-value. DynamoDB is incredible for session storage, caching, and time-series data (like telemetry). For relational data with joins, foreign keys, and complex queries, stick with RDS PostgreSQL.
 
-[Observyze](/#section-projects) uses both: DynamoDB for trace session storage (write-heavy, key-value access), and MongoDB for aggregated analytics (read-heavy, complex queries).
+[Observyze](https://observyze.com) uses both: DynamoDB for trace session storage (write-heavy, key-value access), and MongoDB for aggregated analytics (read-heavy, complex queries).
 
 ### 3. Use AWS CDK, Not Console Clicks
 
@@ -193,7 +194,7 @@ Never deploy environment variables through `.env` files in production. Use AWS S
 
 Migrating to AWS is not just a hosting change — it is a bet on your future architecture. For startups, serverless (Lambda + API Gateway) is almost always the right choice: it scales to zero when you have no users, scales to infinity when you do, and costs nothing until you have real traffic.
 
-The migration takes 1–2 weeks for a typical SaaS. The long-term cost savings and operational simplicity make it one of the highest-ROI investments a startup can make.
+The migration takes 1–2 weeks for a typical SaaS. The long-term cost savings and operational simplicity make it one of the highest-ROI investments a startup can make. If you are planning a VPS-to-AWS migration, compare topologies in the **[System Design comparison matrix](/system-design)** or send your architecture questions via **[/contact](/contact)**.
 
 ---
 

@@ -1,7 +1,8 @@
 ---
-title: "Building Observyze: Lessons from Shipping an AI Observability Platform"
+title: "How to Detect LLM Hallucinations in Production Without 2x Token Costs"
 date: "2026-08-29"
-summary: "What I learned building a production AI observability platform - from 1-line SDK design to hallucination detection, compliance architecture, and the hard tradeoffs between latency, cost, and safety."
+updated: "2026-12-03"
+summary: "Why 'GPT-4 judging GPT-4' fails in production — and how combining deterministic checks, 3-class local NLI grounding, and circuit breakers cuts evaluation cost by 90%."
 slug: "building-observyze-ai-observability-platform"
 tags: ["AI Observability", "LLM", "System Design", "Architecture", "TypeScript", "Python"]
 ---
@@ -136,4 +137,4 @@ If you are building AI features in production and need to know whether your mode
 
 ---
 
-*The full stack: TypeScript API gateway, Python evaluation engine, native SDK core, Next.js dashboard, all deployed on AWS. Architecture docs live at [observyze.com/docs](https://observyze.com/docs). For the tracing design specifically, see [Why Your LLM Pipeline is Failing Silently](/insights/observyze-llm-pipeline-audit).*
+*The full stack: TypeScript API gateway, Python evaluation engine, native SDK core, Next.js dashboard, all deployed on AWS. Architecture docs live at [observyze.com/docs](https://observyze.com/docs). For the tracing and PII redaction design specifically, see [How to Redact PII Before Sending Prompts to OpenAI & Gemini in Node.js](/insights/observyze-llm-pipeline-audit).*

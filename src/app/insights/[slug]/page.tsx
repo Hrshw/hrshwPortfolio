@@ -12,7 +12,7 @@ import {
   getInsightSlugs,
 } from "@/lib/insights";
 import { capabilitiesForTags } from "@/lib/capabilities";
-import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import { constructMetadata, personSchemaRef, siteMetadata } from "@/lib/metadata";
 import {
   extractHeadings,
   nodeToText,
@@ -24,6 +24,7 @@ import {
   StickyArticleToc,
   CodeBlockCopyEnhancer,
 } from "@/components/insights/ArticleEnhancements";
+import AuditCtaCard from "@/components/AuditCtaCard";
 
 export const dynamic = "force-static";
 
@@ -43,8 +44,15 @@ export async function generateMetadata({ params }: PageProps) {
   const published = post.date;
   const modified = post.updated ?? post.date;
 
+  const seoTitle =
+    post.title.length <= 46
+      ? `${post.title} | Rahul Shekhawat`
+      : post.title;
+
+  const articleOgImage = `${siteMetadata.siteUrl}/insights/${post.slug}/opengraph-image`;
+
   return constructMetadata({
-    title: `${post.title} | Engineering Insights`,
+    title: seoTitle,
     description: post.summary,
     path: `/insights/${post.slug}`,
     type: "article",
@@ -52,10 +60,8 @@ export async function generateMetadata({ params }: PageProps) {
     modifiedTime: modified,
     tags: post.tags,
     section: post.tags[0],
-    image: ogImageUrl({
-      title: post.title,
-      eyebrow: post.tags[0] ?? "Engineering Insights",
-    }),
+    image: articleOgImage,
+    imageAlt: post.title,
   });
 }
 
@@ -107,46 +113,48 @@ export default async function InsightPost({ params }: PageProps) {
     .sort((a, b) => b.shared - a.shared || (a.date < b.date ? 1 : -1))
     .slice(0, 3);
 
-  const articleImage = ogImageUrl({
-    title,
-    eyebrow: tags[0] ?? "Engineering Insights",
-  });
+  const articleOgImage = `${siteMetadata.siteUrl}/insights/${post.slug}/opengraph-image`;
+  const publishedIso = new Date(date).toISOString();
+  const modifiedIso = new Date(modified).toISOString();
 
-  const jsonLd = {
+  const articleJsonLd = {
     "@context": "https://schema.org",
-    "@type": ["TechArticle", "BlogPosting"],
-    "@id": `${postUrl}#article`,
-    headline: title,
-    description: summary,
-    abstract: summary,
-    proficiencyLevel: "Expert",
-    image: [articleImage],
-    thumbnailUrl: articleImage,
-    datePublished: date,
-    dateModified: modified,
-    wordCount: words,
-    timeRequired: `PT${minutes}M`,
-    inLanguage: "en-US",
-    articleSection: tags[0],
-    keywords: tags.join(", "),
-    author: { "@id": `${siteMetadata.siteUrl}/#person` },
-    publisher: { "@id": `${siteMetadata.siteUrl}/#person` },
-    isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
-    mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
-    speakable: {
-      "@type": "SpeakableSpecification",
-      cssSelector: ["h1", ".aeo-summary"],
-    },
-    ...(project ? { about: { "@type": "SoftwareApplication", name: project } } : {}),
-  };
-
-  const breadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
-      { "@type": "ListItem", position: 2, name: "Engineering Insights", item: `${siteMetadata.siteUrl}/insights` },
-      { "@type": "ListItem", position: 3, name: title, item: postUrl },
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": `${postUrl}#article`,
+        headline: title,
+        description: summary,
+        abstract: summary,
+        proficiencyLevel: "Expert",
+        image: [articleOgImage],
+        thumbnailUrl: articleOgImage,
+        datePublished: Number.isNaN(Date.parse(date)) ? date : publishedIso,
+        dateModified: Number.isNaN(Date.parse(modified)) ? modified : modifiedIso,
+        wordCount: words,
+        timeRequired: `PT${minutes}M`,
+        inLanguage: "en-US",
+        articleSection: tags[0],
+        keywords: tags.join(", "),
+        author: personSchemaRef,
+        publisher: personSchemaRef,
+        isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+        mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", ".aeo-summary"],
+        },
+        ...(project ? { about: { "@type": "Thing", name: project } } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${postUrl}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
+          { "@type": "ListItem", position: 2, name: "Engineering Insights", item: `${siteMetadata.siteUrl}/insights` },
+          { "@type": "ListItem", position: 3, name: title, item: postUrl },
+        ],
+      },
     ],
   };
 
@@ -154,11 +162,7 @@ export default async function InsightPost({ params }: PageProps) {
     <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen pt-32 px-6 md:px-12 pb-28 overflow-x-clip">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
       <CodeBlockCopyEnhancer />
 
@@ -268,6 +272,11 @@ export default async function InsightPost({ params }: PageProps) {
                 {content}
               </ReactMarkdown>
             </article>
+
+            {/* Contextual Fixed-Scope Audit / Architecture CTA */}
+            <div className="mt-12">
+              <AuditCtaCard slug={post.slug} tags={tags} />
+            </div>
 
             {/* Author Box */}
             <aside className="mt-16 rounded-3xl border border-black/[0.08] dark:border-white/[0.08] bg-white/75 dark:bg-[#0B0B10]/80 p-7 sm:p-8 surface-specular">

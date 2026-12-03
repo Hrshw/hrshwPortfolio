@@ -17,7 +17,7 @@ function xmlSafeUrl(url: string): string {
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://rahulshekhawat.dev";
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://rahulshekhawat.dev").replace(/\/+$/, "");
   const allInsights = getAllInsights();
   const latestInsightDate = contentDate(allInsights[0]?.updated ?? allInsights[0]?.date);
 
@@ -26,14 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: contentDate(post.updated ?? post.date),
     changeFrequency: "monthly",
     priority: 0.85,
-    images: [
-      xmlSafeUrl(
-        ogImageUrl({
-          title: post.title,
-          eyebrow: post.tags[0] ?? "Engineering Insights",
-        })
-      ),
-    ],
+    images: [xmlSafeUrl(`${baseUrl}/insights/${post.slug}/opengraph-image`)],
   }));
 
   const specializationUrls: MetadataRoute.Sitemap = capabilities.map((capability) => ({

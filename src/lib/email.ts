@@ -20,6 +20,7 @@
 import nodemailer from "nodemailer";
 import type { Inquiry } from "./hire";
 import { labelFor } from "./hire-i18n";
+import { engagementLabel, type EngagementIntent } from "./booking";
 
 type Transport = "smtp" | "resend";
 
@@ -125,15 +126,19 @@ export async function sendContactEmail(opts: {
   name: string;
   email: string;
   message: string;
+  engagementType?: EngagementIntent;
 }): Promise<void> {
   if (!isEmailConfigured()) return; // not configured — admin inbox still has it
+
+  const scopeLabel = engagementLabel(opts.engagementType);
 
   await sendEmail({
     from: fromAddress(),
     to: [ownerEmail()],
     replyTo: opts.email,
-    subject: `New portfolio message from ${opts.name}`,
+    subject: `New inquiry [${scopeLabel}] from ${opts.name}`,
     text: [
+      `Engagement: ${scopeLabel}`,
       `Name: ${opts.name}`,
       `Email: ${opts.email}`,
       "",

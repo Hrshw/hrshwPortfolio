@@ -5,7 +5,7 @@ import HeroSection from "@/components/sections/HeroSection";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import { capabilities, getCapability } from "@/lib/capabilities";
 import { getInsightCards } from "@/lib/insights";
-import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 // ---------------------------------------------------------------------------
 // Technical focus areas.
@@ -86,7 +86,7 @@ export default async function SpecializationPage({ params }: PageProps) {
         proficiencyLevel: "Expert",
         inLanguage: "en-US",
         isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
-        author: { "@id": `${siteMetadata.siteUrl}/#person` },
+        author: personSchemaRef,
         about: { "@type": "Thing", name: capability.name },
         speakable: {
           "@type": "SpeakableSpecification",

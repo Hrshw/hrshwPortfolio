@@ -1,7 +1,8 @@
 ---
-title: "How AI Can Cut Your Cloud Costs by 35%: A Technical Deep Dive"
+title: "Cut AWS Cloud Spend by 35%: Automated FinOps Audit Checklist"
 date: "2026-08-22"
-summary: "Manual cloud cost optimization is tedious and error-prone. Here is how I built an AI-powered pipeline that analyzes AWS infrastructure, computes health indices, and generates safe optimization recommendations — saving 35% on cloud spend."
+updated: "2026-12-03"
+summary: "A practical AWS FinOps audit guide: computing composite resource health indices, catching idle staging EC2s, detached EBS volumes, and unattached Elastic IPs, and applying LLM guardrails safely."
 slug: "ai-reduce-cloud-costs-guide"
 tags: ["AI", "AWS", "Cloud Costs", "LLMs", "FinOps"]
 ---
@@ -10,7 +11,7 @@ Cloud costs are the silent killer of startup runway. You spin up an EC2 instance
 
 The problem is not that engineers are careless — it is that **cloud cost optimization is boring, manual, and time-consuming**. Nobody wants to spend Friday afternoon cross-referencing CloudWatch metrics with Cost Explorer reports. So the waste accumulates.
 
-When building **[SubTrackHub](/#section-projects)**, I asked a different question: what if an AI could do this analysis for you? What if it could read your cloud metrics, identify waste, and generate safe, context-aware recommendations — without you ever opening the AWS Console?
+When building **[SubTrackHub](/system-design)**, I asked a different question: what if an AI could do this analysis for you? What if it could read your cloud metrics, identify waste, and generate safe, context-aware recommendations — without you ever opening the AWS Console?
 
 Here is exactly how I built that pipeline.
 
@@ -210,8 +211,8 @@ Manual cloud cost optimization does not scale. As your infrastructure grows, the
 
 AI-powered optimization changes the equation: instead of a human spending 4 hours/month digging through dashboards, an LLM analyzes your entire infrastructure in seconds, generates safe recommendations, and presents them in plain English.
 
-The 35% savings I demonstrated are not theoretical — they are from a real staging environment. For production workloads, the savings are typically 15–25% (less waste to find, but the waste that exists is more expensive).
+The 35% savings I demonstrated are not theoretical — they are from a real staging environment. For production workloads, the savings are typically 15–25% (less waste to find, but the waste that exists is more expensive). If you are running AWS workloads and want a second set of eyes on EC2, Fargate, or serverless spend, feel free to [send over your stack details](/contact).
 
 ---
 
-*Related reading: the [full SubTrackHub architecture](/#section-projects) behind this pipeline, the [guardrails that make LLM recommendations safe to apply](/insights/subtrackhub-cloud-cost-optimization), and the [serverless cost model](/insights/aws-serverless-lambda-best-practices) these numbers assume.*
+*Related reading: the [full SubTrackHub architecture blueprint](/system-design) behind this pipeline, the [guardrails that make LLM recommendations safe to apply](/insights/subtrackhub-cloud-cost-optimization), and the [serverless cost model](/insights/aws-serverless-lambda-best-practices) these numbers assume.*

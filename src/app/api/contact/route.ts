@@ -12,6 +12,7 @@ import {
 } from "@/lib/security";
 import { store } from "@/lib/store";
 import { sendContactEmail } from "@/lib/email";
+import { normalizeIntent, type EngagementIntent } from "@/lib/booking";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -21,6 +22,7 @@ export interface ContactMessage {
   name: string;
   email: string;
   message: string;
+  engagementType?: EngagementIntent;
   read: boolean;
   createdAt: string;
   ipHash: string;
@@ -87,6 +89,7 @@ export async function POST(req: NextRequest) {
     typeof body.email === "string" ? sanitizeText(body.email, EMAIL_MAX).toLowerCase() : "";
   const message =
     typeof body.message === "string" ? sanitizeText(body.message, MESSAGE_MAX) : "";
+  const engagementType = normalizeIntent(body.engagementType);
 
   const errors: Record<string, string> = {};
   if (name.length < 2) errors.name = "Please enter your name (min 2 characters).";
@@ -107,6 +110,7 @@ export async function POST(req: NextRequest) {
     name,
     email,
     message,
+    engagementType,
     read: false,
     createdAt: new Date().toISOString(),
     ipHash,
@@ -114,8 +118,8 @@ export async function POST(req: NextRequest) {
 
   try {
     await store.listPushFront(MESSAGES_KEY, entry);
-    // Best-effort email notification (no-op unless Resend is configured).
-    await sendContactEmail({ name, email, message });
+    // Best-effort email notification (no-op unless SMTP / Resend is configured).
+    await sendContactEmail({ name, email, message, engagementType });
     return NextResponse.json(
       { success: true, id: entry.id },
       { status: 201 }

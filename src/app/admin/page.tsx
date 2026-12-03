@@ -4,6 +4,7 @@ import React, { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { Feedback } from "@/lib/feedback";
 import { ContactMessage } from "@/app/api/contact/route";
+import { engagementLabel } from "@/lib/booking";
 import { INQUIRY_STATUSES } from "@/lib/hire";
 import type { Inquiry, InquiryStatus } from "@/lib/hire";
 
@@ -540,6 +541,11 @@ export default function AdminPage() {
                     >
                       {m.email}
                     </a>
+                    {m.engagementType && (
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-mono">
+                        {engagementLabel(m.engagementType)}
+                      </span>
+                    )}
                     {!m.read && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 font-medium">
                         New

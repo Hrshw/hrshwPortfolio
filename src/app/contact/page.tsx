@@ -1,38 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
+import CalBookingTrigger from "@/components/CalBookingTrigger";
+import CalInlineEmbed from "@/components/CalInlineEmbed";
 import LinkedInBadge from "@/components/LinkedInBadge";
-import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = constructMetadata({
   title: "Contact | Rahul Singh Shekhawat",
   description:
-    "Reach Rahul Singh Shekhawat by email or message — questions about his writing on AWS, serverless architecture, and AI systems, or simply to say hello.",
+    "Available for fixed-scope 5-day AWS FinOps audits, AI/RAG pipeline hardening, and backend architecture sprints — or reach Rahul Singh Shekhawat directly.",
   path: "/contact",
   image: ogImageUrl({ title: "Get in touch", eyebrow: "Contact" }),
 });
 
 const contactPageUrl = `${siteMetadata.siteUrl}/contact`;
 
-const breadcrumb = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: siteMetadata.siteUrl },
-    { '@type': 'ListItem', position: 2, name: 'Contact', item: contactPageUrl },
+const contactJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": `${contactPageUrl}#page`,
+      url: contactPageUrl,
+      name: "Contact",
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+      about: personSchemaRef,
+      breadcrumb: { "@id": `${contactPageUrl}#breadcrumb` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${contactPageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
+        { "@type": "ListItem", position: 2, name: "Contact", item: contactPageUrl },
+      ],
+    },
   ],
-};
-
-const contactPageSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'ContactPage',
-  '@id': `${contactPageUrl}#page`,
-  url: contactPageUrl,
-  name: 'Contact',
-  inLanguage: 'en-US',
-  isPartOf: { '@id': `${siteMetadata.siteUrl}/#website` },
-  about: { '@id': `${siteMetadata.siteUrl}/#person` },
-  breadcrumb,
 };
 
 // ---------------------------------------------------------------------------
@@ -45,11 +50,7 @@ export default function ContactPage() {
     <main className="w-full bg-zinc-50 dark:bg-[#030303] text-zinc-900 dark:text-zinc-200 min-h-screen relative overflow-hidden transition-colors duration-500">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactJsonLd) }}
       />
 
       {/* Background mesh */}
@@ -76,9 +77,9 @@ export default function ContactPage() {
             Get in touch.
           </h1>
           <p className="text-zinc-600 dark:text-zinc-400 text-lg md:text-xl font-light tracking-tight max-w-2xl transition-colors duration-500">
-            A question about something I&apos;ve written, a disagreement about an
-            architecture decision, or just a note — send it over and I&apos;ll
-            reply within a day or two.
+            Available for fixed-scope 5-day AWS FinOps audits, AI/RAG pipeline
+            hardening, and backend architecture sprints — or reach out to
+            compare notes on engineering. I reply within 24 hours.
           </p>
         </div>
 
@@ -125,6 +126,17 @@ export default function ContactPage() {
               </div>
             </div>
 
+            <div className="pt-4 border-t border-black/5 dark:border-white/5 flex flex-col gap-2.5">
+              <span className="block text-xs font-mono text-zinc-500 tracking-widest uppercase">
+                15-Min Scope Call
+              </span>
+              <CalBookingTrigger
+                label="Open Booking Modal"
+                intent="aws-audit"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors w-fit"
+              />
+            </div>
+
             <div className="flex flex-wrap gap-4 pt-4 border-t border-black/5 dark:border-white/5">
               {[
                 { label: "GitHub", href: "https://github.com/Hrshw" },
@@ -158,6 +170,8 @@ export default function ContactPage() {
             <ContactForm />
           </div>
         </div>
+
+        <CalInlineEmbed />
       </div>
     </main>
   );

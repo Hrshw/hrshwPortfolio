@@ -80,8 +80,9 @@ const graph = {
       sameAs: [
         "https://github.com/Hrshw",
         "https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab",
-        "https://www.npmjs.com/package/env-secret-lock",
         "https://www.instagram.com/hr.shw/",
+        "https://observyze.com",
+        "https://www.npmjs.com/package/env-secret-lock",
       ],
       description: siteMetadata.description,
       knowsLanguage: ["en", "hi"],
@@ -133,13 +134,18 @@ const graph = {
         "Enterprise AI observability and governance platform with Zero-Trust GDPR architecture, local in-memory PII scrubbing with direct proxy bypass, and a 4-layer hybrid hallucination evaluator processing 2M+ traces/month.",
       url: "https://observyze.com",
       sameAs: `${SITE_URL}/insights/observyze-llm-pipeline-audit`,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
     },
     {
-      "@type": "SoftwareApplication",
+      "@type": "SoftwareSourceCode",
       "@id": `${SITE_URL}/#software-pulseguard`,
       name: "PulseGuard",
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: "Any",
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "Node.js on AWS",
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       image: ogImageUrl({ title: "PulseGuard", eyebrow: "Monitoring Engine" }),
@@ -148,11 +154,11 @@ const graph = {
       url: `${SITE_URL}/insights/pulseguard-realtime-monitoring-anomalies`,
     },
     {
-      "@type": "SoftwareApplication",
+      "@type": "SoftwareSourceCode",
       "@id": `${SITE_URL}/#software-subtrackhub`,
       name: "SubTrackHub",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Any",
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "Node.js on AWS",
       author: { "@id": PERSON_ID },
       creator: { "@id": PERSON_ID },
       image: ogImageUrl({ title: "SubTrackHub", eyebrow: "Cloud FinOps" }),
@@ -177,6 +183,64 @@ const graph = {
       codeRepository: "https://github.com/Hrshw/env-secret-lock",
       downloadUrl: "https://www.npmjs.com/package/env-secret-lock",
       license: "https://opensource.org/licenses/MIT",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${SITE_URL}/#services`,
+      name: "Rahul Singh Shekhawat — AWS FinOps & AI Systems Consulting",
+      url: `${SITE_URL}/contact`,
+      image: `${SITE_URL}/og-image.png`,
+      telephone: "+91-7082739587",
+      priceRange: "$$",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Mumbai",
+        addressRegion: "Maharashtra",
+        addressCountry: "IN",
+      },
+      areaServed: "Worldwide",
+      provider: { "@id": PERSON_ID },
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Fixed-Scope Engineering Audits & Sprints",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "5-Day AWS Cost & FinOps Architecture Audit",
+              url: `${SITE_URL}/contact?intent=aws-audit`,
+              description:
+                "Read-only AWS billing and infrastructure review with a rollback-safe cleanup plan targeting 20-35% idle cloud spend reduction.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "AI & RAG Pipeline Reliability Audit",
+              url: `${SITE_URL}/contact?intent=ai-audit`,
+              description:
+                "Fixed-scope LLM pipeline hardening covering local in-memory PII redaction, trace observability, and token-cost guardrails.",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Backend & Cloud Architecture Sprint",
+              url: `${SITE_URL}/contact?intent=architecture-sprint`,
+              description:
+                "Senior AWS serverless, Node.js, Fastify, and distributed queue execution sprint.",
+            },
+          },
+        ],
+      },
     },
   ],
 };

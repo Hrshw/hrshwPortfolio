@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { capabilities } from "@/lib/capabilities";
-import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 // ---------------------------------------------------------------------------
 // /specialization — the hub for the technical focus areas.
@@ -13,36 +13,40 @@ import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
 // ---------------------------------------------------------------------------
 
 export const metadata = constructMetadata({
-  title: "Technical Focus Areas | Rahul Singh Shekhawat",
+  title: "AWS Cloud, Node.js & AI Systems Engineering | Rahul Shekhawat",
   description:
     "The engineering areas I work in day to day — AWS cloud infrastructure, serverless architecture, full-stack TypeScript, Node.js services, and production AI and observability systems.",
   path: "/specialization",
   image: ogImageUrl({ title: "Technical focus areas", eyebrow: "Engineering" }),
 });
 
-const breadcrumb = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: siteMetadata.siteUrl },
-    { '@type': 'ListItem', position: 2, name: 'Technical Focus', item: `${siteMetadata.siteUrl}/specialization` },
+const specializationJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${siteMetadata.siteUrl}/specialization#collection`,
+      url: `${siteMetadata.siteUrl}/specialization`,
+      name: "Technical Focus Areas",
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+      author: personSchemaRef,
+      hasPart: capabilities.map((c) => ({
+        "@type": "WebPage",
+        name: c.name,
+        description: c.metaDescription,
+        url: `${siteMetadata.siteUrl}/specialization/${c.slug}`,
+      })),
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${siteMetadata.siteUrl}/specialization#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
+        { "@type": "ListItem", position: 2, name: "Technical Focus", item: `${siteMetadata.siteUrl}/specialization` },
+      ],
+    },
   ],
-};
-
-const collectionSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  url: `${siteMetadata.siteUrl}/specialization`,
-  name: 'Technical Focus Areas',
-  inLanguage: 'en-US',
-  isPartOf: { '@id': `${siteMetadata.siteUrl}/#website` },
-  author: { '@id': `${siteMetadata.siteUrl}/#person` },
-  hasPart: capabilities.map((c) => ({
-    '@type': 'WebPage',
-    name: c.name,
-    description: c.metaDescription,
-    url: `${siteMetadata.siteUrl}/specialization/${c.slug}`,
-  })),
 };
 
 export default function SpecializationHubPage() {
@@ -50,11 +54,7 @@ export default function SpecializationHubPage() {
     <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen pt-32 pb-28 px-6 md:px-12 overflow-x-clip transition-colors duration-300">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(specializationJsonLd) }}
       />
 
       <div className="max-w-5xl mx-auto">

@@ -1,7 +1,8 @@
 ---
-title: "Securing the Developer Workflow: Designing a Cryptographically Safe Secret Manager"
+title: "How to Encrypt .env Files in Node.js with AES-256-GCM & PBKDF2"
 date: "2026-06-22"
-summary: "Why secret sprawl happens and how I designed a zero-knowledge local environment variable locker and synchronizer using Node.js, PBKDF2 key derivation, and AES-256-GCM."
+updated: "2026-12-03"
+summary: "Stop sharing plaintext .env files in Slack: complete Node.js TypeScript implementation using PBKDF2 (100k SHA-512 iterations), AES-256-GCM auth tags, and Git pre-commit leak protection."
 slug: "env-secret-lock-cryptography"
 tags: ["Security", "Cryptography", "Node.js", "Developer Tools"]
 project: "Env Secret Lock"
@@ -9,7 +10,7 @@ project: "Env Secret Lock"
 
 We’ve all seen it: a developer commits a `.env` file containing production Stripe keys, or drops database credentials into a private Slack channel because "the QA engineer needed it." Secret sprawl is one of the most common vectors for security breaches in modern software engineering. 
 
-When building **[Env Secret Lock](/#section-projects)**, my goal was to solve the convenience-versus-security trade-off. I wanted a CLI tool that developers would *actually* use—allowing them to encrypt local environment files, commit the encrypted artifacts securely to Git, and synchronize keys across a team without a central authority having plain-text access.
+When building **[env-secret-lock](https://www.npmjs.com/package/env-secret-lock)**, my goal was to solve the convenience-versus-security trade-off. I wanted a CLI tool that developers would *actually* use—allowing them to encrypt local environment files, commit the encrypted artifacts securely to Git, and synchronize keys across a team without a central authority having plain-text access.
 
 Here is an architectural deep dive into how I built this secure, zero-knowledge locker in Node.js.
 
@@ -153,4 +154,12 @@ Running `env-lock pull` automatically looks for the `.env.enc` file in the git r
 
 Securing developer workflows requires making security easier than convenience workarounds. By utilizing zero-knowledge principles and production-ready `AES-256-GCM` encryption directly inside a Node.js CLI, Env Secret Lock allows engineering teams to keep their credentials out of Slack and Git history, completely risk-free.
 
-If you are interested in exploring the CLI code, check out the **[Env Secret Lock repository details](/#section-projects)**.
+## Try It in 30 Seconds
+
+You do not need to write this boilerplate from scratch to lock down `.env` files across a repository:
+
+```bash
+npx env-secret-lock
+```
+
+Install or inspect the open-source package directly on **[npm (`env-secret-lock`)](https://www.npmjs.com/package/env-secret-lock)** or browse the source and pre-commit hook implementation on **[GitHub (`Hrshw/env-secret-lock`)](https://github.com/Hrshw/env-secret-lock)**.

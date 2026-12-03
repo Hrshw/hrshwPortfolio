@@ -3,7 +3,7 @@ import Link from "next/link";
 import TestimonialsInteractive from "@/components/feedback/TestimonialsInteractive";
 import { getApprovedFeedback } from "@/lib/feedback";
 import { hasRedis } from "@/lib/store";
-import { siteMetadata } from "@/lib/metadata";
+import { personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 // ---------------------------------------------------------------------------
 // /testimonials
@@ -41,7 +41,7 @@ export default async function TestimonialsPage() {
           "Verified notes from engineers, founders, and collaborators on building cloud and full-stack software with Rahul Singh Shekhawat.",
         inLanguage: "en-US",
         isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
-        about: { "@id": `${siteMetadata.siteUrl}/#person` },
+        about: personSchemaRef,
       },
       {
         "@type": "BreadcrumbList",

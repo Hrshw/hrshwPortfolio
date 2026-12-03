@@ -52,7 +52,7 @@ export const capabilities: Capability[] = [
   {
     slug: "cloud-engineer",
     name: "Cloud Engineering",
-    title: "Cloud Engineering on AWS: Infrastructure & FinOps | Rahul Shekhawat",
+    title: "Cut AWS Cloud Spend by 35%: IaC & FinOps Engineering | Rahul Shekhawat",
     metaDescription:
       "How I design, provision, and operate AWS infrastructure in production — infrastructure as code, reliability engineering, observability, and FinOps work that cut cloud spend by 35%.",
     h1: "Operating production",
@@ -118,7 +118,7 @@ export const capabilities: Capability[] = [
   {
     slug: "aws-developer",
     name: "AWS & Serverless",
-    title: "Serverless on AWS: Lambda & API Gateway | Rahul Shekhawat",
+    title: "AWS Lambda, API Gateway & SQS at 2M+ Traces/Mo | Rahul Shekhawat",
     metaDescription:
       "Production notes on building serverless backends on AWS — choosing Lambda versus containers, cold start mitigation, DynamoDB access patterns, SQS back-pressure, and least-privilege IAM.",
     h1: "Building serverless backends",
@@ -181,7 +181,7 @@ export const capabilities: Capability[] = [
   {
     slug: "full-stack-developer",
     name: "Full-Stack Engineering",
-    title: "Full-Stack Engineering: Node.js, React, TypeScript | Rahul Shekhawat",
+    title: "Full-Stack Node.js, Fastify & Next.js (+20% API Speed) | Rahul Shekhawat",
     metaDescription:
       "End-to-end product engineering — Fastify and Express APIs, React and Next.js interfaces, a typed contract between them, and the deployment path that ships it.",
     h1: "Shipping full-stack products",
@@ -245,7 +245,7 @@ export const capabilities: Capability[] = [
   {
     slug: "node-js-developer",
     name: "Node.js Engineering",
-    title: "Node.js Engineering: Fastify, Workers & Tooling | Rahul Shekhawat",
+    title: "High-Throughput Node.js: Fastify, BullMQ & Crypto CLI | Rahul Shekhawat",
     metaDescription:
       "High-throughput Node.js and Fastify services, Redis-backed worker queues, and developer tooling — including a zero-knowledge AES-256-GCM secret manager published on npm.",
     h1: "High-throughput services",
@@ -307,7 +307,7 @@ export const capabilities: Capability[] = [
   {
     slug: "ai-engineer",
     name: "AI Engineering",
-    title: "AI Engineering: LLM Pipelines & Observability | Rahul Shekhawat",
+    title: "Zero-Trust LLM Pipelines & Tracing (70% Faster Debugging) | Rahul Shekhawat",
     metaDescription:
       "Notes from building production AI systems — LLM pipelines, RAG with vector search, agent trace trees, PII scrubbing, and the real tradeoffs between latency, cost, and safety.",
     h1: "Building production AI systems",
@@ -368,7 +368,7 @@ export const capabilities: Capability[] = [
   {
     slug: "serverless-engineer",
     name: "Serverless Architecture",
-    title: "Serverless Architecture: Event-Driven AWS Design | Rahul Shekhawat",
+    title: "Event-Driven AWS Serverless: 3–10x Lower Compute Cost | Rahul Shekhawat",
     metaDescription:
       "Designing event-driven serverless systems on AWS — decoupling ingestion from processing, SQS back-pressure, Lambda concurrency budgets, and predictable cost at scale.",
     h1: "Designing event-driven",

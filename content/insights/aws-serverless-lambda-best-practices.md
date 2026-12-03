@@ -1,14 +1,15 @@
 ---
-title: "Architecting for Scale: Production Best Practices for AWS Lambda & API Gateway"
+title: "AWS Lambda in Production: Fixing Cold Starts, DB Pools & SQS Spikes"
 date: "2026-06-26"
-summary: "Cold starts, connection pooling, IAM lockdowns, and event-driven architectures. Here is a battle-tested guide to scaling serverless applications."
+updated: "2026-12-03"
+summary: "Production AWS Lambda & API Gateway checklist in TypeScript: tree-shaking AWS SDK v3 for cold starts, warm-container DB caching + RDS Proxy, least-privilege IAM, and SQS 202 buffering."
 slug: "aws-serverless-lambda-best-practices"
 tags: ["AWS", "Serverless", "Lambda", "Architecture"]
 ---
 
 Serverless architecture promises automatic scaling, zero idle costs, and reduced operational overhead. But when you move from a basic "Hello World" function to a production API processing millions of requests, you run into real-world engineering bottlenecks: database connection exhaustion, latency spikes from cold starts, and complex permission hierarchies.
 
-Through building scalable backends like the **[Observyze](/#section-projects)** ingestion pipeline, I have compiled a set of battle-tested patterns and practices for deploying high-throughput, secure, and cost-effective serverless architectures on AWS using Lambda and API Gateway.
+Through building scalable backends like the **[Observyze](https://observyze.com)** ingestion pipeline, I have compiled a set of battle-tested patterns and practices for deploying high-throughput, secure, and cost-effective serverless architectures on AWS using Lambda and API Gateway.
 
 ---
 
@@ -121,4 +122,4 @@ API Gateway accepts the payload, immediately pushes it to SQS, and returns `202 
 
 Transitioning to serverless requires a shift in how we think about state, networking, and permissions. By applying connection caching, limiting bundle sizes, enforcing least-privilege IAM rules, and building event-driven queues, you can deploy serverless systems that are both highly secure and capable of scaling to millions of hits seamlessly.
 
-For more details on serverless architectures I have built in production, check out the **[System Design section on my homepage](/#section-system-design)**.
+For more details on serverless architectures I have built in production, inspect the **[production AWS architecture blueprints](/system-design)** — or reach out via **[/contact](/contact)** if you want to discuss a high-throughput AWS Lambda or SQS workload.

@@ -3,11 +3,11 @@ import Link from "next/link";
 import { getAllInsights, getInsightBySlugOrNull } from "@/lib/insights";
 import { capabilities } from "@/lib/capabilities";
 import { readingTimeMinutes } from "@/lib/markdown-toc";
-import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 import InsightsBrowser from "@/components/insights/InsightsBrowser";
 
 export const metadata = constructMetadata({
-  title: "Engineering Insights | Rahul Singh Shekhawat",
+  title: "AWS, Node.js & LLM Engineering Guides | Rahul Singh Shekhawat",
   description:
     "Technical deep dives into cloud architecture, system design breakdowns, AWS serverless patterns, Node.js performance, and AI engineering — from real production builds.",
   path: "/insights",
@@ -27,36 +27,39 @@ export default function InsightsPage() {
     };
   });
 
-  const collectionSchema = {
+  const insightsJsonLd = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": `${siteMetadata.siteUrl}/insights#collection`,
-    url: `${siteMetadata.siteUrl}/insights`,
-    name: "Engineering Insights",
-    description:
-      "Technical write-ups on cloud architecture, serverless patterns, Node.js performance, and AI engineering.",
-    inLanguage: "en-US",
-    isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
-    author: { "@id": `${siteMetadata.siteUrl}/#person` },
-    mainEntity: {
-      "@type": "ItemList",
-      itemListOrder: "https://schema.org/ItemListOrderDescending",
-      numberOfItems: insights.length,
-      itemListElement: insights.map((insight, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        url: `${siteMetadata.siteUrl}/insights/${insight.slug}`,
-        name: insight.title,
-      })),
-    },
-  };
-
-  const breadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
-      { "@type": "ListItem", position: 2, name: "Engineering Insights", item: `${siteMetadata.siteUrl}/insights` },
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${siteMetadata.siteUrl}/insights#collection`,
+        url: `${siteMetadata.siteUrl}/insights`,
+        name: "Engineering Insights",
+        description:
+          "Technical write-ups on cloud architecture, serverless patterns, Node.js performance, and AI engineering.",
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
+        author: personSchemaRef,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListOrder: "https://schema.org/ItemListOrderDescending",
+          numberOfItems: insights.length,
+          itemListElement: insights.map((insight, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${siteMetadata.siteUrl}/insights/${insight.slug}`,
+            name: insight.title,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${siteMetadata.siteUrl}/insights#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteMetadata.siteUrl },
+          { "@type": "ListItem", position: 2, name: "Engineering Insights", item: `${siteMetadata.siteUrl}/insights` },
+        ],
+      },
     ],
   };
 
@@ -64,11 +67,7 @@ export default function InsightsPage() {
     <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen pt-32 pb-28 px-6 md:px-12 overflow-x-clip">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(insightsJsonLd) }}
       />
 
       <div className="max-w-5xl mx-auto">

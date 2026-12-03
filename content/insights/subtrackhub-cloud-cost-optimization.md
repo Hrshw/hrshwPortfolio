@@ -1,7 +1,8 @@
 ---
-title: "How We Saved 35% on Cloud Spend: Analyzing AWS Infrastructure with LLMs"
+title: "Automating AWS Idle EC2 & EBS Cleanup in Node.js (35% Cost Cut)"
 date: "2026-06-25"
-summary: "How I built a pipeline that aggregates AWS resource usage metrics, computes cloud health indices, and leverages LLMs to propose safe cleanup recommendations without breaking production."
+updated: "2026-12-03"
+summary: "How to query 14-day CloudWatch CPU metrics and detached EBS volumes with AWS SDK v3 in TypeScript, score idle staging resources, and generate rollback-safe cleanup plans."
 slug: "subtrackhub-cloud-cost-optimization"
 tags: ["AWS", "Cloud Costs", "LLMs", "MongoDB"]
 project: "SubTrackHub"
@@ -9,7 +10,7 @@ project: "SubTrackHub"
 
 Every engineering team has a graveyard of forgotten resources: detached EBS volumes retaining data at $\$0.10$/GB-month, idle EC2 instances running at 2% CPU utilization, and elastic IPs costing money because they aren't attached to anything. Over a year, this infrastructure waste amounts to thousands of dollars of bloated billing.
 
-When building **[SubTrackHub](/#section-projects)**, I wanted to go beyond displaying raw cloud cost charts. Developers don't have time to look at AWS Cost Explorer and figure out which EC2 instances can be safely downsized or shut down. I wanted a system that automatically aggregates resource metrics, scores infrastructure efficiency, and uses Large Language Models (LLMs) to synthesize safe, context-aware cleanup instructions.
+When building **[SubTrackHub](/system-design)**, I wanted to go beyond displaying raw cloud cost charts. Developers don't have time to look at AWS Cost Explorer and figure out which EC2 instances can be safely downsized or shut down. I wanted a system that automatically aggregates resource metrics, scores infrastructure efficiency, and uses Large Language Models (LLMs) to synthesize safe, context-aware cleanup instructions.
 
 Here is the engineering breakdown of how I designed and built this pipeline.
 
@@ -157,4 +158,4 @@ The overall cloud spend for the staging workspace fell from **$\$1,240$ to $\$80
 
 Automating cloud efficiency requires a balance between telemetry collection, database persistence, and smart LLM guardrails. With SubTrackHub, developers gain immediate visibility into their waste, supported by safe, actionable optimization recommendations.
 
-To see the dashboard layout or read the full case study details, explore the **[SubTrackHub section on my portfolio](/#section-projects)**.
+Explore the **[SubTrackHub multi-cloud FinOps blueprint](/system-design)** or read the companion **[AWS FinOps audit checklist](/insights/ai-reduce-cloud-costs-guide)**. If you are running AWS workloads and want a second look at EC2, EBS, or ECS utilization, reach out for an **[AWS architecture & spend walkthrough](/contact)**.

@@ -65,10 +65,10 @@ export default function NotFound() {
           </Link>
 
           <Link
-            href="/#section-projects"
+            href="/specialization"
             className="inline-flex items-center gap-2 px-7 py-4 bg-transparent border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-semibold tracking-wide rounded-full hover:border-zinc-900 hover:text-zinc-900 dark:hover:border-zinc-400 dark:hover:text-white transition-all duration-300"
           >
-            <span>View Projects</span>
+            <span>Technical Focus</span>
           </Link>
 
           <a

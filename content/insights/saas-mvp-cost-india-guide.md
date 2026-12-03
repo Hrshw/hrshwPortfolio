@@ -1,6 +1,7 @@
 ---
-title: "How Much Does It Cost to Build a SaaS MVP in India? A Real Numbers Guide"
+title: "SaaS MVP Cost in India (₹1.5L–₹8L+): Real Engineering Breakdown"
 date: "2026-08-29"
+updated: "2026-12-03"
 summary: "Honest cost breakdowns for building a SaaS MVP in India — from landing pages to full platforms — with real project examples, tech stack decisions, and what actually drives the price."
 slug: "saas-mvp-cost-india-guide"
 tags: ["SaaS", "MVP", "India", "Pricing", "Startups"]
@@ -8,7 +9,7 @@ tags: ["SaaS", "MVP", "India", "Pricing", "Startups"]
 
 If you are a founder searching for "how much does a SaaS MVP cost in India," you have probably found conflicting numbers. Some agencies quote ₹5 lakhs for a basic CRUD app. Others promise a "full SaaS platform" for ₹50,000. Both numbers are technically correct — but they are answering different questions.
 
-The real answer depends on what you are building, who is building it, and what "MVP" means to you. After building production SaaS platforms like **[SubTrackHub](/#section-projects)** and **[PulseGuard](/#section-projects)** — both running on AWS with real users — I can give you an honest breakdown based on actual engineering work, not sales estimates.
+The real answer depends on what you are building, who is building it, and what "MVP" means to you. After building production SaaS platforms like **[SubTrackHub](/system-design)** and **[PulseGuard](/system-design)** — both running on AWS with real users — I can give you an honest breakdown based on actual engineering work, not sales estimates.
 
 ---
 
@@ -55,7 +56,7 @@ Deploy:   AWS (Lambda + API Gateway) or Vercel
 
 **Time:** 4–8 weeks
 
-**Real example:** [PulseGuard](/#section-projects) started as a Tier 2 MVP — a real-time uptime monitor with user authentication, a dashboard showing check results, and email alerts. The initial version had ~15 API endpoints, a Redis-backed job queue, and a PostgreSQL database for user data and check history.
+**Real example:** [PulseGuard](/system-design) started as a Tier 2 MVP — a real-time uptime monitor with user authentication, a dashboard showing check results, and email alerts. The initial version had ~15 API endpoints, a Redis-backed job queue, and a PostgreSQL database for user data and check history.
 
 ---
 
@@ -76,7 +77,7 @@ This is a production-grade product with multiple features, integrations, billing
 
 **Time:** 3–6 months
 
-**Real example:** [SubTrackHub](/#section-projects) is a cloud cost visibility platform. It ingests AWS resource metrics daily, computes health indices, and uses LLMs to generate optimization recommendations. The stack includes AWS Lambda, MongoDB, Redis (BullMQ workers), OpenAI API integration, and a React dashboard. This is firmly a Tier 3 build.
+**Real example:** [SubTrackHub](/system-design) is a cloud cost visibility platform. It ingests AWS resource metrics daily, computes health indices, and uses LLMs to generate optimization recommendations. The stack includes AWS Lambda, MongoDB, Redis (BullMQ workers), OpenAI API integration, and a React dashboard. This is firmly a Tier 3 build.
 
 ---
 
@@ -151,7 +152,7 @@ For a **functional SaaS MVP in India** with authentication, a database, and a co
 
 If someone quotes you ₹30,000 for a "full SaaS MVP," ask them what database they are using, how authentication works, and what happens when 1,000 users sign up on day one. The answer will tell you everything.
 
-The best investment is not finding the cheapest developer — it is finding one who has built production SaaS before and can tell you exactly what your MVP needs (and what it does not).
+The best investment is not finding the cheapest developer — it is finding one who has built production SaaS before and can tell you exactly what your MVP needs (and what it does not). If you are scoping a SaaS architecture right now, review the **[reference system blueprints](/system-design)** or share your constraints via **[/contact](/contact)**.
 
 ---
 

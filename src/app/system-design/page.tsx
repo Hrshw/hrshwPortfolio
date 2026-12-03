@@ -1,10 +1,10 @@
 import React from "react";
 import Link from "next/link";
 import SystemDesignSection from "@/components/sections/SystemDesignSection";
-import { constructMetadata, ogImageUrl, siteMetadata } from "@/lib/metadata";
+import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 export const metadata = constructMetadata({
-  title: "Cloud Architecture & System Design | Rahul Singh Shekhawat",
+  title: "Production AWS Blueprints: 35% Cost Cut & 2M+ Traces/Mo | Rahul Shekhawat",
   description:
     "Production-grade AWS cloud blueprints and system design comparisons covering PulseGuard (ECS Fargate + BullMQ + TimescaleDB), Observyze (Zero-Trust AI Observability), and SubTrackHub (Multi-Cloud FinOps).",
   path: "/system-design",
@@ -69,7 +69,7 @@ const jsonLd = {
       proficiencyLevel: "Expert",
       inLanguage: "en-US",
       isPartOf: { "@id": `${siteMetadata.siteUrl}/#website` },
-      author: { "@id": `${siteMetadata.siteUrl}/#person` },
+      author: personSchemaRef,
       speakable: {
         "@type": "SpeakableSpecification",
         cssSelector: ["h1", ".aeo-comparison-summary"],

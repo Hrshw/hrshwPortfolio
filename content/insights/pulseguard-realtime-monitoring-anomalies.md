@@ -1,7 +1,8 @@
 ---
-title: "How I Built a Real-Time Website Monitor That Detects Anomalies"
+title: "Fixing Node.js dns.lookup Bottlenecks & Auditing SSL Expiry at Scale"
 date: "2026-06-18"
-summary: "Building an uptime monitor is easy; scaling one to check thousands of URLs, detect DNS drift, and parse SSL certifications dynamically with custom DNS overrides is not. Here's the engineering breakdown."
+updated: "2026-12-03"
+summary: "Why concurrent HTTP checks stall Node's 4-thread libuv pool — with TypeScript code for async UDP dns.resolve4 agents, tls.connect SSL expiry checks, Z-score jitter filtering, and AWS ECS Fargate + BullMQ scaling."
 slug: "pulseguard-realtime-monitoring-anomalies"
 tags: ["Redis", "Node.js", "AWS", "Monitoring"]
 project: "PulseGuard"
@@ -9,7 +10,7 @@ project: "PulseGuard"
 
 Uptime monitors like Pingdom or UptimeRobot look deceptively simple. You send an HTTP request; if it returns a `200 OK`, the site is up. However, when you try to scale this to monitor thousands of URLs, check them every 30 seconds, verify SSL expiry dates, detect DNS hijackings (DNS drift), and flag anomalies in response times, standard approaches break down.
 
-When building **[PulseGuard](/#section-projects)**, my goal was to build a developer-first monitoring system that does more than ping endpoints. It needed to capture DNS resolution details, inspect the TLS handshake, and run custom anomaly detection algorithms to identify degradation before a total outage occurs.
+When building **[PulseGuard](/system-design)**, my goal was to build a developer-first monitoring system that does more than ping endpoints. It needed to capture DNS resolution details, inspect the TLS handshake, and run custom anomaly detection algorithms to identify degradation before a total outage occurs.
 
 Here is how I designed the scheduler and checked system using Node.js, Redis, and custom socket handlers.
 
@@ -171,4 +172,4 @@ PulseGuard implements a moving Z-Score anomaly detector. It computes the mean an
 
 Designing a scalable monitoring system forced me to look beneath the surface of Node.js network APIs. Bypassing the default DNS resolution blockages, writing custom HTTP agents, and implementing Z-Score anomaly detection transformed PulseGuard from a basic ping tool into a production-grade infrastructure guard dog.
 
-If you are interested in trying it out or checking the full dashboard design, head over to the **[PulseGuard showcase on my portfolio](/#section-projects)**.
+To inspect the queuing topology, Fargate Spot auto-scaling behavior, and TimescaleDB compression choices in detail, see the **[interactive ECS Fargate + BullMQ topology on the System Design page](/system-design)** — or reach out via **[/contact](/contact)** to compare notes on high-concurrency Node.js and AWS worker bottlenecks.

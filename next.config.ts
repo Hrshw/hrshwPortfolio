@@ -18,12 +18,13 @@ const securityHeaders = [
 // third-party origins have to be added to script-src or connect-src.
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://app.cal.com",
   // globals.css imports JetBrains Mono + Outfit from Google Fonts
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://app.cal.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self'",
+  "connect-src 'self' https://app.cal.com https://cal.com",
+  "frame-src 'self' https://app.cal.com https://cal.com",
   "media-src 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",

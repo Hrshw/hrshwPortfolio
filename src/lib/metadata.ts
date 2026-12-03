@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
-const defaultUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://rahulshekhawat.dev';
+const defaultUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://rahulshekhawat.dev').replace(/\/+$/, '');
 
 export const siteMetadata = {
   name: 'Rahul Singh Shekhawat',
-  title: 'Rahul Singh Shekhawat | Full-Stack & Cloud Engineer · AI SaaS',
+  title: 'Rahul Singh Shekhawat | Cloud & AI Systems Engineer (AWS)',
   description:
-    'Full-stack and cloud engineer based in Mumbai, India. I build and run production systems on AWS — serverless architecture, Node.js backends, and AI-powered SaaS — and write about how they actually work.',
+    'Rahul Singh Shekhawat is a Cloud & Full-Stack Engineer in Mumbai building event-driven AWS systems, Node.js APIs, and AI observability (2M+ traces/mo, 35% AWS spend cut).',
   author: 'Rahul Singh Shekhawat',
   siteUrl: defaultUrl,
   /**
@@ -27,6 +27,19 @@ export const siteMetadata = {
     'Next.js',
   ],
 };
+
+export const personSchemaRef = {
+  '@type': 'Person',
+  '@id': `${siteMetadata.siteUrl}/#person`,
+  name: siteMetadata.name,
+  url: siteMetadata.siteUrl,
+} as const;
+
+function toIsoTimestamp(value?: string): string | undefined {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString();
+}
 
 interface ConstructMetadataOptions {
   title?: string;
@@ -102,8 +115,8 @@ export function constructMetadata({
       ? {
           ...openGraphBase,
           type: 'article',
-          publishedTime,
-          modifiedTime,
+          publishedTime: toIsoTimestamp(publishedTime),
+          modifiedTime: toIsoTimestamp(modifiedTime),
           authors: [`${siteMetadata.siteUrl}/#person`],
           tags,
           section,
@@ -135,7 +148,7 @@ export function constructMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
+      images: [{ url: image, alt: imageAlt ?? title }],
     },
     robots: {
       index: !noIndex,
