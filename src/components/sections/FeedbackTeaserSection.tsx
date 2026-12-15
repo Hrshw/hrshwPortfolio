@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import FeedbackCard from "@/components/feedback/FeedbackCard";
 import SectionHeader from "@/components/ui/SectionHeader";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { useFeedback } from "@/hooks/useFeedback";
 
 export default function FeedbackTeaserSection() {
@@ -20,7 +21,7 @@ export default function FeedbackTeaserSection() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <SectionHeader
-          index="07"
+          index="08"
           eyebrow="Collaborator Notes"
           title="What engineers & founders say."
           description="Notes from colleagues, founders, and collaborators on architecture decisions, execution speed, and shipping software together."
@@ -66,7 +67,9 @@ export default function FeedbackTeaserSection() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {preview.map((fb, idx) => (
-              <FeedbackCard key={fb.id} feedback={fb} index={idx} />
+              <ScrollReveal3D key={fb.id} variant={idx === 0 ? "split-left" : idx === 2 ? "split-right" : "tilt-up"}>
+                <FeedbackCard feedback={fb} index={idx} />
+              </ScrollReveal3D>
             ))}
           </div>
         )}

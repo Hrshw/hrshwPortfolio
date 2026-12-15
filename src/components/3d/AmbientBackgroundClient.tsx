@@ -1,12 +1,18 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import SmoothScrollProvider from "@/components/3d/SmoothScrollProvider";
 
-const AmbientFlowBackground = dynamic(
-  () => import("@/components/3d/AmbientFlowBackground"),
+const CosmicUniverseEngine = dynamic(
+  () => import("@/components/3d/CosmicUniverseEngine"),
   { ssr: false }
 );
 
 export default function AmbientBackgroundClient() {
-  return <AmbientFlowBackground />;
+  return (
+    <>
+      <SmoothScrollProvider />
+      <CosmicUniverseEngine />
+    </>
+  );
 }

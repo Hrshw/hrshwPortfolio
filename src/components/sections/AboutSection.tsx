@@ -2,10 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import type { GitHubTelemetryResponse } from "@/app/api/github/route";
 
 const GlobalEdgeGlobe3D = dynamic(
@@ -48,6 +48,7 @@ function LiveISTClock() {
 export default function AboutSection() {
   const [gh, setGh] = useState<GitHubTelemetryResponse | null>(null);
   const [copiedCmd, setCopiedCmd] = useState(false);
+  const [photoStyle, setPhotoStyle] = useState<"studio" | "holo">("studio");
 
   useEffect(() => {
     let active = true;
@@ -90,16 +91,44 @@ export default function AboutSection() {
 
         {/* 12-Col Bento Dossier */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Portrait + Live IST Clock (4 cols) */}
-          <SpotlightCard accent="cyan" className="lg:col-span-4 p-4 flex flex-col">
-            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-zinc-900 border border-black/[0.06] dark:border-white/[0.08]">
-              <Image
-                src="/rahul.webp"
+          {/* Highest-Resolution Portrait + Live IST Clock (4 cols) */}
+          <ScrollReveal3D variant="split-left" className="lg:col-span-4">
+          <SpotlightCard accent="cyan" className="h-full p-4 flex flex-col">
+            <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-zinc-950 border border-black/[0.06] dark:border-white/[0.08]">
+              {/* Native lossless full-DPI rendering (1122x1402 PNG / 1536x2048 2K WebP) */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photoStyle === "studio" ? "/rahul.png" : "/rahul-3d-holo-hd.webp"}
                 alt="Rahul Singh Shekhawat"
-                fill
-                sizes="(max-width: 1024px) 100vw, 33vw"
-                className="object-cover object-center grayscale-[15%] hover:grayscale-0 hover:scale-[1.03] transition-all duration-700"
+                decoding="async"
+                className="w-full h-full object-cover object-top hover:scale-[1.03] transition-transform duration-700"
               />
+
+              <div className="absolute top-3 right-3 inline-flex p-0.5 rounded-full bg-black/70 backdrop-blur-md border border-white/15 font-mono text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => setPhotoStyle("studio")}
+                  className={`px-2.5 py-0.5 rounded-full transition-colors ${
+                    photoStyle === "studio"
+                      ? "bg-white text-zinc-950 font-semibold"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  Original HD
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhotoStyle("holo")}
+                  className={`px-2.5 py-0.5 rounded-full transition-colors ${
+                    photoStyle === "holo"
+                      ? "bg-cyan-400 text-zinc-950 font-semibold"
+                      : "text-zinc-300 hover:text-white"
+                  }`}
+                >
+                  3D Rim
+                </button>
+              </div>
+
               <div className="absolute inset-x-3 bottom-3 px-3.5 py-2.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 flex items-center justify-between text-white font-mono text-[11px]">
                 <span className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -120,9 +149,11 @@ export default function AboutSection() {
               </button>
             </div>
           </SpotlightCard>
+          </ScrollReveal3D>
 
-          {/* Narrative + Engineering Principles (8 cols) */}
-          <div className="lg:col-span-8 flex flex-col gap-6">
+          {/* Narrative + Engineering Principles (8 cols) — 100% Verbatim Preserved */}
+          <ScrollReveal3D variant="split-right" className="lg:col-span-8">
+          <div className="h-full flex flex-col gap-6">
             <SpotlightCard accent="cyan" className="p-7 sm:p-8 flex-1">
               <div className="space-y-4 text-base sm:text-[17px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 <p>
@@ -174,9 +205,11 @@ export default function AboutSection() {
               </div>
             </SpotlightCard>
           </div>
+          </ScrollReveal3D>
 
           {/* 3D Global Edge Deployment Globe (5 cols) */}
-          <SpotlightCard accent="emerald" className="lg:col-span-5 p-6 flex flex-col justify-between overflow-hidden">
+          <ScrollReveal3D variant="split-left" className="lg:col-span-5">
+          <SpotlightCard accent="emerald" className="h-full p-6 flex flex-col justify-between overflow-hidden">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
@@ -200,9 +233,11 @@ export default function AboutSection() {
               </span>
             </div>
           </SpotlightCard>
+          </ScrollReveal3D>
 
           {/* Real Live GitHub Telemetry & Open Source Spotlight (7 cols) */}
-          <SpotlightCard accent="amber" className="lg:col-span-7 p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <ScrollReveal3D variant="split-right" className="lg:col-span-7">
+          <SpotlightCard accent="amber" className="h-full p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
@@ -294,6 +329,7 @@ export default function AboutSection() {
               </button>
             </div>
           </SpotlightCard>
+          </ScrollReveal3D>
         </div>
       </motion.div>
     </section>

@@ -8,7 +8,12 @@ import * as THREE from "three";
 import { useTheme } from "next-themes";
 import { WebGLErrorBoundary, useCanvasVisibility, useHydrated } from "@/components/ui/WebGLErrorBoundary";
 
-export type ArchSystemId = "pulseguard" | "observyze" | "subtrackhub";
+export type ArchSystemId =
+  | "capitalens"
+  | "add-esdd"
+  | "observyze"
+  | "pulseguard"
+  | "subtrackhub";
 export type ArchSpecCategory = "scaling" | "costOpt" | "monitoring" | "cicd";
 
 export interface ArchNodeMeta {
@@ -36,6 +41,150 @@ export const ARCH_TOPOLOGIES: Record<
   ArchSystemId,
   { nodes: ArchNodeMeta[]; edges: ArchEdgeMeta[] }
 > = {
+  capitalens: {
+    nodes: [
+      {
+        id: "cl-sso",
+        label: "SAML 2.0 / OIDC Gate",
+        sublabel: "RBAC · TOTP MFA · RSA/AES",
+        position: [0, 2.25, 0],
+        size: [2.35, 0.24, 1.35],
+        color: "#10b981",
+        category: "monitoring",
+        shape: "shield",
+        telemetryNormal: "0 high/crit CVEs · 151/151 tests",
+        telemetrySpike: "Tenant isolation enforced under surge",
+      },
+      {
+        id: "cl-redis",
+        label: "Tenant Redis Mesh",
+        sublabel: "Stampede Lock · Pub/Sub",
+        position: [-1.35, 0.75, 0.15],
+        size: [1.75, 0.34, 1.2],
+        color: "#f59e0b",
+        category: "scaling",
+        shape: "cylinder",
+        telemetryNormal: "Cross-instance cache invalidation",
+        telemetrySpike: "Stampede lock prevents DB thundering herd",
+      },
+      {
+        id: "cl-gemini",
+        label: "SmartCapture Gemini AI",
+        sublabel: "Prefix Cache · JSON Repair · RAG",
+        position: [1.35, 0.75, 0.15],
+        size: [1.85, 0.36, 1.2],
+        color: "#a78bfa",
+        category: "costOpt",
+        shape: "prism",
+        telemetryNormal: "Model tiering + Redis AI cache",
+        telemetrySpike: "Prefix/context cache trims token cost",
+      },
+      {
+        id: "cl-ghg",
+        label: "ESG & GHG Scope 1–3",
+        sublabel: "75+ Services · Socket.IO Live",
+        position: [0, -0.75, 0],
+        size: [2.35, 0.32, 1.3],
+        color: "#22d3ee",
+        category: "cicd",
+        shape: "plate",
+        telemetryNormal: "SFDR · BRSR · ISSB · AIMM engines",
+        telemetrySpike: "Atomic thrice-daily KPI digest batches",
+      },
+      {
+        id: "cl-kms",
+        label: "MongoDB + AWS KMS",
+        sublabel: "48+ Models · AES-256-GCM",
+        position: [0, -2.2, 0],
+        size: [2.4, 0.4, 1.4],
+        color: "#38bdf8",
+        category: "monitoring",
+        shape: "cylinder",
+        telemetryNormal: "Per-tenant envelope encryption + Atlas Vector",
+        telemetrySpike: "Isolated KMS keys · Private S3 pre-signed",
+      },
+    ],
+    edges: [
+      { from: [-0.45, 2.08, 0], to: [-1.35, 0.96, 0.15], color: "#10b981" },
+      { from: [0.45, 2.08, 0], to: [1.35, 0.96, 0.15], color: "#a78bfa" },
+      { from: [-1.35, 0.54, 0.15], to: [-0.45, -0.55, 0], color: "#f59e0b" },
+      { from: [1.35, 0.54, 0.15], to: [0.45, -0.55, 0], color: "#a78bfa" },
+      { from: [0, -0.95, 0], to: [0, -1.96, 0], color: "#22d3ee" },
+    ],
+  },
+
+  "add-esdd": {
+    nodes: [
+      {
+        id: "add-pwa",
+        label: "React 19 PWA + Drive",
+        sublabel: "Socket.IO Live Progress",
+        position: [0, 2.25, 0],
+        size: [2.3, 0.28, 1.3],
+        color: "#22d3ee",
+        category: "cicd",
+        shape: "ring",
+        telemetryNormal: "100 docs uploaded/mapped in ~61s",
+        telemetrySpike: "Cooperative pause/stop & IP-stripped export",
+      },
+      {
+        id: "add-ocr",
+        label: "GCP Vision & Translate",
+        sublabel: "EN · HI · MR · KN + IndicXlit",
+        position: [-1.35, 0.7, 0.15],
+        size: [1.85, 0.34, 1.2],
+        color: "#38bdf8",
+        category: "costOpt",
+        shape: "plate",
+        telemetryNormal: "SHA-256 L1/L2 Redis cache · $0 EN path",
+        telemetrySpike: "Batched OCR eliminates duplicate calls",
+      },
+      {
+        id: "add-sem",
+        label: "Redis Semaphores",
+        sublabel: "Concurrency Gate + Adapter",
+        position: [1.35, 0.7, 0.15],
+        size: [1.75, 0.34, 1.2],
+        color: "#f59e0b",
+        category: "scaling",
+        shape: "cylinder",
+        telemetryNormal: "Multi-user fair GPU scheduling",
+        telemetrySpike: "Queues 10x burst without OOM",
+      },
+      {
+        id: "add-qwen",
+        label: "FastAPI + Qwen 2.5 7B",
+        sublabel: "RunPod GPU & GCP Cloud Run",
+        position: [0, -0.8, 0],
+        size: [2.35, 0.38, 1.35],
+        color: "#a78bfa",
+        category: "costOpt",
+        shape: "prism",
+        telemetryNormal: "$0.064 total GPU · ~$0.0006/doc",
+        telemetrySpike: "Serverless GPU autoscaling active",
+      },
+      {
+        id: "add-guard",
+        label: "Bleed & Conflict Guard",
+        sublabel: "CTO vs CTE · Per-Job Cost DB",
+        position: [0, -2.2, 0],
+        size: [2.35, 0.28, 1.35],
+        color: "#10b981",
+        category: "monitoring",
+        shape: "shield",
+        telemetryNormal: "Deep extraction ~73s · Zero facility bleed",
+        telemetrySpike: "Corporate vs site permit audit locked",
+      },
+    ],
+    edges: [
+      { from: [-0.45, 2.05, 0], to: [-1.35, 0.92, 0.15], color: "#22d3ee" },
+      { from: [0.45, 2.05, 0], to: [1.35, 0.92, 0.15], color: "#f59e0b" },
+      { from: [-1.35, 0.48, 0.15], to: [-0.45, -0.58, 0], color: "#38bdf8" },
+      { from: [1.35, 0.48, 0.15], to: [0.45, -0.58, 0], color: "#f59e0b" },
+      { from: [0, -1.04, 0], to: [0, -2.02, 0], color: "#a78bfa" },
+    ],
+  },
+
   pulseguard: {
     nodes: [
       {

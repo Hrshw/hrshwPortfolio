@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import {
   ARCH_TOPOLOGIES,
@@ -40,6 +41,55 @@ interface ArchitectureSpec {
 }
 
 const ARCH_SPECS: ArchitectureSpec[] = [
+  {
+    id: "capitalens",
+    title: "CapitaLens",
+    subtitle: "Multi-Tenant Enterprise ESG, Gemini AI & AWS KMS Platform",
+    insightHref: "/resume.pdf",
+    spikeSummary:
+      "Tenant-aware Redis stampede locks absorb 10× ESG report burst · Prefix/context cache caps Gemini tokens · AWS KMS isolation locked.",
+    scaling: [
+      "Architected 48+ Mongoose models and 75+ domain services supporting Investor–Fund–Portfolio–LP hierarchies and GHG Scope 1–3 rollups.",
+      "Engineered tenant-aware Redis cache-aside with distributed stampede locking and Pub/Sub cross-instance invalidation.",
+      "Delivered Socket.IO real-time collaboration and a thrice-daily scheduled KPI digest dispatcher with atomic batch claiming.",
+    ],
+    costOpt: [
+      "Built SmartCapture AI (PDF/DOCX/Excel batch KPI extraction) on Google Gemini with model tiering, prefix/context caching, and batch embeddings.",
+      "Added structured JSON repair and persistent Redis AI caching paired with MongoDB Atlas Vector Search RAG.",
+    ],
+    monitoring: [
+      "Implemented per-tenant AWS KMS AES-256-GCM field-level envelope encryption, RSA/AES payload transit encryption, TOTP 2FA/MFA, and SAML 2.0 / OIDC SSO with RBAC.",
+      "Led a 4-phase full-stack OWASP security audit remediating 37/37 findings (10/10 Critical, 15/15 High) with 0 high/critical FE CVEs and 151/151 Jest security tests passing.",
+    ],
+    cicd: [
+      "Automated AWS CodePipeline, CodeBuild, CodeDeploy, and PM2 deployment pipelines cutting release cycles by 30%.",
+      "Replaced legacy SheetJS with hardened private S3 magic-byte uploads, pre-signed URLs, and Excel formula injection defenses.",
+    ],
+  },
+  {
+    id: "add-esdd",
+    title: "ADD AI Pipeline",
+    subtitle: "Polyglot Qwen 2.5 7B Multilingual ESDD Extraction Engine",
+    insightHref: "/resume.pdf",
+    spikeSummary:
+      "Redis semaphores pace concurrent 10× multi-user extraction · RunPod serverless GPU workers scale cleanly · $0 English fast-path avoids translate spend.",
+    scaling: [
+      "Combined Node.js/Express API, Python FastAPI AI service, and containerized Qwen 2.5 7B inference on RunPod Serverless GPU & Ollama on GCP Cloud Run.",
+      "Scaled concurrent multi-user document reviews using Redis semaphores, Socket.IO Redis adapter live progress streaming, and cooperative pause/stop controls.",
+    ],
+    costOpt: [
+      "Benchmarked 100 documents end-to-end (upload/OCR/mapping ~61s, deep extraction ~73s) for $0.064 total GPU cost (~$0.0006/doc).",
+      "Engineered SHA-256 L1/L2 Redis translation caching + a $0 English fast-path across English, Hindi, Marathi, and Kannada pipelines.",
+    ],
+    monitoring: [
+      "Integrated batched GCP Cloud Vision OCR, Google Cloud Translation v3, AI4Bharat IndicXlit transliteration, and cross-facility bleed/conflict guards (CTO vs. CTE).",
+      "Implemented IP-stripped exports and exact per-job compute cost tracking for auditable due diligence reporting.",
+    ],
+    cicd: [
+      "Containerized Python AI inference and Node services with Docker on GCP Cloud Run and RunPod Serverless.",
+      "Automated React 19 PWA delivery via GitHub Actions to Firebase Hosting with Google Drive & AWS S3/SES connectors.",
+    ],
+  },
   {
     id: "pulseguard",
     title: "PulseGuard",
@@ -229,11 +279,11 @@ interface SystemDesignSectionProps {
 export default function SystemDesignSection({
   headingLevel = "h2",
 }: SystemDesignSectionProps) {
-  const [activeTab, setActiveTab] = useState<ArchSystemId>("pulseguard");
+  const [activeTab, setActiveTab] = useState<ArchSystemId>("capitalens");
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const [spikeMode, setSpikeMode] = useState(false);
   const [selectedNode, setSelectedNode] = useState<ArchNodeMeta>(
-    ARCH_TOPOLOGIES.pulseguard.nodes[1]
+    ARCH_TOPOLOGIES.capitalens.nodes[2]
   );
 
   const selectTab = (tabId: ArchSystemId) => {
@@ -280,19 +330,31 @@ export default function SystemDesignSection({
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <SectionHeader
-          index="03"
+          index="04"
           eyebrow="System Design Studio"
           title="Interactive cloud topologies."
           description="Explore real production architectures in 3D or 2D. Click any compute layer to inspect its trade-offs, or simulate a 10× traffic spike to watch back-pressure and auto-scaling engage."
           headingLevel={headingLevel}
           action={
-            <Link
-              href={currentSpec.insightHref}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
-            >
-              <span>Read {currentSpec.title} Deep Dive</span>
-              <span aria-hidden="true">→</span>
-            </Link>
+            currentSpec.insightHref.endsWith(".pdf") ? (
+              <a
+                href={currentSpec.insightHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              >
+                <span>Inspect {currentSpec.title} on Resume</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              <Link
+                href={currentSpec.insightHref}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              >
+                <span>Read {currentSpec.title} Deep Dive</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )
           }
         />
 
@@ -361,10 +423,11 @@ export default function SystemDesignSection({
           </div>
         </div>
 
-        {/* Main 12-Col Studio Split */}
+        {/* Main 12-Col Studio Split with Scroll-Scrubbed Convergence */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* LEFT (6 cols): Interactive 3D / 2D Canvas + Node Telemetry Bar */}
-          <div className="lg:col-span-6 relative rounded-3xl border border-slate-900/10 dark:border-white/10 bg-white/95 dark:bg-[#08090E]/90 backdrop-blur-xl surface-specular overflow-hidden flex flex-col">
+          <ScrollReveal3D variant="split-left" className="lg:col-span-6">
+          <div className="h-full relative rounded-3xl border border-slate-900/10 dark:border-white/10 bg-white/95 dark:bg-[#08090E]/90 backdrop-blur-xl surface-specular overflow-hidden flex flex-col">
             <BlueprintCrosshairs />
 
             {/* Top bar */}
@@ -440,9 +503,11 @@ export default function SystemDesignSection({
               </div>
             </div>
           </div>
+          </ScrollReveal3D>
 
           {/* RIGHT (6 cols): Interactive Synced Technical Spec Panel */}
-          <SpotlightCard accent="cyan" className="lg:col-span-6 p-6 sm:p-8">
+          <ScrollReveal3D variant="split-right" className="lg:col-span-6">
+          <SpotlightCard accent="cyan" className="h-full p-6 sm:p-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeTab}
@@ -489,6 +554,7 @@ export default function SystemDesignSection({
               </motion.div>
             </AnimatePresence>
           </SpotlightCard>
+          </ScrollReveal3D>
         </div>
       </motion.div>
     </section>

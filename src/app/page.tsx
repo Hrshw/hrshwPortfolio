@@ -1,6 +1,7 @@
 import React from "react";
 import HeroSection from "@/components/sections/HeroSection";
 import AboutSection from "@/components/sections/AboutSection";
+import EnterpriseWorkShowcase from "@/components/sections/EnterpriseWorkShowcase";
 import ProjectsSection from "@/components/sections/ProjectsSection";
 import SystemDesignSection from "@/components/sections/SystemDesignSection";
 import ExperienceSection from "@/components/sections/ExperienceSection";
@@ -12,6 +13,7 @@ import SupportSection from "@/components/support/SupportSection";
 import ContactSection from "@/components/sections/ContactSection";
 import StructuredData from "@/components/seo/StructuredData";
 import AmbientBackgroundClient from "@/components/3d/AmbientBackgroundClient";
+import UniverseScrollRail from "@/components/3d/UniverseScrollRail";
 import { BlueprintDivider } from "@/components/ui/BlueprintGrid";
 import { getAllInsights, getInsightBySlugOrNull } from "@/lib/insights";
 import { readingTimeMinutes } from "@/lib/markdown-toc";
@@ -33,21 +35,33 @@ export default function Home() {
     <main className="w-full bg-[var(--surface-canvas)] text-[var(--text-primary)] min-h-screen relative overflow-x-clip transition-colors duration-300">
       <StructuredData />
 
-      {/* Scroll-reactive 3D Liquid-Obsidian Iridescent Topographic Flow Background */}
+      {/* Scroll-Morphing 4,200-Particle Quantum Field & Liquid-Silk 3D Universe + GSAP/Lenis Smooth Scroll */}
       <AmbientBackgroundClient />
 
-      {/* Atmospheric center reading scrim — keeps edges rich & 3D ribbon vivid while ensuring razor-sharp foreground text legibility */}
+      {/* Ultra-compact 20px far-right edge tick rail (hover-only tooltips, zero text overlap!) */}
+      <UniverseScrollRail />
+
+      {/* Balanced atmospheric reading scrim — keeps center typography crisp while 3D quantum particles & gyro rings shine vividly */}
       <div className="fixed inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_70%_at_50%_45%,rgba(243,245,249,0.58),transparent_85%)] dark:bg-[radial-gradient(ellipse_75%_75%_at_50%_45%,rgba(5,5,7,0.62),rgba(5,5,7,0.18)_85%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_-15%,rgba(34,211,238,0.06),transparent_70%)] dark:bg-[radial-gradient(ellipse_75%_55%_at_50%_-15%,rgba(34,211,238,0.1),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_68%_68%_at_50%_46%,rgba(243,245,249,0.52),transparent_85%)] dark:bg-[radial-gradient(ellipse_72%_72%_at_50%_46%,rgba(5,5,8,0.55),rgba(5,5,8,0.12)_86%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_55%_at_50%_-15%,rgba(34,211,238,0.06),transparent_70%)] dark:bg-[radial-gradient(ellipse_75%_55%_at_50%_-15%,rgba(34,211,238,0.10),transparent_70%)]" />
         <div className="absolute inset-0 bg-[url('/noise.svg')] opacity-[0.02]" />
       </div>
 
-      {/* Intentional narrative flow: Hook -> Who You Are -> What You Built -> How You Architect -> Track Record -> Writing -> Proof -> Reach */}
+      {/* Complete Narrative Flow: All Live Sections Preserved + Pinned Horizontal Enterprise Resume Showcase */}
       <div className="relative z-10 mx-auto max-w-7xl">
         <HeroSection />
         <BlueprintDivider />
         <AboutSection />
+      </div>
+
+      {/* Full-Viewport Pinned Horizontal Scroll-Scrubbed Enterprise Resume Work Theater */}
+      <div className="relative z-10 max-w-7xl mx-auto">
+        <BlueprintDivider />
+      </div>
+      <EnterpriseWorkShowcase />
+
+      <div className="relative z-10 mx-auto max-w-7xl">
         <BlueprintDivider />
         <ProjectsSection />
         <BlueprintDivider />

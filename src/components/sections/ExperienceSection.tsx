@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SpotlightCard from "@/components/ui/SpotlightCard";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 
 const EXPERIENCES = [
   {
@@ -11,10 +12,24 @@ const EXPERIENCES = [
     company: "Envint Services LLP",
     period: "Nov 2023 — Present",
     current: true,
-    impact: ["+20% API Performance", "RAG + Atlas Vector Search", "AWS Production CI/CD"],
+    impact: [
+      "CapitaLens · 48+ Models & AWS KMS",
+      "ADD · 100 Docs for $0.064 GPU",
+      "Visual CMS · 168 URLs",
+      "-30% AWS CI/CD Cycles",
+    ],
     description:
-      "Architected scalable backend services and REST APIs in Node.js and Express.js, cutting response latency by 20%. Owned CI/CD pipelines and production AWS infrastructure (EC2, S3, Lambda) while integrating LLM retrieval pipelines with MongoDB Atlas Vector Search.",
-    stack: ["Node.js", "Express.js", "AWS EC2 / S3 / Lambda", "MongoDB Vector Search", "LLMs"],
+      "Backend, AI & Security Lead across CapitaLens (multi-tenant ESG & GHG Scope 1–3, Gemini SmartCapture AI, AWS KMS AES-256-GCM, SAML 2.0/OIDC SSO, 37/37 security audit findings fixed), ADD (polyglot FastAPI + Qwen 2.5 7B multilingual ESDD pipeline on RunPod GPU & GCP Cloud Run), and Envint's Next.js 16 + Drizzle/Neon Visual Studio CMS.",
+    stack: [
+      "Node.js",
+      "Python (FastAPI)",
+      "Qwen 2.5 7B / Gemini",
+      "AWS KMS / CodePipeline",
+      "GCP Cloud Run & Vision",
+      "Next.js 16",
+      "MongoDB Vector & Neon Postgres",
+      "Redis & Socket.IO",
+    ],
   },
   {
     role: "Software Engineer Intern",
@@ -23,7 +38,7 @@ const EXPERIENCES = [
     impact: ["100+ Bugs Resolved", "Cross-Platform Mobile App"],
     description:
       "Built interactive web interfaces with ASP.NET, C#, and JavaScript, systematically resolving 100+ production bugs to harden platform stability. Delivered a cross-platform jewelry marketplace mobile app using React Native.",
-    stack: ["React Native", "JavaScript", "ASP.NET", "C#"],
+    stack: ["React Native", "Node.js", "JavaScript", "ASP.NET", "C#"],
   },
   {
     role: "Full-Stack Web Developer Intern",
@@ -32,7 +47,7 @@ const EXPERIENCES = [
     impact: ["Backend Rebuild", "Dynamic Multi-Form Workflows"],
     description:
       "Rebuilt core backend services for an event management platform and engineered dynamic multi-step form submission workflows backed by MongoDB.",
-    stack: ["Node.js", "JavaScript", "MongoDB", "REST APIs"],
+    stack: ["Node.js", "Express.js", "JavaScript", "MongoDB", "REST APIs"],
   },
   {
     role: "Backend Developer Intern",
@@ -54,6 +69,19 @@ const EXPERIENCES = [
   },
 ];
 
+const EDUCATION = [
+  {
+    degree: "Bachelor of Science in Computer Science",
+    school: "Birla Institute of Technology & Science, Pilani",
+    year: "2026",
+  },
+  {
+    degree: "Advanced Diploma in Computer Programming (ADCP)",
+    school: "Rajeev Gandhi Computer Saksharta Mission, Satnali",
+    year: "2021",
+  },
+];
+
 export default function ExperienceSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -71,19 +99,28 @@ export default function ExperienceSection() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <SectionHeader
-          index="04"
+          index="05"
           eyebrow="Career Timeline"
           title="Engineering track record."
           description="Hands-on software engineering across startups, university incubators, and production cloud systems."
+          action={
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+            >
+              <span>Download Resume PDF</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          }
         />
 
         <div ref={containerRef} className="relative pl-7 sm:pl-12">
-          {/* Static subtle track */}
           <div
             className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-px bg-black/10 dark:bg-white/10"
             aria-hidden="true"
           />
-          {/* Scroll-driven glowing cyan rail */}
           <motion.div
             style={{ scaleY: railScaleY }}
             className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-[2px] -ml-[0.5px] origin-top bg-gradient-to-b from-cyan-400 via-sky-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.65)]"
@@ -92,15 +129,10 @@ export default function ExperienceSection() {
 
           <div className="space-y-6">
             {EXPERIENCES.map((exp, idx) => (
-              <motion.div
+              <div
                 key={`${exp.company}-${idx}`}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.55, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 className="relative"
               >
-                {/* Milestone node */}
                 <div
                   className={`absolute -left-[22px] sm:-left-[38px] top-7 w-3 h-3 rounded-full ring-4 ring-[var(--surface-canvas)] ${
                     exp.current
@@ -110,6 +142,7 @@ export default function ExperienceSection() {
                   aria-hidden="true"
                 />
 
+                <ScrollReveal3D variant="tilt-up">
                 <SpotlightCard accent={exp.current ? "cyan" : "emerald"} className="p-6 sm:p-7">
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4">
                     <div>
@@ -133,7 +166,6 @@ export default function ExperienceSection() {
                     </span>
                   </div>
 
-                  {/* Quantified Impact Pills */}
                   <div className="flex flex-wrap gap-2 mb-4">
                     {exp.impact.map((badge) => (
                       <span
@@ -160,9 +192,36 @@ export default function ExperienceSection() {
                     ))}
                   </div>
                 </SpotlightCard>
-              </motion.div>
+                </ScrollReveal3D>
+              </div>
             ))}
           </div>
+        </div>
+
+        {/* Education Strip from Dec 2026 Resume */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+          {EDUCATION.map((edu, idx) => (
+            <ScrollReveal3D key={edu.degree} variant={idx === 0 ? "split-left" : "split-right"}>
+            <SpotlightCard accent="violet" className="h-full p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-400">
+                    Education
+                  </div>
+                  <h3 className="font-display text-base sm:text-lg font-bold text-zinc-950 dark:text-white mt-1">
+                    {edu.degree}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+                    {edu.school}
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-xs font-semibold text-zinc-500 tabular-nums">
+                  {edu.year}
+                </span>
+              </div>
+            </SpotlightCard>
+            </ScrollReveal3D>
+          ))}
         </div>
       </motion.div>
     </section>

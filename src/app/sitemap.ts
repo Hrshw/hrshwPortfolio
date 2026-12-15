@@ -49,7 +49,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: latestInsightDate,
       changeFrequency: "weekly",
       priority: 1,
-      images: [`${baseUrl}/og-image.png`, `${baseUrl}/rahul.webp`],
+      images: [`${baseUrl}/og-image.png`, `${baseUrl}/rahul-3d-holo-hd.webp`, `${baseUrl}/rahul.webp`],
     },
     {
       url: `${baseUrl}/insights`,

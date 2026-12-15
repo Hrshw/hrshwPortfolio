@@ -232,6 +232,12 @@
   }
 }
 
+.universe-paused *,
+.universe-paused *::before,
+.universe-paused *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

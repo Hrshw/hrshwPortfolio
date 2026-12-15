@@ -5,12 +5,14 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import {
   ObservyzeTraceDemo,
   PulseGuardWaveformDemo,
   SubTrackHubFinOpsDemo,
   EnvSecretLockCliDemo,
 } from "@/components/projects/ProjectDemos";
+import type { ArchSystemId } from "@/components/3d/ArchitectureScene3D";
 
 interface FlagshipProject {
   id: string;
@@ -24,7 +26,7 @@ interface FlagshipProject {
   liveUrl?: string;
   liveLabel?: string;
   insightLink: string;
-  archTab?: "pulseguard" | "observyze" | "subtrackhub";
+  archTab?: ArchSystemId;
   demo: React.ReactNode;
 }
 
@@ -36,7 +38,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     metricBadge: "2M+ traces/mo · -70% debug time",
     description:
       "Enterprise-grade AI observability platform with Zero-Trust GDPR architecture. Performs local in-memory PII scrubbing with direct proxy bypass and runs a 4-layer hybrid hallucination evaluator.",
-    tech: ["Next.js", "Node.js", "MongoDB Atlas", "DynamoDB", "Zero-Trust PII"],
+    tech: ["Next.js", "Node.js", "GCP Cloud Run", "MongoDB Atlas", "DynamoDB", "Zero-Trust PII"],
     accent: "cyan",
     colSpan: "lg:col-span-7",
     liveUrl: "https://observyze.com",
@@ -55,6 +57,8 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     tech: ["Node.js", "AWS ECS Fargate", "BullMQ / Redis", "TimescaleDB"],
     accent: "emerald",
     colSpan: "lg:col-span-5",
+    liveUrl: "https://pulseguard.in",
+    liveLabel: "pulseguard.in",
     insightLink: "/insights/pulseguard-realtime-monitoring-anomalies",
     archTab: "pulseguard",
     demo: <PulseGuardWaveformDemo />,
@@ -69,6 +73,8 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     tech: ["Node.js", "React", "MongoDB", "Gemini AI", "AWS Cost Explorer"],
     accent: "violet",
     colSpan: "lg:col-span-5",
+    liveUrl: "https://subtrackhub.com",
+    liveLabel: "subtrackhub.com",
     insightLink: "/insights/subtrackhub-cloud-cost-optimization",
     archTab: "subtrackhub",
     demo: <SubTrackHubFinOpsDemo />,
@@ -91,7 +97,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
 ];
 
 export default function ProjectsSection() {
-  const jumpToArchitecture = (tab: "pulseguard" | "observyze" | "subtrackhub") => {
+  const jumpToArchitecture = (tab: ArchSystemId) => {
     window.dispatchEvent(new CustomEvent("select-architecture-tab", { detail: tab }));
     document.getElementById("section-system-design")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -105,7 +111,7 @@ export default function ProjectsSection() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <SectionHeader
-          index="02"
+          index="03"
           eyebrow="Selected Systems"
           title="Production builds & interactive proofs."
           description="Four flagship platforms and open-source tools engineered for reliability, observability, and cost discipline. Click inside each card to test live mechanics."
@@ -122,15 +128,12 @@ export default function ProjectsSection() {
           }
         />
 
-        {/* Flagship 12-Col Bento Grid */}
+        {/* Flagship 12-Col Bento Grid with GSAP scroll-scrubbed spatial convergence */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {FLAGSHIP_PROJECTS.map((project, idx) => (
-            <motion.div
+            <ScrollReveal3D
               key={project.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              variant={idx % 2 === 0 ? "split-left" : "split-right"}
               className={project.colSpan}
             >
               <SpotlightCard accent={project.accent} as="article" className="h-full p-6 sm:p-8">
@@ -209,12 +212,13 @@ export default function ProjectsSection() {
                   </div>
                 </div>
               </SpotlightCard>
-            </motion.div>
+            </ScrollReveal3D>
           ))}
         </div>
 
-        {/* Additional Builds Compact Strip (keeps flagship grid senior-grade) */}
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Additional Builds Compact Strip */}
+        <ScrollReveal3D variant="tilt-up" className="mt-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <SpotlightCard accent="emerald" className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -237,27 +241,26 @@ export default function ProjectsSection() {
           <SpotlightCard accent="cyan" className="p-5 sm:p-6">
             <div className="flex items-center justify-between gap-4 h-full">
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500">
-                  Open Source &amp; Experiments
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-400">
+                  Open Source · Linux Kernel &amp; Tooling
                 </div>
                 <h3 className="font-display text-lg font-semibold text-zinc-950 dark:text-white mt-1">
-                  More builds, CLIs &amp; infrastructure templates
+                  rtl8852be-bt-coex-fix &amp; cloud templates
                 </h3>
                 <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 mt-1">
-                  Explore CDK modules, serverless boilerplates, and static edge experiments on GitHub.
+                  Explore the Realtek RTL8852BE `rtw89` DKMS coexistence patch, CDK modules, and CLIs on GitHub.
                 </p>
               </div>
-              <a
-                href="https://github.com/Hrshw"
-                target="_blank"
-                rel="me noopener noreferrer"
+              <Link
+                href="/insights/rtl8852be-2ghz-wifi-bluetooth-coexistence-rtw89"
                 className="shrink-0 px-4 py-2 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-800 dark:text-zinc-200 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
               >
-                @Hrshw ↗
-              </a>
+                Teardown →
+              </Link>
             </div>
           </SpotlightCard>
-        </div>
+          </div>
+        </ScrollReveal3D>
       </motion.div>
     </section>
   );

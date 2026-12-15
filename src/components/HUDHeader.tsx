@@ -5,6 +5,10 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import ThemeToggle from "@/components/ThemeToggle";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  toggleUniverseMotionPaused,
+  useUniverseMotionPaused,
+} from "@/lib/universe-motion";
 
 interface NavItem {
   label: string;
@@ -15,7 +19,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "About", href: "/#section-about", sectionId: "about" },
-  { label: "Work", href: "/#section-projects", sectionId: "projects" },
+  { label: "Work", href: "/#section-enterprise", sectionId: "enterprise" },
   { label: "Architecture", href: "/system-design", sectionId: "system-design", matchPrefix: "/system-design" },
   { label: "Writing", href: "/insights", sectionId: "writing", matchPrefix: "/insights" },
   { label: "Contact", href: "/contact", sectionId: "contact", matchPrefix: "/contact" },
@@ -25,6 +29,7 @@ export default function HUDHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const motionPaused = useUniverseMotionPaused();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -37,14 +42,14 @@ export default function HUDHeader() {
 
       if (pathname !== "/") return;
 
-      const watched = ["about", "projects", "system-design", "writing", "contact"];
+      const watched = ["about", "enterprise", "projects", "system-design", "writing", "contact"];
       let current = "";
       for (const id of watched) {
         const el = document.getElementById(`section-${id}`);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
         if (rect.top <= 240 && rect.bottom >= 180) {
-          current = id;
+          current = id === "projects" ? "enterprise" : id;
           break;
         }
       }
@@ -175,6 +180,17 @@ export default function HUDHeader() {
             title="Interactive Shell (~)"
           >
             &gt;_
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleUniverseMotionPaused()}
+            aria-pressed={motionPaused}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-black/[0.09] dark:border-white/[0.1] bg-white/70 dark:bg-white/[0.04] hover:border-cyan-500/50 dark:hover:border-cyan-400/50 text-zinc-600 dark:text-zinc-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all font-mono text-[11px]"
+            aria-label={motionPaused ? "Resume 3D animations" : "Pause 3D animations"}
+            title={motionPaused ? "Resume 3D & Scroll Motion" : "Pause 3D & Scroll Motion"}
+          >
+            {motionPaused ? "▶" : "❚❚"}
           </button>
 
           <ThemeToggle />

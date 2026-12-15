@@ -62,9 +62,13 @@ const graph = {
       mainEntityOfPage: { "@id": PROFILE_PAGE_ID },
       image: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/rahul.webp`,
-        width: 960,
-        height: 1200,
+        url: `${SITE_URL}/rahul-3d-holo-hd.webp`,
+        width: 1536,
+        height: 2048,
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Birla Institute of Technology & Science, Pilani",
       },
       email: "mailto:rahulsinghpilani7@gmail.com",
       worksFor: {
@@ -94,7 +98,7 @@ const graph = {
           name: "Mumbai",
         },
         skills:
-          "AWS CDK, Lambda, ECS Fargate, API Gateway, SQS, DynamoDB, RDS PostgreSQL, Node.js, Fastify, TypeScript, React, Next.js, Redis, BullMQ, MongoDB Atlas Vector Search, RAG, AI Observability, Cloud FinOps",
+          "AWS (KMS, EC2, S3, Lambda, SES, CodePipeline, CodeDeploy, DynamoDB, Athena, QuickSight), Google Cloud (Cloud Run, Cloud Vision OCR, Translation v3), RunPod Serverless GPU, Qwen 2.5 7B, Google Gemini API, RAG, MongoDB Atlas Vector Search, Node.js, TypeScript, Python FastAPI, React 19, Next.js 16, Drizzle ORM, Neon PostgreSQL, Redis, Socket.IO, AES-256-GCM, SAML 2.0, OIDC, Docker",
       },
       knowsAbout: KNOWLEDGE_TOPICS.map((t) => ({
         "@type": "Thing",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 
 export interface HomepageInsightPreview {
   slug: string;
@@ -34,7 +35,7 @@ export default function WritingSection({
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <SectionHeader
-          index="06"
+          index="07"
           eyebrow="Engineering Writing"
           title="Architecture notes from production."
           description="Deep dives into AWS serverless patterns, AI pipeline observability, cryptography, and cloud FinOps — written directly from systems built and operated."
@@ -59,7 +60,8 @@ export default function WritingSection({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Featured Article (Left 5 cols) */}
-          <SpotlightCard accent="cyan" as="article" className="lg:col-span-5 p-7 sm:p-8 flex flex-col">
+          <ScrollReveal3D variant="split-left" className="lg:col-span-5">
+          <SpotlightCard accent="cyan" as="article" className="h-full p-7 sm:p-8 flex flex-col">
             <div className="h-full flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-5">
@@ -112,17 +114,12 @@ export default function WritingSection({
               </div>
             </div>
           </SpotlightCard>
+          </ScrollReveal3D>
 
           {/* Editorial List of 4 Recent Posts (Right 7 cols) */}
           <div className="lg:col-span-7 flex flex-col gap-3">
-            {recent.map((post, idx) => (
-              <motion.div
-                key={post.slug}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: idx * 0.06 }}
-              >
+            {recent.map((post) => (
+              <ScrollReveal3D key={post.slug} variant="split-right">
                 <SpotlightCard accent="violet" as="article" className="p-5 sm:p-6">
                   <Link
                     href={`/insights/${post.slug}`}
@@ -155,7 +152,7 @@ export default function WritingSection({
                     </span>
                   </Link>
                 </SpotlightCard>
-              </motion.div>
+              </ScrollReveal3D>
             ))}
           </div>
         </div>

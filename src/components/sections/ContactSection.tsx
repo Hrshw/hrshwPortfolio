@@ -6,6 +6,7 @@ import ContactForm from "@/components/ContactForm";
 import CalBookingTrigger from "@/components/CalBookingTrigger";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import SectionHeader from "@/components/ui/SectionHeader";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 
 const EMAIL = "rahulsinghpilani7@gmail.com";
 
@@ -34,7 +35,7 @@ export default function ContactSection() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <SectionHeader
-          index="09"
+          index="10"
           eyebrow="Direct Channel"
           title="Let's compare notes."
           description="Available for fixed-scope 5-day AWS FinOps audits, AI/RAG pipeline hardening, and backend architecture sprints — or reach out to compare notes on engineering."
@@ -47,7 +48,8 @@ export default function ContactSection() {
           }
         />
 
-        <div className="relative rounded-[2rem] border border-black/[0.08] dark:border-white/[0.08] bg-white/75 dark:bg-[#090A0F]/85 backdrop-blur-2xl surface-specular overflow-hidden">
+        <ScrollReveal3D variant="depth-zoom">
+        <div className="relative rounded-[2rem] border border-black/[0.08] dark:border-white/[0.08] bg-white/80 dark:bg-[#090A0F]/85 backdrop-blur-2xl surface-specular overflow-hidden">
           <BlueprintCrosshairs />
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Info Desk (5 cols) */}
@@ -135,6 +137,7 @@ export default function ContactSection() {
             </div>
           </div>
         </div>
+        </ScrollReveal3D>
       </motion.div>
     </section>
   );
