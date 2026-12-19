@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useMemo, useRef, useState, useEffect } from "react";
+import React, { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, OrbitControls, RoundedBox, Edges, Html } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls, RoundedBox, Edges } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { useTheme } from "next-themes";
@@ -512,22 +512,25 @@ function GlassComputeNode({
   selected,
   spikeMode,
   isDark,
+  onProjectLabel,
   onSelect,
 }: {
   node: ArchNodeMeta;
   selected: boolean;
   spikeMode: boolean;
   isDark: boolean;
+  onProjectLabel: (id: string, x: number, y: number, opacity: number) => void;
   onSelect: (node: ArchNodeMeta) => void;
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const accentSpinRef = useRef<THREE.Mesh>(null);
+  const anchorVecRef = useRef(new THREE.Vector3());
   const [hovered, setHovered] = useState(false);
 
   const visible = !node.spikeOnly || spikeMode;
   const elapsedRef = useRef(0);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     elapsedRef.current += dt;
     const t = elapsedRef.current;
@@ -550,6 +553,25 @@ function GlassComputeNode({
     if (accentSpinRef.current) {
       accentSpinRef.current.rotation.y += dt * (spikeMode ? 1.8 : 0.6);
       accentSpinRef.current.rotation.z += dt * 0.3;
+    }
+
+    // Project 3D anchor directly to DOM overlay (avoids React 19 nested createRoot unmount race in drei <Html>)
+    if (!visible && s <= 0.02) {
+      onProjectLabel(node.id, 0, 0, 0);
+    } else {
+      groupRef.current.updateWorldMatrix(true, false);
+      const v = anchorVecRef.current;
+      v.set(0, 0.02, node.size[2] / 2 + 0.08);
+      groupRef.current.localToWorld(v);
+      v.project(state.camera);
+
+      if (v.z > 1) {
+        onProjectLabel(node.id, 0, 0, 0);
+      } else {
+        const x = (v.x * 0.5 + 0.5) * state.size.width;
+        const y = (-v.y * 0.5 + 0.5) * state.size.height;
+        onProjectLabel(node.id, x, y, visible ? 1 : Math.max(0, Math.min(1, s)));
+      }
     }
   });
 
@@ -634,31 +656,6 @@ function GlassComputeNode({
           <meshBasicMaterial color={node.color} toneMapped={false} transparent opacity={0.45} />
         </mesh>
       )}
-
-      {/* Crisp floating label pinned to 3D node */}
-      <Html
-        position={[0, 0.02, node.size[2] / 2 + 0.08]}
-        center
-        distanceFactor={8.8}
-        style={{ pointerEvents: "none" }}
-      >
-        <div
-          className={`px-2.5 py-1 rounded-lg border backdrop-blur-md whitespace-nowrap text-center transition-all select-none shadow-lg ${
-            selected
-              ? "bg-zinc-950/95 border-cyan-400/80 text-white shadow-cyan-500/20 scale-105"
-              : isDark
-              ? "bg-[#090B12]/90 border-white/15 text-zinc-100"
-              : "bg-white/95 border-slate-900/15 text-zinc-900"
-          }`}
-        >
-          <div className="font-mono text-[10px] font-semibold tracking-tight leading-tight">
-            {node.label}
-          </div>
-          <div className="font-mono text-[8px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
-            {node.sublabel}
-          </div>
-        </div>
-      </Html>
     </group>
   );
 }
@@ -671,12 +668,14 @@ function HolographicDiorama({
   selectedNodeId,
   spikeMode,
   isDark,
+  onProjectLabel,
   onSelectNode,
 }: {
   systemId: ArchSystemId;
   selectedNodeId: string | null;
   spikeMode: boolean;
   isDark: boolean;
+  onProjectLabel: (id: string, x: number, y: number, opacity: number) => void;
   onSelectNode: (node: ArchNodeMeta) => void;
 }) {
   const topology = ARCH_TOPOLOGIES[systemId];
@@ -717,6 +716,7 @@ function HolographicDiorama({
             selected={selectedNodeId === node.id}
             spikeMode={spikeMode}
             isDark={isDark}
+            onProjectLabel={onProjectLabel}
             onSelect={onSelectNode}
           />
         ))}
@@ -771,8 +771,24 @@ export default function ArchitectureScene3D({
   const { resolvedTheme } = useTheme();
   const mounted = useHydrated();
   const { containerRef, inView, reducedMotion } = useCanvasVisibility("150px");
+  const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const handleProjectLabel = useCallback(
+    (id: string, x: number, y: number, opacity: number) => {
+      const el = labelRefs.current[id];
+      if (!el) return;
+      if (opacity <= 0.001) {
+        el.style.opacity = "0";
+        return;
+      }
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.opacity = String(opacity);
+    },
+    []
+  );
 
   const isDark = mounted ? resolvedTheme !== "light" : true;
+  const topology = ARCH_TOPOLOGIES[systemId];
 
   return (
     <div ref={containerRef} className="w-full h-[460px] sm:h-[520px] relative cursor-grab active:cursor-grabbing">
@@ -780,20 +796,60 @@ export default function ArchitectureScene3D({
         {reducedMotion ? (
           fallback
         ) : (
-          <Canvas
-            camera={{ position: [0, 0.5, 9.2], fov: 42 }}
-            dpr={[1, 1.75]}
-            frameloop={inView ? "always" : "demand"}
-            gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-          >
-            <HolographicDiorama
-              systemId={systemId}
-              selectedNodeId={selectedNodeId}
-              spikeMode={spikeMode}
-              isDark={isDark}
-              onSelectNode={onSelectNode}
-            />
-          </Canvas>
+          <>
+            <Canvas
+              camera={{ position: [0, 0.5, 9.2], fov: 42 }}
+              dpr={[1, 1.75]}
+              frameloop={inView ? "always" : "demand"}
+              gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+            >
+              <HolographicDiorama
+                systemId={systemId}
+                selectedNodeId={selectedNodeId}
+                spikeMode={spikeMode}
+                isDark={isDark}
+                onProjectLabel={handleProjectLabel}
+                onSelectNode={onSelectNode}
+              />
+            </Canvas>
+
+            {/* Screen-space projected crisp floating node labels (zero nested React roots) */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">
+              {topology.nodes.map((node) => {
+                const selected = selectedNodeId === node.id;
+                const visible = !node.spikeOnly || spikeMode;
+                return (
+                  <div
+                    key={`${systemId}-${node.id}`}
+                    ref={(el) => {
+                      labelRefs.current[node.id] = el;
+                    }}
+                    style={{ opacity: 0, willChange: "transform, opacity" }}
+                    className="absolute top-0 left-0"
+                  >
+                    <div
+                      className={`px-2.5 py-1 rounded-lg border backdrop-blur-md whitespace-nowrap text-center transition-colors select-none shadow-lg ${
+                        !visible
+                          ? "hidden"
+                          : selected
+                          ? "bg-zinc-950/95 border-cyan-400/80 text-white shadow-cyan-500/20 scale-105"
+                          : isDark
+                          ? "bg-[#090B12]/90 border-white/15 text-zinc-100"
+                          : "bg-white/95 border-slate-900/15 text-zinc-900"
+                      }`}
+                    >
+                      <div className="font-mono text-[10px] font-semibold tracking-tight leading-tight">
+                        {node.label}
+                      </div>
+                      <div className="font-mono text-[8px] text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">
+                        {node.sublabel}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </WebGLErrorBoundary>
     </div>

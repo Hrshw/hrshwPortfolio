@@ -1,8 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  ensureGsapPlugins,
+  gsap,
+  gsapScrollTo,
+  ScrollTrigger,
+} from "@/lib/gsap-plugins";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import { useUniverseMotionPaused } from "@/lib/universe-motion";
@@ -223,6 +227,7 @@ function FuturisticPipelineSchematic({ item }: { item: EnterpriseDeckItem }) {
         {item.nodes.map((node, i) => (
           <div
             key={node.code}
+            data-pipeline-node={item.id}
             className="relative rounded-xl px-3.5 py-3 bg-white/[0.04] border border-white/10 hover:border-cyan-400/45 transition-colors flex flex-col justify-between gap-1"
           >
             <div className="flex items-center justify-between font-mono text-[9px] tracking-widest text-zinc-400">
@@ -264,21 +269,26 @@ export default function EnterpriseWorkShowcase() {
   const pinStageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const wavePathRef = useRef<SVGPathElement>(null);
+  const sparkOrbRef = useRef<SVGGElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const stRef = useRef<ScrollTrigger | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [scrollPct, setScrollPct] = useState(0);
   const paused = useUniverseMotionPaused();
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    ensureGsapPlugins();
     const outer = outerSectionRef.current;
     const stage = pinStageRef.current;
     const track = trackRef.current;
     const wave = wavePathRef.current;
+    const spark = sparkOrbRef.current;
     if (!outer || !stage || !track) return;
 
+    const cards = cardRefs.current.filter((c): c is HTMLDivElement => Boolean(c));
+
     if (paused) {
-      gsap.set(track, { clearProps: "all" });
+      gsap.set([track, ...cards], { clearProps: "all" });
       return;
     }
 
@@ -288,9 +298,17 @@ export default function EnterpriseWorkShowcase() {
       mm.add("(min-width: 1024px)", () => {
         const getMaxX = () => Math.max(0, track.scrollWidth - stage.clientWidth);
 
+        // Aerodynamic scroll-velocity banking on enterprise deck cards via quickTo
+        const skewSetters = cards.map((c) =>
+          gsap.quickTo(c, "skewX", { duration: 0.42, ease: "power3.out" })
+        );
+        const tiltSetters = cards.map((c) =>
+          gsap.quickTo(c, "rotateY", { duration: 0.48, ease: "power3.out" })
+        );
+        gsap.set(cards, { transformPerspective: 1400 });
+
         if (wave) {
-          const len = wave.getTotalLength();
-          gsap.set(wave, { strokeDasharray: len, strokeDashoffset: len });
+          gsap.set(wave, { drawSVG: "0%" });
         }
 
         const tl = gsap.timeline({
@@ -310,6 +328,15 @@ export default function EnterpriseWorkShowcase() {
                 Math.max(0, Math.round(self.progress * (ENTERPRISE_DECK.length - 1)))
               );
               setActiveSlide(idx);
+
+              // Subtle velocity-reactive banking (clamped cleanly to keep text razor-readable)
+              const vel = gsap.utils.clamp(-3.2, 3.2, self.getVelocity() / -650);
+              skewSetters.forEach((fn) => fn(vel));
+              tiltSetters.forEach((fn) => fn(vel * 1.4));
+            },
+            onScrubComplete: () => {
+              skewSetters.forEach((fn) => fn(0));
+              tiltSetters.forEach((fn) => fn(0));
             },
           },
         });
@@ -328,12 +355,28 @@ export default function EnterpriseWorkShowcase() {
           tl.to(
             wave,
             {
-              strokeDashoffset: 0,
+              drawSVG: "100%",
               ease: "none",
               duration: 1,
             },
             0
           );
+
+          if (spark) {
+            tl.to(
+              spark,
+              {
+                motionPath: {
+                  path: wave,
+                  align: wave,
+                  alignOrigin: [0.5, 0.5],
+                },
+                ease: "none",
+                duration: 1,
+              },
+              0
+            );
+          }
         }
       });
     }, outer);
@@ -344,18 +387,52 @@ export default function EnterpriseWorkShowcase() {
     };
   }, [paused]);
 
+  // Pulse the 4 runtime pipeline nodes in cascade whenever a new deck card locks into focus
+  useEffect(() => {
+    const outer = outerSectionRef.current;
+    if (!outer || paused) return;
+    const item = ENTERPRISE_DECK[activeSlide];
+    if (!item) return;
+
+    ensureGsapPlugins();
+    const nodes = outer.querySelectorAll<HTMLElement>(`[data-pipeline-node="${item.id}"]`);
+    if (!nodes.length) return;
+
+    const tween = gsap.fromTo(
+      nodes,
+      { y: 6, borderColor: "rgba(255,255,255,0.1)" },
+      {
+        y: 0,
+        borderColor: `${item.colorHex}80`,
+        duration: 0.42,
+        stagger: 0.06,
+        ease: "kineticSnap",
+        clearProps: "y,borderColor",
+      }
+    );
+
+    return () => {
+      tween.kill();
+    };
+  }, [activeSlide, paused]);
+
   const scrollToDeckIndex = (idx: number) => {
     const st = stRef.current;
     if (st) {
       const targetY =
         st.start + (idx / Math.max(1, ENTERPRISE_DECK.length - 1)) * (st.end - st.start);
-      window.scrollTo({ top: targetY, behavior: "smooth" });
+      ensureGsapPlugins();
+      gsap.to(window, {
+        duration: 0.9,
+        scrollTo: { y: targetY, autoKill: true },
+        ease: "quantumOut",
+      });
     }
   };
 
   const jumpToArchitecture = (tab: ArchSystemId) => {
     window.dispatchEvent(new CustomEvent("select-architecture-tab", { detail: tab }));
-    document.getElementById("section-system-design")?.scrollIntoView({ behavior: "smooth" });
+    gsapScrollTo("#section-system-design", { offsetY: 64, duration: 1.05 });
   };
 
   return (
@@ -417,7 +494,10 @@ export default function EnterpriseWorkShowcase() {
             {ENTERPRISE_DECK.map((item, idx) => (
               <div
                 key={item.id}
-                className={`w-full ${
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                className={`w-full will-change-transform ${
                   paused ? "" : "lg:w-[min(84vw,990px)]"
                 } shrink-0`}
               >
@@ -544,6 +624,11 @@ export default function EnterpriseWorkShowcase() {
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
+              {/* GSAP MotionPathPlugin glowing telemetry spark riding the exact trajectory wave */}
+              <g ref={sparkOrbRef}>
+                <circle cx="0" cy="13" r="7" fill="rgba(34,211,238,0.28)" />
+                <circle cx="0" cy="13" r="3.5" fill="#22d3ee" />
+              </g>
               <defs>
                 <linearGradient id="enterpriseWaveGrad" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stopColor="#22d3ee" />

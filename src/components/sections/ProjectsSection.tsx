@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
+import { ensureGsapPlugins, gsap, gsapScrollTo } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 import {
   ObservyzeTraceDemo,
   PulseGuardWaveformDemo,
@@ -57,8 +58,6 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     tech: ["Node.js", "AWS ECS Fargate", "BullMQ / Redis", "TimescaleDB"],
     accent: "emerald",
     colSpan: "lg:col-span-5",
-    liveUrl: "https://pulseguard.in",
-    liveLabel: "pulseguard.in",
     insightLink: "/insights/pulseguard-realtime-monitoring-anomalies",
     archTab: "pulseguard",
     demo: <PulseGuardWaveformDemo />,
@@ -73,8 +72,6 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     tech: ["Node.js", "React", "MongoDB", "Gemini AI", "AWS Cost Explorer"],
     accent: "violet",
     colSpan: "lg:col-span-5",
-    liveUrl: "https://subtrackhub.com",
-    liveLabel: "subtrackhub.com",
     insightLink: "/insights/subtrackhub-cloud-cost-optimization",
     archTab: "subtrackhub",
     demo: <SubTrackHubFinOpsDemo />,
@@ -97,19 +94,53 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
 ];
 
 export default function ProjectsSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const paused = useUniverseMotionPaused();
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root || paused) return;
+
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      const badges = gsap.utils.toArray<HTMLElement>("[data-gsap-metric]", root);
+      badges.forEach((badge) => {
+        const original = badge.dataset.gsapMetric || badge.textContent || "";
+        gsap.fromTo(
+          badge,
+          { opacity: 0.4 },
+          {
+            opacity: 1,
+            duration: 0.9,
+            scrambleText: {
+              text: original,
+              chars: "0123456789+%-./ms",
+              speed: 0.55,
+              revealDelay: 0.08,
+            },
+            ease: "none",
+            scrollTrigger: {
+              trigger: badge,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+    }, root);
+
+    return () => ctx.revert();
+  }, [paused]);
+
   const jumpToArchitecture = (tab: ArchSystemId) => {
     window.dispatchEvent(new CustomEvent("select-architecture-tab", { detail: tab }));
-    document.getElementById("section-system-design")?.scrollIntoView({ behavior: "smooth" });
+    gsapScrollTo("#section-system-design", { offsetY: 64, duration: 1.05 });
   };
 
   return (
-    <section id="section-projects" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+    <section ref={sectionRef} id="section-projects" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
+      <div>
         <SectionHeader
           index="03"
           eyebrow="Selected Systems"
@@ -143,7 +174,10 @@ export default function ProjectsSection() {
                     <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
                       {project.category}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full font-mono text-[10px] font-medium bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 tabular-nums">
+                    <span
+                      data-gsap-metric={project.metricBadge}
+                      className="px-2.5 py-1 rounded-full font-mono text-[10px] font-medium bg-black/[0.04] dark:bg-white/[0.06] border border-black/[0.07] dark:border-white/[0.08] text-zinc-700 dark:text-zinc-300 tabular-nums"
+                    >
                       {project.metricBadge}
                     </span>
                   </div>
@@ -261,7 +295,7 @@ export default function ProjectsSection() {
           </SpotlightCard>
           </div>
         </ScrollReveal3D>
-      </motion.div>
+      </div>
     </section>
   );
 }

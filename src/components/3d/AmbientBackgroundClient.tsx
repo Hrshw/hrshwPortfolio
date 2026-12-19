@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import SmoothScrollProvider from "@/components/3d/SmoothScrollProvider";
+import GsapCursorAura from "@/components/ui/GsapCursorAura";
 
 const CosmicUniverseEngine = dynamic(
   () => import("@/components/3d/CosmicUniverseEngine"),
@@ -13,6 +14,7 @@ export default function AmbientBackgroundClient() {
     <>
       <SmoothScrollProvider />
       <CosmicUniverseEngine />
+      <GsapCursorAura />
     </>
   );
 }

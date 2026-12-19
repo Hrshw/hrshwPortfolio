@@ -4,8 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureGsapPlugins, gsap, gsapScrollTo } from "@/lib/gsap-plugins";
 import { track } from "@vercel/analytics";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import Magnetic from "@/components/ui/MagneticButton";
@@ -37,10 +36,10 @@ interface HeroProps {
 }
 
 const STATS = [
-  { value: "4+", label: "Production SaaS" },
-  { value: "35%", label: "Avg AWS Cost Cut" },
-  { value: "10M+", label: "Traces Processed" },
-  { value: "99.9%", label: "Check Success" },
+  { value: "4+", target: 4, suffix: "+", decimals: 0, label: "Production SaaS" },
+  { value: "35%", target: 35, suffix: "%", decimals: 0, label: "Avg AWS Cost Cut" },
+  { value: "10M+", target: 10, suffix: "M+", decimals: 0, label: "Traces Processed" },
+  { value: "99.9%", target: 99.9, suffix: "%", decimals: 1, label: "Check Success" },
 ];
 
 const HERO_SYSTEMS: {
@@ -113,15 +112,90 @@ export default function HeroSection({
   const leftColRef = useRef<HTMLDivElement>(null);
   const rightColRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
+  const eyebrowTextRef = useRef<HTMLSpanElement>(null);
+  const stageBadgeRef = useRef<HTMLSpanElement>(null);
+  const statRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const currentSys = HERO_SYSTEMS.find((s) => s.key === activeSystem) ?? HERO_SYSTEMS[0];
   const eyebrowText = cleanEyebrow(eyebrow);
+
+  // GSAP Entrance Choreography: ScrambleText eyebrow decode + rolling KPI odometers
+  useEffect(() => {
+    if (heading) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || prefersReduced) return;
+
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      if (eyebrowTextRef.current) {
+        gsap.to(eyebrowTextRef.current, {
+          duration: 1.0,
+          delay: 0.15,
+          scrambleText: {
+            text: eyebrowText,
+            chars: "01/\\>_#",
+            speed: 0.65,
+            revealDelay: 0.08,
+          },
+          ease: "none",
+        });
+      }
+
+      STATS.forEach((stat, idx) => {
+        const el = statRefs.current[idx];
+        if (!el) return;
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: stat.target,
+          duration: 1.25,
+          delay: 0.35 + idx * 0.1,
+          ease: "quantumOut",
+          onUpdate: () => {
+            el.textContent = `${
+              stat.decimals > 0 ? counter.val.toFixed(stat.decimals) : Math.round(counter.val)
+            }${stat.suffix}`;
+          },
+        });
+      });
+    }, outerRef);
+
+    return () => ctx.revert();
+  }, [heading, eyebrowText, paused]);
+
+  // Scramble-decode the right-stage telemetry chip when switching 3D Portrait / 3D Core / System
+  useEffect(() => {
+    if (heading || paused) return;
+    const badge = stageBadgeRef.current;
+    if (!badge) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const label = stageView === "portrait" ? "HOLO PORTRAIT · 2K" : currentSys.formation;
+    if (prefersReduced) {
+      badge.textContent = label;
+      return;
+    }
+
+    ensureGsapPlugins();
+    const tween = gsap.to(badge, {
+      duration: 0.62,
+      scrambleText: {
+        text: label,
+        chars: "01AXZ/·",
+        speed: 0.7,
+      },
+      ease: "none",
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [heading, paused, stageView, currentSys.formation]);
 
   // pedagogiaparma.it-inspired Pinned Hero Assembly & Portal Dive Transition
   useEffect(() => {
     if (heading) return;
 
-    gsap.registerPlugin(ScrollTrigger);
+    ensureGsapPlugins();
     const outer = outerRef.current;
     const stage = pinStageRef.current;
     const left = leftColRef.current;
@@ -299,7 +373,10 @@ export default function HeroSection({
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                   </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-700 dark:text-zinc-200">
+                  <span
+                    ref={eyebrowTextRef}
+                    className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-700 dark:text-zinc-200"
+                  >
                     {eyebrowText}
                   </span>
                 </motion.div>
@@ -327,7 +404,7 @@ export default function HeroSection({
                       href="#section-enterprise"
                       onClick={(e) => {
                         e.preventDefault();
-                        document.getElementById("section-enterprise")?.scrollIntoView({ behavior: "smooth" });
+                        gsapScrollTo("#section-enterprise", { offsetY: 0, duration: 1.1 });
                       }}
                       className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-semibold tracking-tight hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors shadow-lg shadow-slate-900/15 dark:shadow-white/5"
                     >
@@ -372,9 +449,14 @@ export default function HeroSection({
                 transition={{ duration: 0.7, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-6 pt-5 border-t border-slate-900/[0.08] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4"
               >
-                {STATS.map((stat) => (
+                {STATS.map((stat, idx) => (
                   <div key={stat.label}>
-                    <div className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
+                    <div
+                      ref={(el) => {
+                        statRefs.current[idx] = el;
+                      }}
+                      className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums"
+                    >
                       {stat.value}
                     </div>
                     <div className="mt-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
@@ -392,7 +474,10 @@ export default function HeroSection({
             >
               <div className="relative z-20 flex items-center justify-between gap-2 px-4 pt-3.5">
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/90 dark:bg-black/65 backdrop-blur-md border border-slate-900/[0.1] dark:border-white/[0.1] font-mono text-[10px] tracking-widest uppercase text-zinc-800 dark:text-zinc-200 shadow-sm pointer-events-none">
-                  <span className={`w-1.5 h-1.5 rounded-full ${currentSys.accentDot}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${currentSys.accentDot}`} />
+                  <span ref={stageBadgeRef} className="truncate max-w-[150px]">
+                    {stageView === "portrait" ? "HOLO PORTRAIT · 2K" : currentSys.formation}
+                  </span>
                 </div>
 
                 <div className="inline-flex items-center p-0.5 rounded-full bg-white/90 dark:bg-black/70 backdrop-blur-md border border-slate-900/10 dark:border-white/15 font-mono text-[10px]">

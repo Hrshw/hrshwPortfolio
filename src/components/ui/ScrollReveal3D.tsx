@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
 import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 export type RevealVariant = "tilt-up" | "split-left" | "split-right" | "depth-zoom";
@@ -28,7 +27,7 @@ export default function ScrollReveal3D({
   const paused = useUniverseMotionPaused();
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    ensureGsapPlugins();
     const outer = outerRef.current;
     const inner = innerRef.current;
     if (!outer || !inner) return;

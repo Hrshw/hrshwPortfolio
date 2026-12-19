@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useUniverseMotionPaused } from "@/lib/universe-motion";
+import { gsapScrollTo } from "@/lib/gsap-plugins";
 
 interface RulerStop {
   id: string;
@@ -49,10 +50,11 @@ export default function UniverseScrollRail() {
   }, []);
 
   const jumpTo = (domId: string) => {
-    const el = document.getElementById(domId);
-    if (el) {
-      el.scrollIntoView({ behavior: paused ? "auto" : "smooth" });
-    }
+    gsapScrollTo(`#${domId}`, {
+      offsetY: domId === "section-enterprise" || domId === "section-hero" ? 0 : 64,
+      duration: 1.0,
+      instant: paused,
+    });
   };
 
   return (

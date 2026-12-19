@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { capabilities } from "@/lib/capabilities";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
+import { ensureGsapPlugins, Flip, gsap } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 interface StackTool {
   name: string;
@@ -67,15 +69,20 @@ const DOMAIN_ACCENTS = [
 ];
 
 /**
- * Single-Screen Split-Console Architecture Capabilities Matrix.
- * Left: All 6 focus domains as compact interactive selector blades.
- * Right: Live synced domain metrics + illuminated 33-tool Production Stack side-by-side
- * so hovering or clicking any domain highlights its exact stack in real time on ONE screen.
+ * Single-Screen Split-Console Architecture Capabilities Matrix with GSAP Flip + ScrambleText:
+ *  - Hovering any domain illuminates its exact stack & metrics instantaneously.
+ *  - Clicking a domain (or Show All) triggers GSAP `Flip` so matching production tools
+ *    physically glide and pack to the front of the matrix in 60fps layout physics!
  */
 export default function SkillsSection() {
   const [selectedSlug, setSelectedSlug] = useState<string>(capabilities[0].slug);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [showAllStack, setShowAllStack] = useState(false);
+
+  const paused = useUniverseMotionPaused();
+  const stackGridRef = useRef<HTMLDivElement>(null);
+  const flipStateRef = useRef<Flip.FlipState | null>(null);
+  const focusLabelRef = useRef<HTMLSpanElement>(null);
 
   const activeSlug = showAllStack ? null : (hoveredSlug ?? selectedSlug);
   const activeCapability = useMemo(
@@ -85,10 +92,83 @@ export default function SkillsSection() {
   const activeIndex = capabilities.findIndex((c) => c.slug === activeCapability.slug);
   const activeColor = DOMAIN_ACCENTS[Math.max(0, activeIndex) % DOMAIN_ACCENTS.length];
 
+  // Physical order groups clicked domain tools to the front (animated via GSAP Flip!)
+  const orderedStack = useMemo(() => {
+    if (showAllStack) return CORE_STACK;
+    const matched = CORE_STACK.filter((t) => t.domains.includes(selectedSlug));
+    const rest = CORE_STACK.filter((t) => !t.domains.includes(selectedSlug));
+    return [...matched, ...rest];
+  }, [selectedSlug, showAllStack]);
+
   const matchCount = useMemo(() => {
     if (!activeSlug) return CORE_STACK.length;
     return CORE_STACK.filter((t) => t.domains.includes(activeSlug)).length;
   }, [activeSlug]);
+
+  const captureFlipState = () => {
+    if (paused || !stackGridRef.current) return;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+    ensureGsapPlugins();
+    flipStateRef.current = Flip.getState(
+      stackGridRef.current.querySelectorAll("[data-flip-tool]")
+    );
+  };
+
+  useLayoutEffect(() => {
+    const state = flipStateRef.current;
+    if (!state) return;
+    flipStateRef.current = null;
+
+    ensureGsapPlugins();
+    Flip.from(state, {
+      duration: 0.56,
+      ease: "quantumOut",
+      stagger: 0.01,
+      simple: true,
+    });
+  }, [orderedStack]);
+
+  // ScrambleText live readout whenever active focus switches
+  useEffect(() => {
+    const el = focusLabelRef.current;
+    if (!el) return;
+    const text = showAllStack
+      ? "FULL PRODUCTION STACK"
+      : `ACTIVE FOCUS · 0${activeIndex + 1}`;
+    if (paused) {
+      el.textContent = text;
+      return;
+    }
+
+    ensureGsapPlugins();
+    const tween = gsap.to(el, {
+      duration: 0.52,
+      scrambleText: {
+        text,
+        chars: "01AXZ/·",
+        speed: 0.72,
+      },
+      ease: "none",
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [activeIndex, showAllStack, paused]);
+
+  const handleSelectDomain = (slug: string) => {
+    if (slug !== selectedSlug || showAllStack) {
+      captureFlipState();
+    }
+    setShowAllStack(false);
+    setSelectedSlug(slug);
+  };
+
+  const handleToggleAll = () => {
+    captureFlipState();
+    setShowAllStack((v) => !v);
+  };
 
   return (
     <section id="section-skills" className="py-20 md:py-24 px-6 md:px-12 relative z-10">
@@ -96,7 +176,7 @@ export default function SkillsSection() {
         index="06"
         eyebrow="Technical Focus & Stack"
         title="Architecture capabilities matrix."
-        description="Hover or select any focus area on the left to illuminate its production stack and verified metrics live on the right — all in a single view."
+        description="Hover any focus area to highlight its stack live, or click to magnetically regroup matching tools with GSAP Flip layout physics — all in a single view."
         action={
           <Link
             href="/specialization"
@@ -123,14 +203,10 @@ export default function SkillsSection() {
                   key={cap.slug}
                   type="button"
                   onMouseEnter={() => {
-                    setShowAllStack(false);
                     setHoveredSlug(cap.slug);
                   }}
                   onMouseLeave={() => setHoveredSlug(null)}
-                  onClick={() => {
-                    setShowAllStack(false);
-                    setSelectedSlug(cap.slug);
-                  }}
+                  onClick={() => handleSelectDomain(cap.slug)}
                   aria-pressed={isActive}
                   className={`group relative w-full text-left px-4 py-3 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 ${
                     isActive
@@ -188,7 +264,7 @@ export default function SkillsSection() {
           </div>
         </ScrollReveal3D>
 
-        {/* RIGHT PANEL (7 cols): Live Synced Domain Dossier + Illuminated Stack Matrix */}
+        {/* RIGHT PANEL (7 cols): Live Synced Domain Dossier + GSAP Flip Illuminated Stack Matrix */}
         <ScrollReveal3D variant="split-right" className="lg:col-span-7">
           <div className="relative h-full rounded-3xl border border-slate-900/10 dark:border-white/10 bg-white/85 dark:bg-[#080A12]/90 backdrop-blur-xl p-5 sm:p-7 surface-specular flex flex-col justify-between gap-5 overflow-hidden">
             <BlueprintCrosshairs />
@@ -202,7 +278,7 @@ export default function SkillsSection() {
                       className="w-2 h-2 rounded-full animate-pulse"
                       style={{ backgroundColor: activeColor }}
                     />
-                    <span style={{ color: activeColor }}>
+                    <span ref={focusLabelRef} style={{ color: activeColor }}>
                       {showAllStack ? "FULL PRODUCTION STACK" : `ACTIVE FOCUS · 0${activeIndex + 1}`}
                     </span>
                   </div>
@@ -214,7 +290,7 @@ export default function SkillsSection() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowAllStack((v) => !v)}
+                    onClick={handleToggleAll}
                     className={`px-3 py-1.5 rounded-full font-mono text-[11px] border transition-colors ${
                       showAllStack
                         ? "bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300 font-semibold"
@@ -268,11 +344,11 @@ export default function SkillsSection() {
               </AnimatePresence>
             </div>
 
-            {/* Bottom Half: Live Illuminated Production Stack (ALWAYS Visible Simultaneously!) */}
+            {/* Bottom Half: Live GSAP-Flip Illuminated Production Stack (ALWAYS Visible Simultaneously!) */}
             <div className="pt-4 border-t border-slate-900/[0.07] dark:border-white/[0.08]">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-                  Production Stack (Dec 2026)
+                  Production Stack (Dec 2026) · Click Domain to Flip-Sort
                 </span>
                 <span
                   className="font-mono text-[11px] font-semibold tabular-nums"
@@ -282,15 +358,16 @@ export default function SkillsSection() {
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {CORE_STACK.map((tool) => {
+              <div ref={stackGridRef} className="flex flex-wrap gap-1.5 sm:gap-2">
+                {orderedStack.map((tool) => {
                   const isMatch = !activeSlug || tool.domains.includes(activeSlug);
                   return (
                     <span
                       key={tool.name}
-                      className={`px-2.5 py-1 rounded-full font-mono text-[11px] border transition-all duration-200 ${
+                      data-flip-tool={tool.name}
+                      className={`px-2.5 py-1 rounded-full font-mono text-[11px] border transition-colors duration-200 will-change-transform ${
                         isMatch && activeSlug
-                          ? "bg-cyan-500/15 border-cyan-500/55 text-cyan-800 dark:text-cyan-200 font-medium scale-[1.03] shadow-[0_0_14px_rgba(34,211,238,0.18)]"
+                          ? "bg-cyan-500/15 border-cyan-500/55 text-cyan-800 dark:text-cyan-200 font-medium shadow-[0_0_14px_rgba(34,211,238,0.18)]"
                           : !isMatch
                           ? "bg-transparent border-slate-900/[0.05] dark:border-white/[0.05] text-zinc-400 dark:text-zinc-600 opacity-35"
                           : "bg-slate-900/[0.03] dark:bg-white/[0.045] border-slate-900/[0.08] dark:border-white/[0.09] text-zinc-700 dark:text-zinc-200"

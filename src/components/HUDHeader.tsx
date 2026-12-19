@@ -9,6 +9,7 @@ import {
   toggleUniverseMotionPaused,
   useUniverseMotionPaused,
 } from "@/lib/universe-motion";
+import { ensureGsapPlugins, gsap, gsapScrollTo } from "@/lib/gsap-plugins";
 
 interface NavItem {
   label: string;
@@ -77,7 +78,10 @@ export default function HUDHeader() {
       const el = document.getElementById(`section-${item.sectionId}`);
       if (el) {
         event.preventDefault();
-        el.scrollIntoView({ behavior: "smooth" });
+        gsapScrollTo(el, {
+          offsetY: item.sectionId === "enterprise" ? 0 : 64,
+          duration: 1.05,
+        });
       }
     }
   };
@@ -87,7 +91,12 @@ export default function HUDHeader() {
     if (pathname !== "/") {
       router.push("/");
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      ensureGsapPlugins();
+      gsap.to(window, {
+        duration: 0.95,
+        scrollTo: { y: 0, autoKill: true },
+        ease: "quantumOut",
+      });
     }
   };
 

@@ -2,13 +2,10 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ensureGsapPlugins, gsap, ScrollTrigger } from "@/lib/gsap-plugins";
 import { universeScrollState, useUniverseMotionPaused } from "@/lib/universe-motion";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
+ensureGsapPlugins();
 
 /**
  * Unified GSAP ScrollTrigger + Lenis smooth-scroll synchronization.
@@ -19,7 +16,7 @@ export default function SmoothScrollProvider() {
   const paused = useUniverseMotionPaused();
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    ensureGsapPlugins();
 
     const updateScrollTelemetry = () => {
       const doc = document.documentElement;

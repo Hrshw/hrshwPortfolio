@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import React, { useEffect, useRef } from "react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
+import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 const EXPERIENCES = [
   {
@@ -84,20 +85,84 @@ const EDUCATION = [
 
 export default function ExperienceSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 75%", "end 70%"],
-  });
-  const railScaleY = useSpring(scrollYProgress, { stiffness: 140, damping: 24 });
+  const railBeamRef = useRef<SVGLineElement>(null);
+  const cometRef = useRef<SVGGElement>(null);
+  const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const paused = useUniverseMotionPaused();
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const beam = railBeamRef.current;
+    const comet = cometRef.current;
+    if (!container || !beam) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || prefersReduced) {
+      gsap.set(beam, { clearProps: "all" });
+      return;
+    }
+
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      gsap.set(beam, { drawSVG: "0%" });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: container,
+          start: "top 72%",
+          end: "bottom 68%",
+          scrub: 0.45,
+        },
+      });
+
+      tl.to(beam, { drawSVG: "100%", ease: "none", duration: 1 }, 0);
+
+      if (comet) {
+        tl.to(
+          comet,
+          {
+            motionPath: {
+              path: beam,
+              align: beam,
+              alignOrigin: [0.5, 0.5],
+            },
+            ease: "none",
+            duration: 1,
+          },
+          0
+        );
+      }
+
+      // Ignite each milestone beacon sequentially as the scroll laser reaches it
+      dotRefs.current.forEach((dot) => {
+        if (!dot) return;
+        gsap.fromTo(
+          dot,
+          { scale: 0.72, opacity: 0.55 },
+          {
+            scale: 1,
+            opacity: 1,
+            backgroundColor: "#22d3ee",
+            boxShadow: "0 0 14px rgba(34,211,238,0.85)",
+            duration: 0.45,
+            ease: "kineticSnap",
+            scrollTrigger: {
+              trigger: dot,
+              start: "top 70%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      });
+    }, container);
+
+    return () => ctx.revert();
+  }, [paused]);
 
   return (
     <section id="section-experience" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div>
         <SectionHeader
           index="05"
           eyebrow="Career Timeline"
@@ -117,15 +182,46 @@ export default function ExperienceSection() {
         />
 
         <div ref={containerRef} className="relative pl-7 sm:pl-12">
-          <div
-            className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-px bg-black/10 dark:bg-white/10"
+          {/* GSAP DrawSVG + MotionPath Vertical Telemetry Conduit */}
+          <svg
+            viewBox="0 0 12 1000"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute left-[6px] sm:left-[10px] top-3 bottom-3 w-[12px] h-[calc(100%-24px)] overflow-visible"
             aria-hidden="true"
-          />
-          <motion.div
-            style={{ scaleY: railScaleY }}
-            className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-[2px] -ml-[0.5px] origin-top bg-gradient-to-b from-cyan-400 via-sky-400 to-emerald-400 shadow-[0_0_12px_rgba(34,211,238,0.65)]"
-            aria-hidden="true"
-          />
+          >
+            <line
+              x1="6"
+              y1="0"
+              x2="6"
+              y2="1000"
+              stroke="currentColor"
+              className="text-black/10 dark:text-white/10"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+            />
+            <line
+              ref={railBeamRef}
+              x1="6"
+              y1="0"
+              x2="6"
+              y2="1000"
+              stroke="url(#expRailGrad)"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <g ref={cometRef}>
+              <circle cx="6" cy="0" r="6" fill="rgba(34,211,238,0.28)" />
+              <circle cx="6" cy="0" r="3" fill="#22d3ee" />
+            </g>
+            <defs>
+              <linearGradient id="expRailGrad" x1="0" y1="0" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#22d3ee" />
+                <stop offset="50%" stopColor="#38bdf8" />
+                <stop offset="100%" stopColor="#10b981" />
+              </linearGradient>
+            </defs>
+          </svg>
 
           <div className="space-y-6">
             {EXPERIENCES.map((exp, idx) => (
@@ -134,6 +230,9 @@ export default function ExperienceSection() {
                 className="relative"
               >
                 <div
+                  ref={(el) => {
+                    dotRefs.current[idx] = el;
+                  }}
                   className={`absolute -left-[22px] sm:-left-[38px] top-7 w-3 h-3 rounded-full ring-4 ring-[var(--surface-canvas)] ${
                     exp.current
                       ? "bg-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]"
@@ -202,7 +301,7 @@ export default function ExperienceSection() {
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
           {EDUCATION.map((edu, idx) => (
             <ScrollReveal3D key={edu.degree} variant={idx === 0 ? "split-left" : "split-right"}>
-            <SpotlightCard accent="violet" className="h-full p-5 sm:p-6">
+            <SpotlightCard accent="violet" tilt className="h-full p-5 sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-400">
@@ -223,7 +322,7 @@ export default function ExperienceSection() {
             </ScrollReveal3D>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

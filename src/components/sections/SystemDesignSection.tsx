@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,6 +8,8 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
+import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 import {
   ARCH_TOPOLOGIES,
   type ArchNodeMeta,
@@ -182,8 +184,41 @@ function Blueprint2DTopology({
   spikeMode: boolean;
   onSelectNode: (node: ArchNodeMeta) => void;
 }) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const paused = useUniverseMotionPaused();
   const topology = ARCH_TOPOLOGIES[systemId];
   const visibleNodes = topology.nodes.filter((n) => !n.spikeOnly || spikeMode);
+
+  // GSAP DrawSVGPlugin conduit draw-in + staggered node pop when switching systems
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || paused) return;
+
+    ensureGsapPlugins();
+    const ctx = gsap.context(() => {
+      const paths = svg.querySelectorAll("[data-arch-conduit]");
+      const nodes = svg.querySelectorAll("[data-arch-node]");
+      gsap.fromTo(
+        paths,
+        { drawSVG: "0%" },
+        { drawSVG: "100%", duration: 0.72, stagger: 0.05, ease: "quantumOut" }
+      );
+      gsap.fromTo(
+        nodes,
+        { opacity: 0, scale: 0.88 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.5,
+          stagger: 0.045,
+          ease: "kineticSnap",
+          transformOrigin: "50% 50%",
+        }
+      );
+    }, svg);
+
+    return () => ctx.revert();
+  }, [systemId, spikeMode, paused]);
 
   // Map 3D x/y coords cleanly into 2D SVG coordinates (viewBox 0 0 420 420)
   const mapX = (x: number) => 210 + x * 62;
@@ -192,6 +227,7 @@ function Blueprint2DTopology({
   return (
     <div className="w-full h-[460px] sm:h-[520px] p-4 flex items-center justify-center relative bg-blueprint-dots">
       <svg
+        ref={svgRef}
         viewBox="0 0 420 420"
         className="w-full h-full max-w-[440px]"
         role="img"
@@ -209,7 +245,7 @@ function Blueprint2DTopology({
             const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
             return (
               <g key={idx}>
-                <path d={d} fill="none" stroke={edge.color} strokeOpacity="0.22" strokeWidth="2" />
+                <path data-arch-conduit="" d={d} fill="none" stroke={edge.color} strokeOpacity="0.24" strokeWidth="2" />
                 <path
                   d={d}
                   fill="none"
@@ -233,6 +269,7 @@ function Blueprint2DTopology({
           return (
             <g
               key={node.id}
+              data-arch-node=""
               transform={`translate(${cx - w / 2}, ${cy - h / 2})`}
               onClick={() => onSelectNode(node)}
               className="cursor-pointer"
@@ -285,11 +322,39 @@ export default function SystemDesignSection({
   const [selectedNode, setSelectedNode] = useState<ArchNodeMeta>(
     ARCH_TOPOLOGIES.capitalens.nodes[2]
   );
+  const telemetryRef = useRef<HTMLDivElement>(null);
+  const paused = useUniverseMotionPaused();
 
   const selectTab = (tabId: ArchSystemId) => {
     setActiveTab(tabId);
     setSelectedNode(ARCH_TOPOLOGIES[tabId].nodes[1] ?? ARCH_TOPOLOGIES[tabId].nodes[0]);
   };
+
+  // GSAP ScrambleText telemetry readout whenever node or spike mode changes
+  useEffect(() => {
+    const el = telemetryRef.current;
+    if (!el) return;
+    const text = spikeMode ? selectedNode.telemetrySpike : selectedNode.telemetryNormal;
+    if (paused) {
+      el.textContent = text;
+      return;
+    }
+
+    ensureGsapPlugins();
+    const tween = gsap.to(el, {
+      duration: 0.58,
+      scrambleText: {
+        text,
+        chars: "0123456789ms·/%x",
+        speed: 0.72,
+      },
+      ease: "none",
+    });
+
+    return () => {
+      tween.kill();
+    };
+  }, [selectedNode, spikeMode, paused]);
 
   // Listen for cross-section jumps from ProjectsSection
   useEffect(() => {
@@ -498,7 +563,10 @@ export default function SystemDesignSection({
                   </div>
                 </div>
               </div>
-              <div className="font-mono text-[11px] text-cyan-600 dark:text-cyan-400">
+              <div
+                ref={telemetryRef}
+                className="font-mono text-[11px] text-cyan-600 dark:text-cyan-400"
+              >
                 {spikeMode ? selectedNode.telemetrySpike : selectedNode.telemetryNormal}
               </div>
             </div>

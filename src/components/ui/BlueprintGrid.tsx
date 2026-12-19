@@ -1,4 +1,8 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useId, useRef } from "react";
+import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 interface BlueprintCrosshairsProps {
   className?: string;
@@ -20,13 +24,116 @@ export function BlueprintCrosshairs({ className = "" }: BlueprintCrosshairsProps
   );
 }
 
+/**
+ * GSAP DrawSVGPlugin laser-drawn blueprint horizon divider.
+ * Traces a glowing gradient vector beam cleanly across the viewport on scroll.
+ */
 export function BlueprintDivider() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<SVGLineElement>(null);
+  const leftMarkRef = useRef<HTMLSpanElement>(null);
+  const rightMarkRef = useRef<HTMLSpanElement>(null);
+  const gradId = useId();
+  const paused = useUniverseMotionPaused();
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const beam = beamRef.current;
+    if (!wrap || !beam) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || prefersReduced) {
+      gsap.set(beam, { clearProps: "all" });
+      return;
+    }
+
+    ensureGsapPlugins();
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: wrap,
+          start: "top 90%",
+          once: true,
+        },
+      });
+
+      tl.fromTo(
+        beam,
+        { drawSVG: "50% 50%", opacity: 0.9 },
+        {
+          drawSVG: "0% 100%",
+          opacity: 0.45,
+          duration: 1.05,
+          ease: "quantumOut",
+        },
+        0
+      );
+
+      if (leftMarkRef.current && rightMarkRef.current) {
+        tl.fromTo(
+          [leftMarkRef.current, rightMarkRef.current],
+          { scale: 0.4, rotate: -90, opacity: 0 },
+          {
+            scale: 1,
+            rotate: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: "kineticSnap",
+          },
+          0.12
+        );
+      }
+    }, wrap);
+
+    return () => ctx.revert();
+  }, [paused]);
+
   return (
-    <div className="relative w-full h-px bg-black/[0.07] dark:bg-white/[0.07] my-2" aria-hidden="true">
-      <span className="absolute left-0 -top-2 font-mono text-[10px] text-zinc-400/60 dark:text-zinc-600/80 select-none">
+    <div ref={wrapRef} className="relative w-full h-3 flex items-center my-2" aria-hidden="true">
+      <svg
+        viewBox="0 0 1200 2"
+        preserveAspectRatio="none"
+        className="w-full h-[1.5px] overflow-visible"
+      >
+        <line
+          x1="0"
+          y1="1"
+          x2="1200"
+          y2="1"
+          stroke="currentColor"
+          className="text-black/[0.06] dark:text-white/[0.06]"
+          strokeWidth="1"
+        />
+        <line
+          ref={beamRef}
+          x1="0"
+          y1="1"
+          x2="1200"
+          y2="1"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.5"
+        />
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="rgba(34,211,238,0)" />
+            <stop offset="20%" stopColor="#22d3ee" />
+            <stop offset="50%" stopColor="#a78bfa" />
+            <stop offset="80%" stopColor="#10b981" />
+            <stop offset="100%" stopColor="rgba(16,185,129,0)" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span
+        ref={leftMarkRef}
+        className="absolute left-0 font-mono text-[10px] text-cyan-600/70 dark:text-cyan-400/70 select-none leading-none"
+      >
         +
       </span>
-      <span className="absolute right-0 -top-2 font-mono text-[10px] text-zinc-400/60 dark:text-zinc-600/80 select-none">
+      <span
+        ref={rightMarkRef}
+        className="absolute right-0 font-mono text-[10px] text-emerald-600/70 dark:text-emerald-400/70 select-none leading-none"
+      >
         +
       </span>
     </div>

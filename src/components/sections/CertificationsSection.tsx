@@ -1,8 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
+import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 const CREDENTIALS = [
   {
@@ -50,6 +52,41 @@ const CREDENTIALS = [
 ];
 
 export default function CertificationsSection() {
+  const gridRef = useRef<HTMLDivElement>(null);
+  const paused = useUniverseMotionPaused();
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || paused) return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    ensureGsapPlugins();
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>("[data-cred-card]", grid);
+      gsap.fromTo(
+        cards,
+        { y: 24, opacity: 0, scale: 0.96 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.65,
+          stagger: 0.065,
+          ease: "quantumOut",
+          scrollTrigger: {
+            trigger: grid,
+            start: "top 84%",
+            once: true,
+          },
+        }
+      );
+    }, grid);
+
+    return () => ctx.revert();
+  }, [paused]);
+
   return (
     <section id="section-certifications" className="py-14 px-6 md:px-12 relative z-10">
       <ScrollReveal3D variant="depth-zoom">
@@ -67,10 +104,11 @@ export default function CertificationsSection() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {CREDENTIALS.map((cred) => (
               <div
                 key={cred.title}
+                data-cred-card=""
                 className="group relative p-5 rounded-2xl border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.025] dark:bg-white/[0.03] hover:border-cyan-500/45 transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between gap-3.5 overflow-hidden"
               >
                 {/* Futuristic top edge light accent */}

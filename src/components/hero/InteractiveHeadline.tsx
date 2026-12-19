@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { ensureGsapPlugins, gsap, SplitText } from "@/lib/gsap-plugins";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 export type HeadlineEnergyMode = "idle" | "design" | "scale" | "systems";
 
@@ -23,6 +25,8 @@ function emitHeroEnergy(mode: HeadlineEnergyMode) {
  */
 export default function InteractiveHeadline() {
   const reduced = useReducedMotion();
+  const paused = useUniverseMotionPaused();
+  const nameRef = useRef<HTMLSpanElement>(null);
   const [designHover, setDesignHover] = useState(false);
   const [designWireframe, setDesignWireframe] = useState(false);
 
@@ -31,6 +35,50 @@ export default function InteractiveHeadline() {
   const scaleRef = useRef<HTMLSpanElement>(null);
 
   const [systemsHover, setSystemsHover] = useState(false);
+
+  useEffect(() => {
+    const el = nameRef.current;
+    if (!el || reduced || paused) return;
+
+    ensureGsapPlugins();
+
+    let cancelled = false;
+    let split: SplitText | null = null;
+    let ctx: gsap.Context | null = null;
+
+    const run = () => {
+      if (cancelled || !nameRef.current) return;
+      ctx = gsap.context(() => {
+        split = SplitText.create(el, {
+          type: "chars,words",
+          mask: "lines",
+          aria: "auto",
+        });
+
+        gsap.from(split.chars, {
+          yPercent: 115,
+          rotateX: -28,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.02,
+          ease: "quantumOut",
+          transformOrigin: "50% 100%",
+        });
+      }, el);
+    };
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(run);
+    } else {
+      run();
+    }
+
+    return () => {
+      cancelled = true;
+      split?.revert();
+      ctx?.revert();
+    };
+  }, [reduced, paused]);
 
   const handleScaleMove = (e: React.MouseEvent<HTMLSpanElement>) => {
     if (reduced || !scaleRef.current) return;
@@ -56,7 +104,9 @@ export default function InteractiveHeadline() {
       transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
       className="font-display text-4xl sm:text-5xl xl:text-[3.55rem] font-bold tracking-[-0.04em] leading-[1.12] text-zinc-950 dark:text-white"
     >
-      <span className="block">Rahul Singh Shekhawat.</span>
+      <span ref={nameRef} className="block" style={{ perspective: "900px" }}>
+        Rahul Singh Shekhawat.
+      </span>
 
       <span className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-6">
         {/* ================================================================
