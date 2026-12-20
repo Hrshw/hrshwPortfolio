@@ -30,6 +30,9 @@ export function ensureGsapPlugins(): void {
     CustomEase
   );
 
+  // Prevent mobile browser URL-bar show/hide from resetting active ScrollTriggers
+  ScrollTrigger.config({ ignoreMobileResize: true });
+
   // Bespoke Awwwards-grade deceleration & tactile snap curves
   CustomEase.create("quantumOut", "M0,0 C0.16,1 0.3,1 1,1");
   CustomEase.create("silkExpo", "M0,0 C0.19,1 0.22,1 1,1");

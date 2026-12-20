@@ -190,11 +190,9 @@ export function detectWebGLQuality(): WebGLQualityTier {
     const canvas = document.createElement("canvas");
     const gl =
       (canvas.getContext("webgl2", {
-        failIfMajorPerformanceCaveat: true,
         antialias: false,
       }) as WebGL2RenderingContext | null) ||
       (canvas.getContext("webgl", {
-        failIfMajorPerformanceCaveat: true,
         antialias: false,
       }) as WebGLRenderingContext | null);
 

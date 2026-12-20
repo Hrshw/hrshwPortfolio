@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import FeedbackCard from "@/components/feedback/FeedbackCard";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -14,12 +13,7 @@ export default function FeedbackTeaserSection() {
 
   return (
     <section id="section-testimonials" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div>
         <SectionHeader
           index="08"
           eyebrow="Collaborator Notes"
@@ -73,7 +67,7 @@ export default function FeedbackTeaserSection() {
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     </section>
   );
 }

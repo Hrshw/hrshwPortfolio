@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
@@ -76,12 +75,7 @@ export default function AboutSection() {
 
   return (
     <section id="section-about" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div>
         <SectionHeader
           index="01"
           eyebrow="Engineering Dossier"
@@ -331,7 +325,7 @@ export default function AboutSection() {
           </SpotlightCard>
           </ScrollReveal3D>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

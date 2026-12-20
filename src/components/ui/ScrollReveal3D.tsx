@@ -13,9 +13,10 @@ interface ScrollReveal3DProps {
 }
 
 /**
- * Continuous GSAP ScrollTrigger 3D spatial reveal wrapper (pedagogiaparma.it-style).
- * Scrubs smoothly with the scrollbar as elements enter the viewport, locking into
- * crisp flat focus with zero pin-spacer DOM mutation.
+ * Continuous GSAP ScrollTrigger 3D spatial reveal wrapper.
+ * - Desktop (>= 768px): full directional 3D convergence (split-left/right, rotateY/X, depth-zoom).
+ * - Mobile (< 768px): vertical 3D perspective lift & scale without horizontal sideways drift,
+ *   reaching 100% opacity smoothly by mid-viewport.
  */
 export default function ScrollReveal3D({
   children,
@@ -32,35 +33,65 @@ export default function ScrollReveal3D({
     const inner = innerRef.current;
     if (!outer || !inner) return;
 
-    if (paused) {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (paused || prefersReduced) {
       gsap.set(inner, { clearProps: "all" });
       return;
     }
 
-    const fromVars: gsap.TweenVars =
+    const desktopFrom: gsap.TweenVars =
       variant === "split-left"
-        ? { x: -38, y: 24, rotateY: 6, opacity: 0.22, scale: 0.97 }
+        ? { x: -42, y: 26, rotateY: 6.5, opacity: 0.18, scale: 0.96 }
         : variant === "split-right"
-        ? { x: 38, y: 24, rotateY: -6, opacity: 0.22, scale: 0.97 }
+        ? { x: 42, y: 26, rotateY: -6.5, opacity: 0.18, scale: 0.96 }
         : variant === "depth-zoom"
-        ? { y: 40, scale: 0.94, opacity: 0.2 }
-        : { y: 44, rotateX: 7, scale: 0.97, opacity: 0.25 };
+        ? { y: 42, scale: 0.93, opacity: 0.18 }
+        : { y: 46, rotateX: 7.5, scale: 0.96, opacity: 0.2 };
+
+    const mobileFrom: gsap.TweenVars =
+      variant === "depth-zoom"
+        ? { y: 38, scale: 0.93, opacity: 0.18 }
+        : { y: 46, rotateX: 7.5, scale: 0.95, opacity: 0.18 };
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(inner, fromVars, {
-        x: 0,
-        y: 0,
-        rotateX: 0,
-        rotateY: 0,
-        scale: 1,
-        opacity: 1,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: outer,
-          start: "top 92%",
-          end: "top 42%",
-          scrub: 0.65,
-        },
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 768px)", () => {
+        gsap.fromTo(inner, desktopFrom, {
+          x: 0,
+          y: 0,
+          rotateX: 0,
+          rotateY: 0,
+          scale: 1,
+          opacity: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: outer,
+            start: "top 92%",
+            end: "top 44%",
+            scrub: 0.55,
+            invalidateOnRefresh: true,
+          },
+        });
+      });
+
+      mm.add("(max-width: 767px)", () => {
+        gsap.fromTo(inner, mobileFrom, {
+          x: 0,
+          y: 0,
+          rotateX: 0,
+          rotateY: 0,
+          scale: 1,
+          opacity: 1,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: outer,
+            start: "top 96%",
+            end: "top 58%",
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        });
       });
     }, outer);
 

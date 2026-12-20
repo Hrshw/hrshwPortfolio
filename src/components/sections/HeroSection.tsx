@@ -278,6 +278,28 @@ export default function HeroSection({
           );
         }
       });
+
+      // Mobile & tablet (< 1024px): smooth unpinned scroll-scrubbed shard lock + 3D portal parallax
+      mm.add("(max-width: 1023px)", () => {
+        gsap.set(card, { transformPerspective: 1100 });
+
+        gsap.to(card, {
+          scale: 0.965,
+          y: -14,
+          rotateX: 2.5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: outer,
+            start: "top top",
+            end: "bottom 28%",
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              universeScrollState.heroPortalProgress = self.progress;
+            },
+          },
+        });
+      });
     }, outer);
 
     return () => {

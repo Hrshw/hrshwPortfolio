@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "framer-motion";
 import ContactForm from "@/components/ContactForm";
 import CalBookingTrigger from "@/components/CalBookingTrigger";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
@@ -28,12 +27,7 @@ export default function ContactSection() {
 
   return (
     <section id="section-contact" className="py-24 md:py-32 px-6 md:px-12 relative z-10">
-      <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div>
         <SectionHeader
           index="10"
           eyebrow="Direct Channel"
@@ -138,7 +132,7 @@ export default function ContactSection() {
           </div>
         </div>
         </ScrollReveal3D>
-      </motion.div>
+      </div>
     </section>
   );
 }

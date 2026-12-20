@@ -531,8 +531,14 @@ export default function CosmicUniverseEngine() {
     const warpLines = new THREE.LineSegments(streakGeo, streakMat);
     scene.add(warpLines);
 
+    let lastW = window.innerWidth;
     const onResize = () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Avoid WebGL flicker from mobile browser URL bar show/hide height shifts
+      if (Math.abs(w - lastW) < 2 && w < 1024) return;
+      lastW = w;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const dpr = applySize();
       pUniforms.uPixelRatio.value = dpr;

@@ -270,6 +270,8 @@ export default function EnterpriseWorkShowcase() {
   const trackRef = useRef<HTMLDivElement>(null);
   const wavePathRef = useRef<SVGPathElement>(null);
   const sparkOrbRef = useRef<SVGGElement>(null);
+  const mobileWavePathRef = useRef<SVGPathElement>(null);
+  const mobileSparkOrbRef = useRef<SVGGElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const stRef = useRef<ScrollTrigger | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
@@ -283,6 +285,8 @@ export default function EnterpriseWorkShowcase() {
     const track = trackRef.current;
     const wave = wavePathRef.current;
     const spark = sparkOrbRef.current;
+    const mWave = mobileWavePathRef.current;
+    const mSpark = mobileSparkOrbRef.current;
     if (!outer || !stage || !track) return;
 
     const cards = cardRefs.current.filter((c): c is HTMLDivElement => Boolean(c));
@@ -379,6 +383,66 @@ export default function EnterpriseWorkShowcase() {
           }
         }
       });
+
+      // Mobile & tablet (< 1024px): 3D depth-scrubbed card deck + live DrawSVG wave ribbon!
+      mm.add("(max-width: 1023px)", () => {
+        gsap.set(cards, { transformPerspective: 1100 });
+
+        cards.forEach((card, idx) => {
+          gsap.fromTo(
+            card,
+            { y: 54, rotateX: 8, scale: 0.93, opacity: 0.22 },
+            {
+              y: 0,
+              rotateX: 0,
+              scale: 1,
+              opacity: 1,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: card,
+                start: "top 95%",
+                end: "top 54%",
+                scrub: 0.45,
+                onEnter: () => setActiveSlide(idx),
+                onEnterBack: () => setActiveSlide(idx),
+              },
+            }
+          );
+        });
+
+        // Drive overall mobile section progress + DrawSVG wave + MotionPath spark orb
+        if (mWave) {
+          gsap.set(mWave, { drawSVG: "0%" });
+          const mTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: outer,
+              start: "top 65%",
+              end: "bottom 55%",
+              scrub: 0.4,
+              onUpdate: (self) => {
+                setScrollPct(Math.round(self.progress * 100));
+              },
+            },
+          });
+
+          mTl.to(mWave, { drawSVG: "100%", ease: "none", duration: 1 }, 0);
+          if (mSpark) {
+            mTl.to(
+              mSpark,
+              {
+                motionPath: {
+                  path: mWave,
+                  align: mWave,
+                  alignOrigin: [0.5, 0.5],
+                },
+                ease: "none",
+                duration: 1,
+              },
+              0
+            );
+          }
+        }
+      });
     }, outer);
 
     return () => {
@@ -427,6 +491,13 @@ export default function EnterpriseWorkShowcase() {
         scrollTo: { y: targetY, autoKill: true },
         ease: "quantumOut",
       });
+      return;
+    }
+
+    const card = cardRefs.current[idx];
+    if (card) {
+      setActiveSlide(idx);
+      gsapScrollTo(card, { offsetY: 88, duration: 0.9, instant: paused });
     }
   };
 
@@ -480,6 +551,43 @@ export default function EnterpriseWorkShowcase() {
             })}
           </div>
         </div>
+
+        {/* Mobile/Tablet Live DrawSVG Trajectory Wave Progress Bar */}
+        {!paused && (
+          <div className="flex lg:hidden items-center gap-3 w-full mx-auto px-6 md:px-12 pb-4 font-mono text-[10px] text-zinc-500">
+            <span className="shrink-0 uppercase tracking-widest">DECK</span>
+            <svg viewBox="0 0 400 20" className="flex-1 h-5 overflow-visible" fill="none" aria-hidden="true">
+              <path
+                d="M 0 10 Q 50 2, 100 10 T 200 10 T 300 10 T 400 10"
+                stroke="currentColor"
+                className="text-slate-400/30 dark:text-white/15"
+                strokeWidth="1.25"
+                strokeDasharray="4 6"
+              />
+              <path
+                ref={mobileWavePathRef}
+                d="M 0 10 Q 50 2, 100 10 T 200 10 T 300 10 T 400 10"
+                stroke="url(#enterpriseWaveGradMobile)"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+              />
+              <g ref={mobileSparkOrbRef}>
+                <circle cx="0" cy="10" r="6" fill="rgba(34,211,238,0.28)" />
+                <circle cx="0" cy="10" r="3" fill="#22d3ee" />
+              </g>
+              <defs>
+                <linearGradient id="enterpriseWaveGradMobile" x1="0" y1="0" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#22d3ee" />
+                  <stop offset="50%" stopColor="#a78bfa" />
+                  <stop offset="100%" stopColor="#10b981" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span className="shrink-0 tabular-nums text-cyan-600 dark:text-cyan-400">
+              0{activeSlide + 1} / 04 · {String(scrollPct).padStart(2, "0")}%
+            </span>
+          </div>
+        )}
 
         {/* 2. HORIZONTAL GLIDING DECK (flex-1 min-h-0 guarantees every card fits cleanly inside 100vh!) */}
         <div className="flex-1 min-h-0 flex items-center">
