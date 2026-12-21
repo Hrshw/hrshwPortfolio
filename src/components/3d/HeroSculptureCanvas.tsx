@@ -7,6 +7,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { useTheme } from "next-themes";
 import { WebGLErrorBoundary, useCanvasVisibility, useHydrated } from "@/components/ui/WebGLErrorBoundary";
+import { universeScrollState, useUniverseMotionPaused } from "@/lib/universe-motion";
 
 export type HeroSystemKey = "observyze" | "pulseguard" | "subtrackhub" | "env-secret-lock";
 
@@ -569,15 +570,36 @@ function SingularityScene({
   const initialPos = useMemo(() => new Float32Array(formations[0]), [formations]);
   const initialTarget = useMemo(() => new Float32Array(formations[0]), [formations]);
   const elapsedRef = useRef(0);
+  const smoothPortalRef = useRef(0);
+  const portalShockFiredRef = useRef(false);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     elapsedRef.current += dt;
     const t = elapsedRef.current;
 
+    // Sync Hero 3D Core directly to the Hero pinned scroll-dive progress!
+    const targetPortal = universeScrollState.heroPortalProgress;
+    smoothPortalRef.current = THREE.MathUtils.damp(
+      smoothPortalRef.current,
+      targetPortal,
+      6.5,
+      dt
+    );
+    const portal = smoothPortalRef.current;
+
+    // Fire an equatorial shader shockwave automatically when entering the portal dive
+    if (portal > 0.34 && !portalShockFiredRef.current) {
+      portalShockFiredRef.current = true;
+      pulseProgress.current = 0;
+      pulseStrength.current = 1.15;
+    } else if (portal < 0.14 && portalShockFiredRef.current) {
+      portalShockFiredRef.current = false;
+    }
+
     hoverSmooth.current = THREE.MathUtils.damp(
       hoverSmooth.current,
-      hoveredRef.current ? 1 : 0,
+      hoveredRef.current ? 1 : Math.min(1, portal * 1.4),
       4.5,
       dt
     );
@@ -596,7 +618,7 @@ function SingularityScene({
     // Update core shader uniforms via ref
     if (coreMatRef.current) {
       const u = coreMatRef.current.uniforms;
-      u.uTime.value = t;
+      u.uTime.value = t + portal * 2.2;
       u.uHover.value = hoverSmooth.current;
       u.uPulseProgress.value = pulseProgress.current;
       u.uPulseStrength.value = pulseStrength.current;
@@ -609,30 +631,34 @@ function SingularityScene({
     // Update particle shader uniforms via ref
     if (particleMatRef.current) {
       const u = particleMatRef.current.uniforms;
-      u.uTime.value = t;
+      u.uTime.value = t + portal * 1.6;
       u.uMorph.value = morphValue.current;
       (u.uPrimary.value as THREE.Color).lerp(targetColors.primary, dt * 4.5);
       (u.uSecondary.value as THREE.Color).lerp(targetColors.secondary, dt * 4.5);
-      u.uOpacity.value = isDark ? 0.85 : 0.55;
+      u.uOpacity.value = (isDark ? 0.85 : 0.55) * (1 + portal * 0.25);
     }
 
     if (rootRef.current) {
       rootRef.current.rotation.y = THREE.MathUtils.damp(
         rootRef.current.rotation.y,
-        state.pointer.x * 0.35 + t * 0.08,
+        state.pointer.x * 0.35 + t * 0.08 + portal * 2.1,
         3.5,
         dt
       );
       rootRef.current.rotation.x = THREE.MathUtils.damp(
         rootRef.current.rotation.x,
-        -state.pointer.y * 0.25,
+        -state.pointer.y * 0.25 + portal * 0.32,
         3.5,
         dt
+      );
+      const diveScale = 1.0 + portal * 0.36;
+      rootRef.current.scale.setScalar(
+        THREE.MathUtils.damp(rootRef.current.scale.x, diveScale, 5.5, dt)
       );
     }
 
     if (coreMeshRef.current) {
-      const targetScale = 1.0 + hoverSmooth.current * 0.05;
+      const targetScale = 1.0 + hoverSmooth.current * 0.055;
       coreMeshRef.current.scale.setScalar(
         THREE.MathUtils.damp(coreMeshRef.current.scale.x, targetScale, 5, dt)
       );
@@ -779,6 +805,7 @@ export default function HeroSculptureCanvas({
 }) {
   const { resolvedTheme } = useTheme();
   const mounted = useHydrated();
+  const paused = useUniverseMotionPaused();
   const [pulseTrigger, setPulseTrigger] = useState(0);
   const { containerRef, inView, reducedMotion } = useCanvasVisibility("120px");
 
@@ -798,7 +825,7 @@ export default function HeroSculptureCanvas({
           <Canvas
             camera={{ position: [0, 0, 7.2], fov: 42 }}
             dpr={[1, 1.75]}
-            frameloop={inView ? "always" : "demand"}
+            frameloop={inView && !paused ? "always" : "demand"}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           >
             <SingularityScene

@@ -51,6 +51,18 @@ export function getCalUrl(): string {
   return `https://cal.com/${getCalLink()}`;
 }
 
+export const DEFAULT_WHATSAPP_NUMBER = "917082739587";
+
+export function getWhatsAppUrl(
+  message = "Hi Rahul, I visited your portfolio and would like to connect."
+): string {
+  const digits = (
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() || DEFAULT_WHATSAPP_NUMBER
+  ).replace(/[^\d]/g, "");
+  const num = digits || DEFAULT_WHATSAPP_NUMBER;
+  return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+}
+
 export function getBookingAction(intent: EngagementIntent = "aws-audit"): {
   href: string;
   isExternal: boolean;

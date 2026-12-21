@@ -102,8 +102,7 @@ export default function HeroSection({
   eyebrow = DEFAULT_EYEBROW,
 }: HeroProps) {
   const [activeSystem, setActiveSystem] = useState<HeroSystemKey>("observyze");
-  const [stageView, setStageView] = useState<"portrait" | "singularity">("portrait");
-  const [portalCue, setPortalCue] = useState("Scroll to assemble & enter the 3D portfolio");
+  const [stageView, setStageView] = useState<"portrait" | "singularity">("singularity");
   const paused = useUniverseMotionPaused();
 
   const outerRef = useRef<HTMLElement>(null);
@@ -226,15 +225,7 @@ export default function HeroSection({
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              const p = self.progress;
-              universeScrollState.heroPortalProgress = p;
-              if (p < 0.35) {
-                setPortalCue("Scroll to lock 3D shards & open portal");
-              } else if (p < 0.72) {
-                setPortalCue("Portal locked · Entering Engineering Dossier");
-              } else {
-                setPortalCue("Transitioning to Sector 01");
-              }
+              universeScrollState.heroPortalProgress = self.progress;
             },
           },
         });
@@ -505,16 +496,6 @@ export default function HeroSection({
                 <div className="inline-flex items-center p-0.5 rounded-full bg-white/90 dark:bg-black/70 backdrop-blur-md border border-slate-900/10 dark:border-white/15 font-mono text-[10px]">
                   <button
                     type="button"
-                    onClick={() => setStageView("portrait")}
-                    className={`px-2.5 py-0.5 rounded-full transition-colors ${stageView === "portrait"
-                        ? "bg-zinc-950 dark:bg-cyan-400 text-white dark:text-zinc-950 font-semibold"
-                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                      }`}
-                  >
-                    3D Portrait
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setStageView("singularity")}
                     className={`px-2.5 py-0.5 rounded-full transition-colors ${stageView === "singularity"
                         ? "bg-zinc-950 dark:bg-cyan-400 text-white dark:text-zinc-950 font-semibold"
@@ -522,6 +503,16 @@ export default function HeroSection({
                       }`}
                   >
                     3D Core
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStageView("portrait")}
+                    className={`px-2.5 py-0.5 rounded-full transition-colors ${stageView === "portrait"
+                        ? "bg-zinc-950 dark:bg-cyan-400 text-white dark:text-zinc-950 font-semibold"
+                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                      }`}
+                  >
+                    3D Portrait
                   </button>
                 </div>
               </div>
@@ -582,16 +573,16 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* Gentle pedagogiaparma.it-style Bottom Scroll Choreography Indicator (fits inside 100vh!) */}
+        {/* Subtle minimal scroll indicator */}
         {!paused && (
           <div
             ref={scrollCueRef}
-            className="hidden lg:flex items-center justify-center gap-2.5 mt-3.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400"
+            aria-hidden="true"
+            className="hidden lg:flex items-center justify-center mt-3.5"
           >
-            <span className="w-4 h-6 rounded-full border border-slate-900/25 dark:border-white/25 flex items-start justify-center p-1">
+            <span className="w-4 h-6 rounded-full border border-slate-900/20 dark:border-white/20 flex items-start justify-center p-1">
               <span className="w-1 h-1.5 rounded-full bg-cyan-500 animate-bounce" />
             </span>
-            <span>{portalCue}</span>
           </div>
         )}
       </div>

@@ -53,7 +53,7 @@ export function ObservyzeTraceDemo() {
       <div className="flex items-center justify-between mb-3 pb-2 border-b border-black/[0.06] dark:border-white/[0.06]">
         <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-300">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span>trace_8f2a9c · interactive</span>
+          <span>trace_8f2a9c</span>
         </div>
         <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px]">
           ENTAILED · GDPR SAFE

@@ -5,6 +5,7 @@ import "./globals.css";
 import HUDHeader from "@/components/HUDHeader";
 import Footer from "@/components/Footer";
 import GlobalCommandLayer from "@/components/GlobalCommandLayer";
+import WhatsAppFloat from "@/components/ui/WhatsAppFloat";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { constructMetadata } from "@/lib/metadata";
 import { getAllInsights } from "@/lib/insights";
@@ -62,6 +63,7 @@ export default function RootLayout({
           <HUDHeader />
           {children}
           <Footer />
+          <WhatsAppFloat />
           <GlobalCommandLayer insights={insightsIndex} />
         </ThemeProvider>
         <Analytics />

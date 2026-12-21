@@ -85,7 +85,7 @@ const EDUCATION = [
 
 export default function ExperienceSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const railBeamRef = useRef<SVGLineElement>(null);
+  const railBeamRef = useRef<SVGPathElement>(null);
   const cometRef = useRef<SVGGElement>(null);
   const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const paused = useUniverseMotionPaused();
@@ -199,12 +199,10 @@ export default function ExperienceSection() {
               strokeWidth="1.2"
               vectorEffect="non-scaling-stroke"
             />
-            <line
+            <path
               ref={railBeamRef}
-              x1="6"
-              y1="0"
-              x2="6"
-              y2="1000"
+              d="M 6 0 L 6 1000"
+              fill="none"
               stroke="url(#expRailGrad)"
               strokeWidth="2.4"
               strokeLinecap="round"

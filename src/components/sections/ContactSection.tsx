@@ -1,11 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { track } from "@vercel/analytics";
 import ContactForm from "@/components/ContactForm";
 import CalBookingTrigger from "@/components/CalBookingTrigger";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppFloat";
+import { getWhatsAppUrl } from "@/lib/booking";
 
 const EMAIL = "rahulsinghpilani7@gmail.com";
 
@@ -34,11 +37,23 @@ export default function ContactSection() {
           title="Let's compare notes."
           description="Available for fixed-scope 5-day AWS FinOps audits, AI/RAG pipeline hardening, and backend architecture sprints — or reach out to compare notes on engineering."
           action={
-            <CalBookingTrigger
-              label="Book 15-Min Scope Call"
-              intent="aws-audit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-xs font-mono font-medium text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors"
-            />
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={getWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track("cta_click", { cta: "whatsapp", location: "contact_header" })}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-emerald-500/45 bg-emerald-500/12 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5" />
+                <span>WhatsApp Direct</span>
+              </a>
+              <CalBookingTrigger
+                label="Book 15-Min Scope Call"
+                intent="aws-audit"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-xs font-mono font-medium text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 transition-colors"
+              />
+            </div>
           }
         />
 
@@ -79,9 +94,18 @@ export default function ContactSection() {
                   </div>
                   <div>
                     <span className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
-                      Phone
+                      Phone / WhatsApp
                     </span>
-                    <span className="text-zinc-800 dark:text-zinc-200">+91 7082739587</span>
+                    <a
+                      href={getWhatsAppUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => track("cta_click", { cta: "whatsapp", location: "contact_phone" })}
+                      className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 hover:underline underline-offset-4"
+                    >
+                      <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                      <span>+91 7082739587</span>
+                    </a>
                   </div>
                 </div>
 
@@ -91,6 +115,7 @@ export default function ContactSection() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {[
+                      { label: "WhatsApp ↗", href: getWhatsAppUrl() },
                       { label: "GitHub ↗", href: "https://github.com/Hrshw" },
                       {
                         label: "LinkedIn ↗",
@@ -109,7 +134,7 @@ export default function ContactSection() {
                       </a>
                     ))}
                     <a
-                      href="/resume"
+                      href="/resume.pdf"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-3.5 py-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-mono font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors"

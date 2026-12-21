@@ -176,7 +176,7 @@ export default function SkillsSection() {
         index="06"
         eyebrow="Technical Focus & Stack"
         title="Architecture capabilities matrix."
-        description="Hover any focus area to highlight its stack live, or click to magnetically regroup matching tools with GSAP Flip layout physics — all in a single view."
+        description="Six core engineering domains mapped directly to the production stack and verified metrics behind each system."
         action={
           <Link
             href="/specialization"
@@ -348,7 +348,7 @@ export default function SkillsSection() {
             <div className="pt-4 border-t border-slate-900/[0.07] dark:border-white/[0.08]">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-                  Production Stack (Dec 2026) · Click Domain to Flip-Sort
+                  Production Stack
                 </span>
                 <span
                   className="font-mono text-[11px] font-semibold tabular-nums"

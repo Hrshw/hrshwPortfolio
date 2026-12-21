@@ -213,7 +213,6 @@ export default function AboutSection() {
                   Building from India, Deploying Worldwide
                 </h3>
               </div>
-              <span className="font-mono text-[10px] text-zinc-500 shrink-0">DRAG 3D</span>
             </div>
 
             <div className="my-1">

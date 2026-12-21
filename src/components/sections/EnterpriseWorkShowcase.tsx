@@ -555,7 +555,6 @@ export default function EnterpriseWorkShowcase() {
         {/* Mobile/Tablet Live DrawSVG Trajectory Wave Progress Bar */}
         {!paused && (
           <div className="flex lg:hidden items-center gap-3 w-full mx-auto px-6 md:px-12 pb-4 font-mono text-[10px] text-zinc-500">
-            <span className="shrink-0 uppercase tracking-widest">DECK</span>
             <svg viewBox="0 0 400 20" className="flex-1 h-5 overflow-visible" fill="none" aria-hidden="true">
               <path
                 d="M 0 10 Q 50 2, 100 10 T 200 10 T 300 10 T 400 10"
@@ -713,10 +712,9 @@ export default function EnterpriseWorkShowcase() {
           </div>
         </div>
 
-        {/* 3. PROGRESSIVE SCROLL-DRAWN SVG WAVE RIBBON (pedagogiaparma.it Section 02 signature!) */}
+        {/* 3. PROGRESSIVE SCROLL-DRAWN SVG WAVE RIBBON */}
         {!paused && (
           <div className="hidden lg:flex shrink-0 items-center gap-4 max-w-7xl w-full mx-auto px-12 pt-2 font-mono text-[10px] text-zinc-500">
-            <span className="shrink-0 uppercase tracking-widest">SCROLL HORIZONTAL</span>
             <svg viewBox="0 0 1000 26" className="flex-1 h-6 overflow-visible" fill="none" aria-hidden="true">
               <path
                 d="M 0 13 Q 125 2, 250 13 T 500 13 T 750 13 T 1000 13"

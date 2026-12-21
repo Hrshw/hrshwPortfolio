@@ -55,7 +55,7 @@ export default function WritingSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Featured Article (Left 5 cols) */}
           <ScrollReveal3D variant="split-left" className="lg:col-span-5">
-          <SpotlightCard accent="cyan" as="article" className="h-full p-7 sm:p-8 flex flex-col">
+          <SpotlightCard accent="cyan" as="article" tilt className="h-full p-7 sm:p-8 flex flex-col">
             <div className="h-full flex flex-col justify-between gap-6">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-5">
@@ -114,7 +114,7 @@ export default function WritingSection({
           <div className="lg:col-span-7 flex flex-col gap-3">
             {recent.map((post) => (
               <ScrollReveal3D key={post.slug} variant="split-right">
-                <SpotlightCard accent="violet" as="article" className="p-5 sm:p-6">
+                <SpotlightCard accent="violet" as="article" tilt className="p-5 sm:p-6">
                   <Link
                     href={`/insights/${post.slug}`}
                     className="group flex flex-col sm:flex-row sm:items-start justify-between gap-3"

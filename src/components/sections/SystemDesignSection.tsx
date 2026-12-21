@@ -495,9 +495,6 @@ export default function SystemDesignSection({
               <div className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
                 {currentSpec.subtitle}
               </div>
-              <span className="shrink-0 font-mono text-[10px] text-zinc-500">
-                {viewMode === "3d" ? "CLICK NODE · DRAG TO TILT" : "CLICK NODE TO INSPECT"}
-              </span>
             </div>
 
             {/* Spike status banner */}

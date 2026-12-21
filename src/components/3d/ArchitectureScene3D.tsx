@@ -7,6 +7,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { useTheme } from "next-themes";
 import { WebGLErrorBoundary, useCanvasVisibility, useHydrated } from "@/components/ui/WebGLErrorBoundary";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 export type ArchSystemId =
   | "capitalens"
@@ -770,6 +771,7 @@ export default function ArchitectureScene3D({
 }) {
   const { resolvedTheme } = useTheme();
   const mounted = useHydrated();
+  const paused = useUniverseMotionPaused();
   const { containerRef, inView, reducedMotion } = useCanvasVisibility("150px");
   const labelRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -800,7 +802,7 @@ export default function ArchitectureScene3D({
             <Canvas
               camera={{ position: [0, 0.5, 9.2], fov: 42 }}
               dpr={[1, 1.75]}
-              frameloop={inView ? "always" : "demand"}
+              frameloop={inView && !paused ? "always" : "demand"}
               gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             >
               <HolographicDiorama

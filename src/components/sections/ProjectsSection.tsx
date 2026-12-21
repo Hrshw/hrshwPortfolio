@@ -145,7 +145,7 @@ export default function ProjectsSection() {
           index="03"
           eyebrow="Selected Systems"
           title="Production builds & interactive proofs."
-          description="Four flagship platforms and open-source tools engineered for reliability, observability, and cost discipline. Click inside each card to test live mechanics."
+          description="Four flagship platforms and open-source tools engineered for reliability, observability, and cost discipline."
           action={
             <a
               href="https://github.com/Hrshw"
@@ -167,7 +167,7 @@ export default function ProjectsSection() {
               variant={idx % 2 === 0 ? "split-left" : "split-right"}
               className={project.colSpan}
             >
-              <SpotlightCard accent={project.accent} as="article" className="h-full p-6 sm:p-8">
+              <SpotlightCard accent={project.accent} as="article" tilt className="h-full p-6 sm:p-8">
                 <div className="h-full flex flex-col gap-6">
                   {/* Top metadata row */}
                   <div className="flex flex-wrap items-center justify-between gap-3">

@@ -10,6 +10,7 @@ import {
   useCanvasVisibility,
   useHydrated,
 } from "@/components/ui/WebGLErrorBoundary";
+import { useUniverseMotionPaused } from "@/lib/universe-motion";
 
 const GLOBE_RADIUS = 1.62;
 
@@ -498,6 +499,7 @@ function GlobeFallback() {
 export default function GlobalEdgeGlobe3D() {
   const { resolvedTheme } = useTheme();
   const mounted = useHydrated();
+  const paused = useUniverseMotionPaused();
   const { containerRef, inView, reducedMotion } = useCanvasVisibility("120px");
   const [activeCode, setActiveCode] = useState<string | null>(null);
 
@@ -516,7 +518,7 @@ export default function GlobalEdgeGlobe3D() {
             <Canvas
               camera={{ position: [0, 0.25, 4.3], fov: 44 }}
               dpr={[1, 1.85]}
-              frameloop={inView ? "always" : "demand"}
+              frameloop={inView && !paused ? "always" : "demand"}
               gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             >
               <ambientLight intensity={isDark ? 0.75 : 1.0} />

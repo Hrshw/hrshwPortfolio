@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SupportConfig } from "@/lib/support";
+import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
+import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -140,24 +142,20 @@ export default function SupportSection() {
       {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-96 bg-emerald-400/5 rounded-full blur-[120px] pointer-events-none" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10"
-      >
+      <div className="relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <h2 className="text-4xl md:text-5xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-4 transition-colors duration-500">
+          <h2 className="font-display text-4xl md:text-5xl font-bold text-zinc-900 dark:text-white tracking-tighter mb-4 transition-colors duration-500">
             Support the work.
           </h2>
-          <p className="text-zinc-600 dark:text-zinc-500 text-lg md:text-xl font-light tracking-tight transition-colors duration-500">
+          <p className="text-zinc-600 dark:text-zinc-400 text-lg md:text-xl font-light tracking-tight transition-colors duration-500">
             If something here helped you, a coffee (or chai ☕) keeps the
             experiments running.
           </p>
         </div>
 
-        <div className="max-w-lg mx-auto bg-black/5 dark:bg-zinc-900/40 backdrop-blur-2xl border border-black/5 dark:border-white/5 rounded-3xl p-8 md:p-10 transition-colors duration-500">
+        <ScrollReveal3D variant="depth-zoom" className="max-w-lg mx-auto">
+        <div className="relative bg-white/80 dark:bg-[#090A0F]/85 backdrop-blur-2xl border border-slate-900/10 dark:border-white/10 rounded-3xl p-8 md:p-10 surface-specular transition-colors duration-500 overflow-hidden">
+          <BlueprintCrosshairs />
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
             {/* Presets */}
             {config.upiEnabled && (
@@ -310,7 +308,8 @@ export default function SupportSection() {
             )}
           </form>
         </div>
-      </motion.div>
+        </ScrollReveal3D>
+      </div>
     </section>
   );
 }

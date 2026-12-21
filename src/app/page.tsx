@@ -15,6 +15,7 @@ import StructuredData from "@/components/seo/StructuredData";
 import AmbientBackgroundClient from "@/components/3d/AmbientBackgroundClient";
 import UniverseScrollRail from "@/components/3d/UniverseScrollRail";
 import { BlueprintDivider } from "@/components/ui/BlueprintGrid";
+import VelocityTelemetryMarquee from "@/components/ui/VelocityTelemetryMarquee";
 import { getAllInsights, getInsightBySlugOrNull } from "@/lib/insights";
 import { readingTimeMinutes } from "@/lib/markdown-toc";
 
@@ -61,8 +62,10 @@ export default function Home() {
       </div>
       <EnterpriseWorkShowcase />
 
+      {/* Full-Bleed Scroll-Velocity-Reactive Proof Ribbon (Pacing Break) */}
+      <VelocityTelemetryMarquee />
+
       <div className="relative z-10 mx-auto max-w-7xl">
-        <BlueprintDivider />
         <ProjectsSection />
         <BlueprintDivider />
         <SystemDesignSection />

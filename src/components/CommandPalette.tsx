@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { capabilities } from "@/lib/capabilities";
+import { getWhatsAppUrl } from "@/lib/booking";
 
 export interface CommandInsightItem {
   slug: string;
@@ -113,14 +114,26 @@ export default function CommandPalette({
         },
       },
       {
+        id: "action-whatsapp",
+        group: "Actions",
+        title: "Chat on WhatsApp",
+        subtitle: "Direct message · +91 7082739587",
+        keywords: "whatsapp chat message phone call contact direct",
+        run: () => {
+          onClose();
+          window.open(getWhatsAppUrl(), "_blank", "noopener,noreferrer");
+          onNotify("Opening WhatsApp chat");
+        },
+      },
+      {
         id: "action-resume",
         group: "Actions",
         title: "Open Latest Resume (PDF)",
-        subtitle: "Always synced with Google Drive",
-        keywords: "resume cv pdf download experience drive",
+        subtitle: "Dec 2026 PDF",
+        keywords: "resume cv pdf download experience",
         run: () => {
           onClose();
-          window.open("/resume", "_blank", "noopener,noreferrer");
+          window.open("/resume.pdf", "_blank", "noopener,noreferrer");
           onNotify("Opening latest Resume PDF");
         },
       },

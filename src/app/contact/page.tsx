@@ -4,6 +4,8 @@ import ContactForm from "@/components/ContactForm";
 import CalBookingTrigger from "@/components/CalBookingTrigger";
 import CalInlineEmbed from "@/components/CalInlineEmbed";
 import LinkedInBadge from "@/components/LinkedInBadge";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppFloat";
+import { getWhatsAppUrl } from "@/lib/booking";
 import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = constructMetadata({
@@ -110,11 +112,17 @@ export default function ContactPage() {
               </div>
               <div>
                 <span className="block text-xs font-mono text-zinc-500 dark:text-zinc-500 tracking-widest uppercase mb-1">
-                  Phone
+                  Phone / WhatsApp
                 </span>
-                <span className="text-zinc-800 dark:text-zinc-200 font-medium">
-                  +91 7082739587
-                </span>
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 hover:underline underline-offset-4 font-medium"
+                >
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  <span>+91 7082739587</span>
+                </a>
               </div>
               <div>
                 <span className="block text-xs font-mono text-zinc-500 dark:text-zinc-500 tracking-widest uppercase mb-1">
@@ -128,13 +136,24 @@ export default function ContactPage() {
 
             <div className="pt-4 border-t border-black/5 dark:border-white/5 flex flex-col gap-2.5">
               <span className="block text-xs font-mono text-zinc-500 tracking-widest uppercase">
-                15-Min Scope Call
+                Quick Connect
               </span>
-              <CalBookingTrigger
-                label="Open Booking Modal"
-                intent="aws-audit"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors w-fit"
-              />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href={getWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-emerald-500 text-zinc-950 text-xs font-semibold hover:bg-emerald-400 transition-colors w-fit"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+                <CalBookingTrigger
+                  label="15-Min Scope Call"
+                  intent="aws-audit"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors w-fit"
+                />
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-4 pt-4 border-t border-black/5 dark:border-white/5">

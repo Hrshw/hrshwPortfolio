@@ -19,7 +19,9 @@ const RULER_STOPS: RulerStop[] = [
   { id: "section-experience", label: "05 · Timeline", color: "#22d3ee" },
   { id: "section-skills", label: "06 · Stack", color: "#f59e0b" },
   { id: "section-writing", label: "07 · Writing", color: "#a78bfa" },
-  { id: "section-contact", label: "08 · Contact", color: "#34d399" },
+  { id: "section-testimonials", label: "08 · Notes", color: "#38bdf8" },
+  { id: "section-certifications", label: "09 · Certs", color: "#22d3ee" },
+  { id: "section-contact", label: "10 · Contact", color: "#34d399" },
 ];
 
 /**
