@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
-import { useUniverseMotionPaused } from "@/lib/universe-motion";
+import { onFirstScrollInteraction, useUniverseMotionPaused } from "@/lib/universe-motion";
 
 interface LetterSpec {
   char: string;
@@ -81,76 +81,83 @@ export default function KineticWordmark() {
       return;
     }
 
-    ensureGsapPlugins();
-
-    if (orb) {
-      orbXToRef.current = gsap.quickTo(orb, "x", { duration: 0.35, ease: "power3.out" });
-    }
-
+    let cancelled = false;
     let ambientTimer: number | undefined;
+    let ctx: gsap.Context | null = null;
 
-    const ctx = gsap.context(() => {
-      // Dramatic 3D perspective sweep entrance when footer scrolls into view
-      gsap.fromTo(
-        activeLetters,
-        {
-          yPercent: 65,
-          rotateX: -55,
-          opacity: 0,
-        },
-        {
-          yPercent: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 0.9,
-          stagger: 0.032,
-          ease: "quantumOut",
-          transformOrigin: "50% 100%",
-          scrollTrigger: {
-            trigger: wrap,
-            start: "top 92%",
-            once: true,
+    const unsubscribe = onFirstScrollInteraction(() => {
+      if (cancelled || !wrapRef.current) return;
+      ensureGsapPlugins();
+
+      if (orb) {
+        orbXToRef.current = gsap.quickTo(orb, "x", { duration: 0.35, ease: "power3.out" });
+      }
+
+      ctx = gsap.context(() => {
+        // Dramatic 3D perspective sweep entrance when footer scrolls into view
+        gsap.fromTo(
+          activeLetters,
+          {
+            yPercent: 65,
+            rotateX: -55,
+            opacity: 0,
           },
-        }
-      );
-
-      // Gentle ambient aurora ripple across letters every 5.2s when not hovered
-      const runAmbientWave = () => {
-        if (hoveringRef.current || document.hidden) return;
-        const tl = gsap.timeline();
-        activeLetters.forEach((el, idx) => {
-          const spec = LETTERS[Number(el.dataset.letterIdx)];
-          if (!spec) return;
-          tl.to(
-            el,
-            {
-              y: -8,
-              color: spec.color,
-              textShadow: `0 0 24px ${spec.glow}`,
-              duration: 0.28,
-              ease: "power2.out",
+          {
+            yPercent: 0,
+            rotateX: 0,
+            opacity: 1,
+            duration: 0.9,
+            stagger: 0.032,
+            ease: "quantumOut",
+            transformOrigin: "50% 100%",
+            scrollTrigger: {
+              trigger: wrap,
+              start: "top 92%",
+              once: true,
             },
-            idx * 0.045
-          ).to(
-            el,
-            {
-              y: 0,
-              clearProps: "color,textShadow",
-              duration: 0.55,
-              ease: "power2.inOut",
-            },
-            idx * 0.045 + 0.28
-          );
-        });
-      };
+          }
+        );
 
-      ambientTimer = window.setInterval(runAmbientWave, 5200);
-    }, wrap);
+        // Gentle ambient aurora ripple across letters every 5.2s when not hovered
+        const runAmbientWave = () => {
+          if (hoveringRef.current || document.hidden) return;
+          const tl = gsap.timeline();
+          activeLetters.forEach((el, idx) => {
+            const spec = LETTERS[Number(el.dataset.letterIdx)];
+            if (!spec) return;
+            tl.to(
+              el,
+              {
+                y: -8,
+                color: spec.color,
+                textShadow: `0 0 24px ${spec.glow}`,
+                duration: 0.28,
+                ease: "power2.out",
+              },
+              idx * 0.045
+            ).to(
+              el,
+              {
+                y: 0,
+                clearProps: "color,textShadow",
+                duration: 0.55,
+                ease: "power2.inOut",
+              },
+              idx * 0.045 + 0.28
+            );
+          });
+        };
+
+        ambientTimer = window.setInterval(runAmbientWave, 5200);
+      }, wrap);
+    });
 
     return () => {
+      cancelled = true;
+      unsubscribe();
       if (ambientTimer) window.clearInterval(ambientTimer);
       orbXToRef.current = null;
-      ctx.revert();
+      ctx?.revert();
     };
   }, [paused]);
 

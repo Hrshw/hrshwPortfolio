@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { getCalApi } from "@calcom/embed-react";
+import React, { useRef } from "react";
 import { useTheme } from "next-themes";
 import {
   engagementLabel,
@@ -24,29 +23,28 @@ export default function CalBookingTrigger({
   const { resolvedTheme } = useTheme();
   const calTheme = resolvedTheme === "light" ? "light" : "dark";
   const calLink = getCalLink();
+  const warmedRef = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const cal = await getCalApi({ namespace: "scope-call-modal" });
-        if (!active) return;
+  const prewarm = () => {
+    if (warmedRef.current) return;
+    warmedRef.current = true;
+    import("@calcom/embed-react")
+      .then(({ getCalApi }) => getCalApi({ namespace: "scope-call-modal" }))
+      .then((cal) =>
         cal("ui", {
           theme: calTheme,
           hideEventTypeDetails: false,
           layout: "month_view",
-        });
-      } catch {
-        // Fallback handled on click
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [calTheme]);
+        })
+      )
+      .catch(() => {
+        /* Fallback handled on click */
+      });
+  };
 
   const handleOpen = async () => {
     try {
+      const { getCalApi } = await import("@calcom/embed-react");
       const cal = await getCalApi({ namespace: "scope-call-modal" });
       cal("ui", {
         theme: calTheme,
@@ -67,7 +65,13 @@ export default function CalBookingTrigger({
   };
 
   return (
-    <button type="button" onClick={handleOpen} className={className}>
+    <button
+      type="button"
+      onMouseEnter={prewarm}
+      onFocus={prewarm}
+      onClick={handleOpen}
+      className={className}
+    >
       <span>{label}</span>
       {arrow ? <span aria-hidden="true">{arrow}</span> : null}
     </button>

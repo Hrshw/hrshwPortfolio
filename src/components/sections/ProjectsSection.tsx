@@ -6,7 +6,7 @@ import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { ensureGsapPlugins, gsap, gsapScrollTo } from "@/lib/gsap-plugins";
-import { useUniverseMotionPaused } from "@/lib/universe-motion";
+import { onFirstScrollInteraction, useUniverseMotionPaused } from "@/lib/universe-motion";
 import {
   ObservyzeTraceDemo,
   PulseGuardWaveformDemo,
@@ -108,8 +108,6 @@ export default function ProjectsSection() {
 
     let cancelled = false;
     let ctx: gsap.Context | null = null;
-    let idleId: number | undefined;
-    let timeoutId: number | undefined;
 
     const setup = () => {
       if (cancelled || !sectionRef.current) return;
@@ -143,20 +141,11 @@ export default function ProjectsSection() {
       }, root);
     };
 
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (win.requestIdleCallback) {
-      idleId = win.requestIdleCallback(setup, { timeout: 800 });
-    } else {
-      timeoutId = window.setTimeout(setup, 120);
-    }
+    const unsubscribe = onFirstScrollInteraction(setup);
 
     return () => {
       cancelled = true;
-      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      unsubscribe();
       ctx?.revert();
     };
   }, [paused]);

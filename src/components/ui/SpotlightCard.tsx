@@ -58,7 +58,6 @@ export default function SpotlightCard({
       return;
     }
 
-    gsap.set(el, { transformPerspective: 1000 });
     tiltEnabledRef.current = true;
 
     return () => {
@@ -80,6 +79,7 @@ export default function SpotlightCard({
         const nx = (rx / Math.max(1, rect.width) - 0.5) * 2;
         const ny = (ry / Math.max(1, rect.height) - 0.5) * 2;
         gsap.to(el, {
+          transformPerspective: 1000,
           rotateX: -ny * 2.4,
           rotateY: nx * 2.4,
           duration: 0.45,

@@ -2,7 +2,11 @@
 
 import React, { useEffect, useRef } from "react";
 import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
-import { universeScrollState, useUniverseMotionPaused } from "@/lib/universe-motion";
+import {
+  onFirstScrollInteraction,
+  universeScrollState,
+  useUniverseMotionPaused,
+} from "@/lib/universe-motion";
 
 const TOP_ITEMS = [
   { label: "37 / 37 OWASP FINDINGS FIXED", accent: "text-cyan-700 dark:text-cyan-400" },
@@ -46,74 +50,85 @@ export default function VelocityTelemetryMarquee() {
       return;
     }
 
-    ensureGsapPlugins();
-
-    let xTop = 0;
-    let xBottom = -50;
-    let smoothBoost = 1;
-    let smoothDir = 1;
+    let cancelled = false;
+    let observer: IntersectionObserver | null = null;
     let tickerActive = false;
+    let tick: ((_time: number, deltaTime: number) => void) | null = null;
 
-    const wrapPct = gsap.utils.wrap(-50, 0);
+    const unsubscribe = onFirstScrollInteraction(() => {
+      if (cancelled || !wrapRef.current || !topTrackRef.current || !bottomTrackRef.current) return;
+      ensureGsapPlugins();
 
-    const tick = (_time: number, deltaTime: number) => {
-      if (document.hidden) return;
-      const dt = Math.min(0.05, deltaTime / 1000);
-      const rawVel = universeScrollState.velocity;
+      let xTop = 0;
+      let xBottom = -50;
+      let smoothBoost = 1;
+      let smoothDir = 1;
 
-      if (Math.abs(rawVel) > 1.2) {
-        const targetDir = rawVel > 0 ? 1 : -1;
-        smoothDir += (targetDir - smoothDir) * Math.min(1, dt * 8);
-      }
+      const wrapPct = gsap.utils.wrap(-50, 0);
 
-      const targetBoost = hoveredRef.current
-        ? 0.25
-        : 1 + Math.min(4.2, Math.abs(rawVel) * 0.085);
-      smoothBoost += (targetBoost - smoothBoost) * Math.min(1, dt * 6);
+      tick = (_time: number, deltaTime: number) => {
+        if (document.hidden) return;
+        const dt = Math.min(0.05, deltaTime / 1000);
+        const rawVel = universeScrollState.velocity;
 
-      const baseSpeed = 2.6;
-      xTop = wrapPct(xTop - baseSpeed * smoothBoost * smoothDir * dt);
-      xBottom = wrapPct(xBottom + baseSpeed * 0.85 * smoothBoost * smoothDir * dt);
-
-      gsap.set(topEl, { xPercent: xTop });
-      gsap.set(bottomEl, { xPercent: xBottom });
-    };
-
-    const startTicker = () => {
-      if (!tickerActive) {
-        tickerActive = true;
-        gsap.ticker.add(tick);
-      }
-    };
-
-    const stopTicker = () => {
-      if (tickerActive) {
-        tickerActive = false;
-        gsap.ticker.remove(tick);
-      }
-    };
-
-    if (typeof IntersectionObserver === "undefined") {
-      startTicker();
-      return stopTicker;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          startTicker();
-        } else {
-          stopTicker();
+        if (Math.abs(rawVel) > 1.2) {
+          const targetDir = rawVel > 0 ? 1 : -1;
+          smoothDir += (targetDir - smoothDir) * Math.min(1, dt * 8);
         }
-      },
-      { rootMargin: "120px" }
-    );
 
-    observer.observe(wrap);
+        const targetBoost = hoveredRef.current
+          ? 0.25
+          : 1 + Math.min(4.2, Math.abs(rawVel) * 0.085);
+        smoothBoost += (targetBoost - smoothBoost) * Math.min(1, dt * 6);
+
+        const baseSpeed = 2.6;
+        xTop = wrapPct(xTop - baseSpeed * smoothBoost * smoothDir * dt);
+        xBottom = wrapPct(xBottom + baseSpeed * 0.85 * smoothBoost * smoothDir * dt);
+
+        gsap.set(topEl, { xPercent: xTop });
+        gsap.set(bottomEl, { xPercent: xBottom });
+      };
+
+      const startTicker = () => {
+        if (!tickerActive && tick) {
+          tickerActive = true;
+          gsap.ticker.add(tick);
+        }
+      };
+
+      const stopTicker = () => {
+        if (tickerActive && tick) {
+          tickerActive = false;
+          gsap.ticker.remove(tick);
+        }
+      };
+
+      if (typeof IntersectionObserver === "undefined") {
+        startTicker();
+        return;
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            startTicker();
+          } else {
+            stopTicker();
+          }
+        },
+        { rootMargin: "120px" }
+      );
+
+      observer.observe(wrap);
+    });
 
     return () => {
-      observer.disconnect();
-      stopTicker();
+      cancelled = true;
+      unsubscribe();
+      observer?.disconnect();
+      if (tickerActive && tick) {
+        gsap.ticker.remove(tick);
+      }
     };
   }, [paused]);
 

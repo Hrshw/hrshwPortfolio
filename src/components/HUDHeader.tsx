@@ -57,7 +57,7 @@ export default function HUDHeader() {
       setActiveSection(current);
     };
 
-    handleScroll();
+    if (window.scrollY > 0) handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);

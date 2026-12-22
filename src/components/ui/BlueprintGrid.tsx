@@ -2,7 +2,7 @@
 
 import React, { useEffect, useId, useRef } from "react";
 import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
-import { useUniverseMotionPaused } from "@/lib/universe-motion";
+import { onFirstScrollInteraction, useUniverseMotionPaused } from "@/lib/universe-motion";
 
 interface BlueprintCrosshairsProps {
   className?: string;
@@ -49,8 +49,6 @@ export function BlueprintDivider() {
 
     let cancelled = false;
     let ctx: gsap.Context | null = null;
-    let idleId: number | undefined;
-    let timeoutId: number | undefined;
 
     const setup = () => {
       if (cancelled || !wrapRef.current || !beamRef.current) return;
@@ -93,20 +91,11 @@ export function BlueprintDivider() {
       }, wrap);
     };
 
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (win.requestIdleCallback) {
-      idleId = win.requestIdleCallback(setup, { timeout: 700 });
-    } else {
-      timeoutId = window.setTimeout(setup, 100);
-    }
+    const unsubscribe = onFirstScrollInteraction(setup);
 
     return () => {
       cancelled = true;
-      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
-      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      unsubscribe();
       ctx?.revert();
     };
   }, [paused]);

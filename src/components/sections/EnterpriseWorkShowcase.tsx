@@ -279,7 +279,6 @@ export default function EnterpriseWorkShowcase() {
   const paused = useUniverseMotionPaused();
 
   useEffect(() => {
-    ensureGsapPlugins();
     const outer = outerSectionRef.current;
     const stage = pinStageRef.current;
     const track = trackRef.current;
