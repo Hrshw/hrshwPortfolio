@@ -121,6 +121,33 @@ const ARCH_SPECS: ArchitectureSpec[] = [
     ],
   },
   {
+    id: "nowverse",
+    title: "Nowverse",
+    subtitle: "Config-Driven Multi-Source Intelligence Engine & 15-Gate AI Pipeline",
+    insightHref: "/insights/nowverse-config-driven-ai-intelligence-engine",
+    spikeSummary:
+      "Circuit breakers fail over across Gemini 1–3 → OpenRouter 1–3 → xKiro → mock · Failed validation gates withhold publish while last accepted snapshot stays live.",
+    scaling: [
+      "Decoupled generic 8-stage engine (config, prompt, sources, analysis, ai, validation, output, audit) from domain definitions — adding a niche requires only configs/<niche>.yaml and prompts/<niche>.md.",
+      "Isolated connector failures per source (rest-api, rss-atom, file) with allowedHosts SSRF checks via ipaddr.js and bundled fixture degradation.",
+      "Separated public read models (/api/nowverse/*) backed by PostgreSQL + RLS from admin run/config APIs gated by verified Google account IDs.",
+    ],
+    costOpt: [
+      "Computes all numeric metrics (deduplicate, rank, Z-score, moving-average, threshold, aggregate) deterministically in TypeScript before LLM synthesis — zero tokens spent on arithmetic.",
+      "Routes across free-tier OpenAI-compatible pools (Gemini 2.5 Flash-Lite keys 1–3, OpenRouter nvidia/nemotron-3.5-lightning:free keys 1–3, xKiro, NVIDIA NIM) with per-provider circuit breakers and deterministic mock terminal fallback.",
+      "Supports external cron scheduling (/api/cron?task=feeds and ?task=monitors) with Bearer CRON_SECRET for serverless hosting without idle timers.",
+    ],
+    monitoring: [
+      "Enforces 15 validation gates including output-schema (Ajv), source-backed-claims, citation-coverage, numeric-range, freshness, and evidence-grounding.",
+      "Wraps retrieved external text in <<<UNTRUSTED_EVIDENCE_START>>> fences so source headlines cannot hijack prompt instructions.",
+      "Appends immutable audit.ndjson trails and exposes GET /api/health returning HTTP 503 when any niche exceeds its freshness budget.",
+    ],
+    cicd: [
+      "Hermetic offline Vitest suite (98 tests across 10 files) verifies every niche, all 15 gates, SSRF refusals, and provider circuit breaking with zero network credentials.",
+      "tests/expansion.test.ts provisions a new city-weather niche at test time and hashes src/engine/core/ before and after to prove zero engine bytes changed.",
+    ],
+  },
+  {
     id: "observyze",
     title: "Observyze",
     subtitle: "Zero-Trust AI Observability & Agent Safety Platform",

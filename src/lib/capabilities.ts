@@ -499,6 +499,7 @@ export const capabilities: Capability[] = [
       { value: "35%", label: "Staging pilot cost reduction" },
     ],
     relatedPosts: [
+      "nowverse-config-driven-ai-intelligence-engine",
       "observyze-llm-pipeline-audit",
       "building-observyze-ai-observability-platform",
       "ai-reduce-cloud-costs-guide",

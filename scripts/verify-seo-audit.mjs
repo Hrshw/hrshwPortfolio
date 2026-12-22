@@ -147,7 +147,11 @@ async function main() {
   const locMatches = [...sm.text.matchAll(/<loc>(https:\/\/rahulshekhawat\.dev[^<]*)<\/loc>/g)].map(
     (m) => m[1]
   );
-  assert(locMatches.length === 23, "Sitemap contains 23 public URLs", `found ${locMatches.length}`);
+  assert(locMatches.length === 24, "Sitemap contains 24 public URLs", `found ${locMatches.length}`);
+  assert(
+    locMatches.includes(`${SITE}/insights/nowverse-config-driven-ai-intelligence-engine`),
+    "Sitemap includes Nowverse technical teardown article"
+  );
   assert(sm.text.includes("/rahul-hd.webp"), "Sitemap references /rahul-hd.webp");
   assert(!sm.text.includes("/rahul.png"), "Sitemap no longer references 1.9MB /rahul.png");
   assert(
@@ -236,6 +240,10 @@ async function main() {
   assert(!/<img[^>]*src=["']\/rahul\.png["']/i.test(home.text), "Home SSR has zero raw /rahul.png");
   assert(home.text.includes("rahul-hd.webp"), "Home SSR references /rahul-hd.webp");
   assert(!home.text.includes("INITIALIZING"), "CinematicBootCurtain removed from SSR HTML");
+  assert(
+    home.text.includes("https://nowverse.rahulshekhawat.dev"),
+    "Home SSR links to live Nowverse subdomain"
+  );
 
   // 7. /insights SSR (No-JS)
   const insights = await fetchText("/insights");
@@ -244,8 +252,8 @@ async function main() {
     [...insights.text.matchAll(/href="(\/insights\/[a-z0-9-]+)"/gi)].map((m) => m[1])
   );
   assert(
-    insightSlugs.size === 11,
-    "/insights SSR renders all 11 published article links",
+    insightSlugs.size === 12,
+    "/insights SSR renders all 12 published article links",
     `found ${insightSlugs.size}`
   );
 
@@ -374,8 +382,8 @@ async function main() {
     }
   }
 
-  assert(titles.size === 23, "All 23 pages have unique <title>", `${titles.size}/23`);
-  assert(descs.size === 23, "All 23 pages have unique meta descriptions", `${descs.size}/23`);
+  assert(titles.size === 24, "All 24 pages have unique <title>", `${titles.size}/24`);
+  assert(descs.size === 24, "All 24 pages have unique meta descriptions", `${descs.size}/24`);
   assert(
     expectedGoodWikidata.every((id) => foundGoodWikidata.has(id)),
     "Verified Wikidata IDs present in JSON-LD",

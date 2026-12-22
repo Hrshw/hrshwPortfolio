@@ -8,6 +8,7 @@ import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
 import { ensureGsapPlugins, gsap, gsapScrollTo } from "@/lib/gsap-plugins";
 import { onFirstScrollInteraction, useUniverseMotionPaused } from "@/lib/universe-motion";
 import {
+  NowversePipelineDemo,
   ObservyzeTraceDemo,
   PulseGuardWaveformDemo,
   SubTrackHubFinOpsDemo,
@@ -26,6 +27,7 @@ interface FlagshipProject {
   colSpan: string;
   liveUrl?: string;
   liveLabel?: string;
+  repoUrl?: string;
   insightLink: string;
   insightLabel: string;
   archTab?: ArchSystemId;
@@ -33,6 +35,24 @@ interface FlagshipProject {
 }
 
 const FLAGSHIP_PROJECTS: FlagshipProject[] = [
+  {
+    id: "nowverse",
+    title: "Nowverse",
+    category: "Config-Driven AI Intelligence Engine & Studio",
+    metricBadge: "2-file niches · 15 gates · 98 tests",
+    description:
+      "Provider-independent data and AI pipeline turning live public feeds (Blockchain & Crypto, Sports, Movies & TV) into validated structured briefs and English/Hindi/Hinglish Studio scripts. Numbers are computed deterministically in code before LLM synthesis; adding a new niche requires only configs/<niche>.yaml and prompts/<niche>.md with zero edits to src/engine/core/.",
+    tech: ["Next.js 15", "TypeScript", "Ajv Schema", "Multi-LLM Circuit Breaker", "15 Validation Gates", "PostgreSQL + RLS", "Polar"],
+    accent: "cyan",
+    colSpan: "lg:col-span-12",
+    liveUrl: "https://nowverse.rahulshekhawat.dev",
+    liveLabel: "nowverse.rahulshekhawat.dev",
+    repoUrl: "https://github.com/Hrshw/nowverse",
+    insightLink: "/insights/nowverse-config-driven-ai-intelligence-engine",
+    insightLabel: "Nowverse 15-gate engine",
+    archTab: "nowverse",
+    demo: <NowversePipelineDemo />,
+  },
   {
     id: "observyze",
     title: "Observyze",
@@ -162,7 +182,7 @@ export default function ProjectsSection() {
           index="03"
           eyebrow="Selected Systems"
           title="Production builds & interactive proofs."
-          description="Four flagship platforms and open-source tools engineered for reliability, observability, and cost discipline."
+          description="Five flagship systems and open-source tools engineered for evidence grounding, observability, and cost discipline."
           action={
             <a
               href="https://github.com/Hrshw"
@@ -242,7 +262,17 @@ export default function ProjectsSection() {
                       ))}
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                      {project.repoUrl && (
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-mono text-zinc-600 dark:text-zinc-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                        >
+                          GitHub ↗
+                        </a>
+                      )}
                       {project.archTab && (
                         <button
                           type="button"

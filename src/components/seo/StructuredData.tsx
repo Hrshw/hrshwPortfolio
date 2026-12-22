@@ -124,6 +124,28 @@ const graph = {
       },
     },
     {
+      "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+      "@id": `${SITE_URL}/#software-nowverse`,
+      name: "Nowverse",
+      applicationCategory: "WebApplication",
+      operatingSystem: "Any",
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "Next.js 15 / Node.js",
+      author: { "@id": PERSON_ID },
+      creator: { "@id": PERSON_ID },
+      image: ogImageUrl({ title: "Nowverse", eyebrow: "Config-Driven AI Engine" }),
+      description:
+        "Config-driven live data intelligence platform turning public feeds into validated, evidence-grounded AI briefs across Blockchain & Crypto, Sports, and Movies & TV using 2-file YAML/Markdown niche configs, deterministic TypeScript analysis, multi-provider AI failover, and 15 validation gates.",
+      url: "https://nowverse.rahulshekhawat.dev",
+      codeRepository: "https://github.com/Hrshw/nowverse",
+      sameAs: `${SITE_URL}/insights/nowverse-config-driven-ai-intelligence-engine`,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
+    {
       "@type": "SoftwareApplication",
       "@id": `${SITE_URL}/#software-observyze`,
       name: "Observyze",

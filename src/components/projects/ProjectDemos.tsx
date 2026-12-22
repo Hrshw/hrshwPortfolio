@@ -352,3 +352,94 @@ export function EnvSecretLockCliDemo() {
     </div>
   );
 }
+
+// ============================================================================
+// 5. Nowverse — Interactive Config-Driven Pipeline & Provider Failover Inspector
+// ============================================================================
+export function NowversePipelineDemo() {
+  const [mode, setMode] = useState<"live" | "failover" | "gate">("live");
+
+  return (
+    <div className="rounded-2xl border border-black/[0.07] dark:border-white/[0.08] bg-zinc-950 text-zinc-200 p-4 font-mono text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-white/[0.08]">
+        <div className="flex items-center gap-2 text-zinc-300">
+          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+          <span>nowverse · 8-stage run</span>
+        </div>
+        <div className="flex gap-1">
+          {(
+            [
+              { id: "live", label: "Normal Run" },
+              { id: "failover", label: "429 Failover" },
+              { id: "gate", label: "Hallucination Block" },
+            ] as const
+          ).map((btn) => (
+            <button
+              key={btn.id}
+              type="button"
+              onClick={() => setMode(btn.id)}
+              className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
+                mode === btn.id
+                  ? "bg-cyan-400/20 text-cyan-300 border border-cyan-400/40"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {btn.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={mode}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18 }}
+          className="space-y-1.5 leading-relaxed min-h-[104px]"
+        >
+          {mode === "live" && (
+            <>
+              <div className="text-zinc-400">
+                1–4. <span className="text-cyan-300">configs/blockchain-crypto.yaml</span> → ajv valid → CoinGecko + RSS normalized → metrics computed in TS
+              </div>
+              <div className="text-zinc-400">
+                5. <span className="text-emerald-300">gemini (gemini-2.5-flash-lite)</span> · attempt 1 · HTTP 200 · evidence fenced
+              </div>
+              <div className="text-emerald-400">
+                6–8. 15/15 gates PASS (output-schema, source-backed-claims, evidence-grounding) → published + audit.ndjson appended
+              </div>
+            </>
+          )}
+          {mode === "failover" && (
+            <>
+              <div className="text-amber-300">
+                gemini (key 1) · attempt 1 · HTTP 429 rate_limited → circuit recorded
+              </div>
+              <div className="text-amber-300">
+                gemini-2 (key 2) · attempt 1 · HTTP 429 → router advances chain
+              </div>
+              <div className="text-emerald-400">
+                openrouter (nvidia/nemotron-3.5-lightning:free) · attempt 1 · HTTP 200 (969ms) · 15/15 gates PASS
+              </div>
+            </>
+          )}
+          {mode === "gate" && (
+            <>
+              <div className="text-zinc-400">
+                provider returned insight citing invented record ID <span className="text-rose-300">&quot;coin_999&quot;</span>
+              </div>
+              <div className="text-rose-400">
+                GATE FAIL [source-backed-claims]: dangling citation not present in evidence envelope
+              </div>
+              <div className="text-amber-300">
+                publish withheld → saved as draft · last accepted snapshot remains live on /api/nowverse/overview
+              </div>
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}

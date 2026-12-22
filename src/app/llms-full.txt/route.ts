@@ -48,6 +48,7 @@ export async function GET() {
     ``,
     `| System | Domain | Core Stack | Scaling & Reliability Pattern | Measurable Impact |`,
     `| :--- | :--- | :--- | :--- | :--- |`,
+    `| Nowverse (https://nowverse.rahulshekhawat.dev) | Config-Driven Live Data & Validated AI Briefs | Next.js 15, TypeScript, Ajv, PostgreSQL (RLS), Vitest, Polar | 2-file YAML/Markdown niche configs, SSRF allowlists, deterministic TS metrics computed before LLM, multi-provider failover with circuit breakers, 15 validation gates | 3 live niches · 98 offline hermetic tests · zero-edit core expansion proof |`,
     `| Observyze (https://observyze.com) | AI Observability & Runtime Control (Early Access) | Next.js, Node.js, DynamoDB, MongoDB, Native SDK | Local in-memory SDK redaction of configured PII fields + optional direct-to-provider routing, async buffered trace ingestion, 4-layer hybrid hallucination evaluator | 2M+ traces/month · 70% faster debugging |`,
     `| PulseGuard | Real-Time Uptime & SSL Monitoring | AWS ECS Fargate, BullMQ/Redis, TimescaleDB, Node.js | Overrode libuv DNS bottleneck via async UDP dns.resolve4, queue-depth Fargate Spot auto-scaling, moving Z-score jitter suppression | 500+ endpoints · 99.9% check success · up to 70% Spot savings |`,
     `| SubTrackHub | Multi-Cloud FinOps Optimizer | AWS Cost Explorer, Azure ARM, GCP, BullMQ, MongoDB, Gemini AI | Rate-paced cron sweeps, 14-day hourly compaction, rotated Gemini API keys, rollback-safe cleanup proposals | ~35% staging pilot reduction |`,

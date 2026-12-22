@@ -1,6 +1,7 @@
 export type ArchSystemId =
   | "capitalens"
   | "add-esdd"
+  | "nowverse"
   | "observyze"
   | "pulseguard"
   | "subtrackhub";
@@ -173,6 +174,78 @@ export const ARCH_TOPOLOGIES: Record<
       { from: [-1.35, 0.48, 0.15], to: [-0.45, -0.58, 0], color: "#38bdf8" },
       { from: [1.35, 0.48, 0.15], to: [0.45, -0.58, 0], color: "#f59e0b" },
       { from: [0, -1.04, 0], to: [0, -2.02, 0], color: "#a78bfa" },
+    ],
+  },
+
+  nowverse: {
+    nodes: [
+      {
+        id: "nv-cfg",
+        label: "YAML + Prompt Contract",
+        sublabel: "Ajv Schema · 2-File Niche",
+        position: [0, 2.25, 0],
+        size: [2.35, 0.28, 1.3],
+        color: "#22d3ee",
+        category: "cicd",
+        shape: "ring",
+        telemetryNormal: "configs/<niche>.yaml + prompts/<niche>.md",
+        telemetrySpike: "Schema rejects invalid config before load",
+      },
+      {
+        id: "nv-ing",
+        label: "SSRF-Guarded Connectors",
+        sublabel: "REST · RSS/Atom · ipaddr.js",
+        position: [-1.35, 0.72, 0.15],
+        size: [1.85, 0.34, 1.2],
+        color: "#38bdf8",
+        category: "scaling",
+        shape: "plate",
+        telemetryNormal: "allowedHosts allowlist · isolated source errors",
+        telemetrySpike: "Dead source degrades cleanly without failing run",
+      },
+      {
+        id: "nv-ana",
+        label: "Deterministic Analysis",
+        sublabel: "Pure Code Metrics · No LLM",
+        position: [1.35, 0.72, 0.15],
+        size: [1.85, 0.34, 1.2],
+        color: "#10b981",
+        category: "costOpt",
+        shape: "cylinder",
+        telemetryNormal: "Rank, Z-score, moving avg computed in TS",
+        telemetrySpike: "Authoritative numbers locked before synthesis",
+      },
+      {
+        id: "nv-rtr",
+        label: "Multi-Provider AI Router",
+        sublabel: "Gemini 1–3 → OpenRouter 1–3",
+        position: [0, -0.75, 0],
+        size: [2.35, 0.36, 1.35],
+        color: "#a78bfa",
+        category: "costOpt",
+        shape: "prism",
+        telemetryNormal: "Independent circuit breakers · untrusted fencing",
+        telemetrySpike: "429 failover: Gemini → OpenRouter → xKiro → mock",
+      },
+      {
+        id: "nv-val",
+        label: "15 Gates + Audit Trail",
+        sublabel: "Evidence Grounding · Postgres",
+        position: [0, -2.2, 0],
+        size: [2.4, 0.34, 1.35],
+        color: "#f59e0b",
+        category: "monitoring",
+        shape: "shield",
+        telemetryNormal: "source-backed-claims + citation-coverage + NDJSON",
+        telemetrySpike: "Failed gate withholds publish → draft + alert",
+      },
+    ],
+    edges: [
+      { from: [-0.45, 2.05, 0], to: [-1.35, 0.94, 0.15], color: "#22d3ee" },
+      { from: [0.45, 2.05, 0], to: [1.35, 0.94, 0.15], color: "#10b981" },
+      { from: [-1.35, 0.5, 0.15], to: [-0.4, -0.55, 0], color: "#38bdf8" },
+      { from: [1.35, 0.5, 0.15], to: [0.4, -0.55, 0], color: "#10b981" },
+      { from: [0, -0.96, 0], to: [0, -2.0, 0], color: "#f59e0b" },
     ],
   },
 

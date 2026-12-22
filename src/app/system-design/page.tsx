@@ -4,9 +4,9 @@ import SystemDesignSection from "@/components/sections/SystemDesignSection";
 import { constructMetadata, ogImageUrl, personSchemaRef, siteMetadata } from "@/lib/metadata";
 
 export const metadata = constructMetadata({
-  title: "Production AWS Blueprints: 35% Cost Cut & 2M+ Traces/Mo | Rahul Shekhawat",
+  title: "Production Cloud & AI Blueprints: Nowverse, PulseGuard & FinOps | Rahul Shekhawat",
   description:
-    "Production-grade AWS cloud blueprints and system design comparisons covering PulseGuard (ECS Fargate + BullMQ + TimescaleDB), Observyze (Zero-Trust AI Observability), and SubTrackHub (Multi-Cloud FinOps).",
+    "Production-grade cloud and AI system design comparisons covering Nowverse (Config-Driven AI Intelligence Engine), PulseGuard (ECS Fargate + BullMQ + TimescaleDB), Observyze (AI Observability), and SubTrackHub (Multi-Cloud FinOps).",
   path: "/system-design",
   image: ogImageUrl({ title: "Cloud architecture and system design", eyebrow: "Engineering" }),
 });
@@ -14,6 +14,16 @@ export const metadata = constructMetadata({
 const pageUrl = `${siteMetadata.siteUrl}/system-design`;
 
 const ARCHITECTURE_COMPARISON = [
+  {
+    system: "Nowverse",
+    workload: "Config-Driven Live Data & Validated AI Briefs",
+    compute: "Next.js 15 App Router + Generic 8-Stage TS Engine",
+    queue: "Multi-Provider AI Router + External Cron (/api/cron)",
+    storage: "PostgreSQL (RLS) + NDJSON Audit Trail",
+    scalingPattern: "2-file niche configs (Ajv schema), SSRF allowlists, deterministic TS metrics before LLM, 15 validation gates",
+    outcome: "3 live niches · 98 offline hermetic tests · zero-edit core expansion proof",
+    href: "/insights/nowverse-config-driven-ai-intelligence-engine",
+  },
   {
     system: "PulseGuard",
     workload: "Global Uptime, DNS & TLS Auditing",
