@@ -18,6 +18,7 @@ export type InsightData = {
   summary: string;
   tags: string[];
   project?: string;
+  draft?: boolean;
   content: string;
 };
 
@@ -25,14 +26,14 @@ export function getInsightSlugs() {
   if (!fs.existsSync(insightsDirectory)) {
     return [];
   }
-  return fs.readdirSync(insightsDirectory);
+  return fs.readdirSync(insightsDirectory).filter((f) => f.endsWith('.md'));
 }
 
 export function getInsightBySlug(slug: string): InsightData {
   const realSlug = slug.replace(/\.md$/, '');
   const fullPath = path.join(insightsDirectory, `${realSlug}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
-  
+
   const { data, content } = matter(fileContents);
 
   return {
@@ -43,6 +44,7 @@ export function getInsightBySlug(slug: string): InsightData {
     summary: data.summary,
     tags: data.tags || [],
     project: data.project,
+    draft: Boolean(data.draft),
     content,
   };
 }
@@ -50,11 +52,14 @@ export function getInsightBySlug(slug: string): InsightData {
 /**
  * Null-safe lookup. `getInsightBySlug` throws when the file is missing, which
  * turns an unknown /insights/<slug> URL into a 500. Callers that render pages
- * use this instead so they can return a real 404.
+ * use this instead so they can return a real 404. Draft entries are hidden in
+ * production builds.
  */
 export function getInsightBySlugOrNull(slug: string): InsightData | null {
   try {
-    return getInsightBySlug(slug);
+    const post = getInsightBySlug(slug);
+    if (post.draft && process.env.NODE_ENV === 'production') return null;
+    return post;
   } catch {
     return null;
   }
@@ -73,15 +78,12 @@ export interface InsightCard {
 /**
  * Resolve a specific, ordered list of insight slugs into list-view cards.
  * Used to build the topic clusters on the technical focus-area pages.
- * Unknown slugs are skipped rather than throwing, so removing a post can never
- * break a page build.
+ * Unknown or draft slugs are skipped rather than throwing.
  */
 export function getInsightCards(slugs: string[]): InsightCard[] {
   return slugs.flatMap((slug) => {
     const insight = getInsightBySlugOrNull(slug);
     if (!insight) return [];
-    // Built explicitly rather than by destructuring `content` off, so the
-    // unused-variable lint rule stays quiet.
     return [
       {
         slug: insight.slug,
@@ -101,7 +103,6 @@ export function getAllInsights(): Omit<InsightData, 'content'>[] {
   const insights = slugs
     .map((slug) => {
       const data = getInsightBySlug(slug);
-      // Omit content for lists
       return {
         slug: data.slug,
         title: data.title,
@@ -110,8 +111,10 @@ export function getAllInsights(): Omit<InsightData, 'content'>[] {
         summary: data.summary,
         tags: data.tags,
         project: data.project,
+        draft: data.draft,
       };
     })
+    .filter((post) => !post.draft)
     .sort((post1, post2) => (post1.date > post2.date ? -1 : 1));
   return insights;
 }

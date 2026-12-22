@@ -19,19 +19,19 @@ const WEBSITE_ID = `${SITE_URL}/#website`;
 const PROFILE_PAGE_ID = `${SITE_URL}/#profilepage`;
 
 const KNOWLEDGE_TOPICS = [
-  { name: "Amazon Web Services", sameAs: "https://www.wikidata.org/wiki/Q1047510" },
-  { name: "Serverless computing", sameAs: "https://www.wikidata.org/wiki/Q28136841" },
+  { name: "Amazon Web Services", sameAs: "https://www.wikidata.org/wiki/Q456157" },
+  { name: "Serverless computing", sameAs: "https://www.wikidata.org/wiki/Q3958022" },
   { name: "Cloud computing", sameAs: "https://www.wikidata.org/wiki/Q483639" },
   { name: "Node.js", sameAs: "https://www.wikidata.org/wiki/Q756100" },
   { name: "TypeScript", sameAs: "https://www.wikidata.org/wiki/Q978185" },
   { name: "Next.js", sameAs: "https://www.wikidata.org/wiki/Q56062435" },
   { name: "React", sameAs: "https://www.wikidata.org/wiki/Q19399674" },
   { name: "Large language models", sameAs: "https://www.wikidata.org/wiki/Q115305900" },
-  { name: "Retrieval-augmented generation", sameAs: "https://www.wikidata.org/wiki/Q123338998" },
-  { name: "AI Observability", sameAs: "https://www.wikidata.org/wiki/Q17072716" },
+  { name: "Retrieval-augmented generation", sameAs: "https://www.wikidata.org/wiki/Q121362277" },
+  { name: "AI Observability" },
   { name: "Cloud FinOps & Cost Optimization" },
   { name: "Distributed System Design" },
-  { name: "AES-256-GCM Cryptography", sameAs: "https://www.wikidata.org/wiki/Q4654231" },
+  { name: "AES-256-GCM Cryptography" },
 ];
 
 const graph = {
@@ -49,7 +49,7 @@ const graph = {
       about: { "@id": PERSON_ID },
       speakable: {
         "@type": "SpeakableSpecification",
-        cssSelector: ["h1", "#section-about p"],
+        cssSelector: ["h1", "#hero-intro", "#section-about p"],
       },
     },
     {
@@ -62,9 +62,9 @@ const graph = {
       mainEntityOfPage: { "@id": PROFILE_PAGE_ID },
       image: {
         "@type": "ImageObject",
-        url: `${SITE_URL}/rahul-3d-holo-hd.webp`,
-        width: 1536,
-        height: 2048,
+        url: `${SITE_URL}/rahul-hd.webp`,
+        width: 1122,
+        height: 1402,
       },
       alumniOf: {
         "@type": "CollegeOrUniversity",
@@ -83,10 +83,8 @@ const graph = {
       },
       sameAs: [
         "https://github.com/Hrshw",
-        "https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab",
+        "https://www.linkedin.com/in/rahul-singh-shekhawat-hrshw/",
         "https://www.instagram.com/hr.shw/",
-        "https://observyze.com",
-        "https://www.npmjs.com/package/env-secret-lock",
       ],
       description: siteMetadata.description,
       knowsLanguage: ["en", "hi"],
@@ -135,7 +133,7 @@ const graph = {
       creator: { "@id": PERSON_ID },
       image: ogImageUrl({ title: "Observyze", eyebrow: "AI Observability" }),
       description:
-        "Enterprise AI observability and governance platform with Zero-Trust GDPR architecture, local in-memory PII scrubbing with direct proxy bypass, and a 4-layer hybrid hallucination evaluator processing 2M+ traces/month.",
+        "Early-access AI observability and runtime-control platform with local in-memory SDK redaction of configured PII fields (emails, API keys, SSNs, Luhn-checked card numbers), optional direct-to-provider routing, and a 4-layer hybrid hallucination evaluator.",
       url: "https://observyze.com",
       sameAs: `${SITE_URL}/insights/observyze-llm-pipeline-audit`,
       offers: {
@@ -167,7 +165,7 @@ const graph = {
       creator: { "@id": PERSON_ID },
       image: ogImageUrl({ title: "SubTrackHub", eyebrow: "Cloud FinOps" }),
       description:
-        "Multi-cloud FinOps billing aggregator for AWS, Azure, and GCP using Gemini models to surface idle resources and rollback-ready cleanup plans yielding an average 35% AWS spend reduction.",
+        "Multi-cloud FinOps billing aggregator for AWS, Azure, and GCP using Gemini models to surface idle resources and rollback-ready cleanup plans (35% cost reduction reported in a staging pilot).",
       url: `${SITE_URL}/insights/subtrackhub-cloud-cost-optimization`,
     },
     {

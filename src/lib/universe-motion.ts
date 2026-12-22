@@ -201,10 +201,17 @@ export function detectWebGLQuality(): WebGLQualityTier {
       return cachedTier;
     }
 
+    const baseRenderer = String(gl.getParameter(gl.RENDERER) || "");
+    const softwareRe = /swiftshader|subzero|llvmpipe|softpipe|software|mesa offscreen|basic render driver/i;
+    if (softwareRe.test(baseRenderer)) {
+      cachedTier = "fallback";
+      return cachedTier;
+    }
+
     const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
     if (debugInfo) {
       const renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || "");
-      if (/swiftshader|llvmpipe|softpipe|software/i.test(renderer)) {
+      if (softwareRe.test(renderer)) {
         cachedTier = "fallback";
         return cachedTier;
       }
@@ -218,4 +225,44 @@ export function detectWebGLQuality(): WebGLQualityTier {
     cachedTier = "fallback";
     return cachedTier;
   }
+}
+
+let firstInteractionTriggered = false;
+const firstInteractionListeners = new Set<() => void>();
+let firstInteractionAttached = false;
+
+function fireFirstInteraction() {
+  if (firstInteractionTriggered) return;
+  firstInteractionTriggered = true;
+  const evts: (keyof WindowEventMap)[] = ["scroll", "wheel", "touchstart", "pointerdown", "keydown"];
+  evts.forEach((e) => window.removeEventListener(e, fireFirstInteraction));
+  firstInteractionListeners.forEach((fn) => fn());
+  firstInteractionListeners.clear();
+}
+
+/**
+ * Defers scroll-triggered animation setup until the user's first scroll/touch/
+ * wheel/pointer/key interaction (or immediately if the page is already scrolled).
+ * Keeps initial cold-load hydration completely free of offscreen ScrollTrigger
+ * / SplitText DOM mutations while preserving 100% of animations on scroll.
+ */
+export function onFirstScrollInteraction(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  if (firstInteractionTriggered || window.scrollY > 0) {
+    firstInteractionTriggered = true;
+    const raf = window.requestAnimationFrame(callback);
+    return () => window.cancelAnimationFrame(raf);
+  }
+
+  firstInteractionListeners.add(callback);
+
+  if (!firstInteractionAttached) {
+    firstInteractionAttached = true;
+    const evts: (keyof WindowEventMap)[] = ["scroll", "wheel", "touchstart", "pointerdown", "keydown"];
+    evts.forEach((e) => window.addEventListener(e, fireFirstInteraction, { passive: true, once: true }));
+  }
+
+  return () => {
+    firstInteractionListeners.delete(callback);
+  };
 }

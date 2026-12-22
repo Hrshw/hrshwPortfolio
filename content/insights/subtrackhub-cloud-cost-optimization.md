@@ -148,11 +148,11 @@ Provide recommendations under these constraints:
 
 By executing this analysis daily for a pilot staging environment containing 14 virtual machines, 6 idle databases, and 24 detached EBS volumes, SubTrackHub successfully:
 
-- Identified 8 staging servers running continuously despite zero activity outside working hours, recommending a cron schedule to stop them at night.
-- Flagged 12 detached EBS volumes from deleted testing containers, saving $\$180$/month.
-- Recommended downsizing 4 over-provisioned EC2 instances in staging from `t3.medium` to `t3.micro`.
+- Identified 8 staging servers running continuously despite zero activity outside working hours, recommending a cron schedule to stop them at night (saving $180/month).
+- Flagged 12 detached EBS volumes from deleted testing containers (saving $45/month) plus 3 unattached Elastic IPs ($9/month).
+- Recommended downsizing 4 over-provisioned EC2 instances in staging from `t3.medium` to `t3.micro` (saving $96/month).
 
-The overall cloud spend for the staging workspace fell from **$\$1,240$ to $\$806$ per month**—a **35% net savings** with zero impact on developer workflows.
+The overall cloud spend for the staging workspace fell from **$940 to $610 per month** ($330/month saved)—a **35% net savings** with zero impact on developer workflows.
 
 ## Conclusion
 

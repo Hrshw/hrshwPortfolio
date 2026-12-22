@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
   images: {
+    formats: ["image/avif", "image/webp"],
     // GitHub avatar used in the LinkedIn card
     remotePatterns: [
       { protocol: "https", hostname: "avatars.githubusercontent.com" },

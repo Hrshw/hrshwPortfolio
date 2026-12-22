@@ -9,8 +9,8 @@ import {
 } from "@/lib/gsap-plugins";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
-import { useUniverseMotionPaused } from "@/lib/universe-motion";
-import type { ArchSystemId } from "@/components/3d/ArchitectureScene3D";
+import { onFirstScrollInteraction, useUniverseMotionPaused } from "@/lib/universe-motion";
+import type { ArchSystemId } from "@/components/3d/architecture-data";
 
 interface SchematicNode {
   code: string;
@@ -296,19 +296,20 @@ export default function EnterpriseWorkShowcase() {
       return;
     }
 
-    const ctx = gsap.context(() => {
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
+
+    const setup = () => {
+      if (cancelled || !outerSectionRef.current) return;
+      ensureGsapPlugins();
+
+      ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 1024px)", () => {
         const getMaxX = () => Math.max(0, track.scrollWidth - stage.clientWidth);
 
-        // Aerodynamic scroll-velocity banking on enterprise deck cards via quickTo
-        const skewSetters = cards.map((c) =>
-          gsap.quickTo(c, "skewX", { duration: 0.42, ease: "power3.out" })
-        );
-        const tiltSetters = cards.map((c) =>
-          gsap.quickTo(c, "rotateY", { duration: 0.48, ease: "power3.out" })
-        );
+        // Aerodynamic scroll-velocity banking on enterprise deck cards
         gsap.set(cards, { transformPerspective: 1400 });
 
         if (wave) {
@@ -335,12 +336,22 @@ export default function EnterpriseWorkShowcase() {
 
               // Subtle velocity-reactive banking (clamped cleanly to keep text razor-readable)
               const vel = gsap.utils.clamp(-3.2, 3.2, self.getVelocity() / -650);
-              skewSetters.forEach((fn) => fn(vel));
-              tiltSetters.forEach((fn) => fn(vel * 1.4));
+              gsap.to(cards, {
+                skewX: vel,
+                rotateY: vel * 1.4,
+                duration: 0.42,
+                ease: "power3.out",
+                overwrite: "auto",
+              });
             },
             onScrubComplete: () => {
-              skewSetters.forEach((fn) => fn(0));
-              tiltSetters.forEach((fn) => fn(0));
+              gsap.to(cards, {
+                skewX: 0,
+                rotateY: 0,
+                duration: 0.42,
+                ease: "power3.out",
+                overwrite: "auto",
+              });
             },
           },
         });
@@ -391,12 +402,11 @@ export default function EnterpriseWorkShowcase() {
         cards.forEach((card, idx) => {
           gsap.fromTo(
             card,
-            { y: 54, rotateX: 8, scale: 0.93, opacity: 0.22 },
+            { y: 36, rotateX: 6, scale: 0.96 },
             {
               y: 0,
               rotateX: 0,
               scale: 1,
-              opacity: 1,
               ease: "power2.out",
               scrollTrigger: {
                 trigger: card,
@@ -444,15 +454,23 @@ export default function EnterpriseWorkShowcase() {
         }
       });
     }, outer);
+    };
+
+    const unsubscribe = onFirstScrollInteraction(setup);
 
     return () => {
+      cancelled = true;
+      unsubscribe();
       stRef.current = null;
-      ctx.revert();
+      ctx?.revert();
     };
   }, [paused]);
 
-  // Pulse the 4 runtime pipeline nodes in cascade whenever a new deck card locks into focus
+  // Pulse the 4 runtime pipeline nodes in cascade when switching deck cards
+  const prevSlideRef = useRef(0);
   useEffect(() => {
+    if (prevSlideRef.current === activeSlide) return;
+    prevSlideRef.current = activeSlide;
     const outer = outerSectionRef.current;
     if (!outer || paused) return;
     const item = ENTERPRISE_DECK[activeSlide];
@@ -464,14 +482,13 @@ export default function EnterpriseWorkShowcase() {
 
     const tween = gsap.fromTo(
       nodes,
-      { y: 6, borderColor: "rgba(255,255,255,0.1)" },
+      { y: 6 },
       {
         y: 0,
-        borderColor: `${item.colorHex}80`,
         duration: 0.42,
         stagger: 0.06,
         ease: "kineticSnap",
-        clearProps: "y,borderColor",
+        clearProps: "y",
       }
     );
 

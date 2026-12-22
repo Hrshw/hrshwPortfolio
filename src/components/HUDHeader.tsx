@@ -169,14 +169,17 @@ export default function HUDHeader() {
             type="button"
             onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
             className="hidden sm:inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-slate-900/[0.12] dark:border-white/[0.12] bg-white/90 dark:bg-white/[0.05] hover:border-cyan-600/50 dark:hover:border-cyan-400/50 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-all shadow-sm dark:shadow-none"
-            aria-label="Open command palette (Cmd+K)"
             title="Command Palette (⌘K / Ctrl+K)"
           >
             <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <span className="hidden lg:inline">Search</span>
-            <kbd className="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] leading-none rounded border border-slate-900/10 dark:border-white/10 bg-slate-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-200 whitespace-nowrap tracking-wide">
+            <span className="sr-only"> command palette</span>
+            <kbd
+              aria-hidden="true"
+              className="inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] leading-none rounded border border-slate-900/10 dark:border-white/10 bg-slate-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-200 whitespace-nowrap tracking-wide"
+            >
               ⌘ K
             </kbd>
           </button>

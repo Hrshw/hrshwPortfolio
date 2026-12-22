@@ -13,7 +13,7 @@ import {
   SubTrackHubFinOpsDemo,
   EnvSecretLockCliDemo,
 } from "@/components/projects/ProjectDemos";
-import type { ArchSystemId } from "@/components/3d/ArchitectureScene3D";
+import type { ArchSystemId } from "@/components/3d/architecture-data";
 
 interface FlagshipProject {
   id: string;
@@ -27,6 +27,7 @@ interface FlagshipProject {
   liveUrl?: string;
   liveLabel?: string;
   insightLink: string;
+  insightLabel: string;
   archTab?: ArchSystemId;
   demo: React.ReactNode;
 }
@@ -35,16 +36,17 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
   {
     id: "observyze",
     title: "Observyze",
-    category: "AI Observability & Governance Platform",
+    category: "AI Observability (Early Access)",
     metricBadge: "2M+ traces/mo · -70% debug time",
     description:
-      "Enterprise-grade AI observability platform with Zero-Trust GDPR architecture. Performs local in-memory PII scrubbing with direct proxy bypass and runs a 4-layer hybrid hallucination evaluator.",
-    tech: ["Next.js", "Node.js", "GCP Cloud Run", "MongoDB Atlas", "DynamoDB", "Zero-Trust PII"],
+      "Early-access AI observability and runtime-control platform with local in-memory SDK redaction of configured PII fields (emails, API keys, SSNs, card numbers), optional direct-to-provider routing, and a 4-layer hybrid hallucination evaluator.",
+    tech: ["Next.js", "Node.js", "GCP Cloud Run", "MongoDB Atlas", "DynamoDB", "SDK PII Redaction"],
     accent: "cyan",
     colSpan: "lg:col-span-7",
     liveUrl: "https://observyze.com",
     liveLabel: "observyze.com",
     insightLink: "/insights/observyze-llm-pipeline-audit",
+    insightLabel: "How Observyze redacts PII",
     archTab: "observyze",
     demo: <ObservyzeTraceDemo />,
   },
@@ -59,6 +61,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     accent: "emerald",
     colSpan: "lg:col-span-5",
     insightLink: "/insights/pulseguard-realtime-monitoring-anomalies",
+    insightLabel: "PulseGuard DNS & TLS design",
     archTab: "pulseguard",
     demo: <PulseGuardWaveformDemo />,
   },
@@ -66,13 +69,14 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     id: "subtrackhub",
     title: "SubTrackHub",
     category: "Multi-Cloud FinOps Analyzer",
-    metricBadge: "-35% avg AWS spend",
+    metricBadge: "35% staging pilot cut",
     description:
       "Aggregates multi-cloud billing & utilization signals across AWS, Azure, and GCP, synthesizing safe, rollback-ready cleanup recommendations via Gemini models to eliminate idle cloud waste.",
     tech: ["Node.js", "React", "MongoDB", "Gemini AI", "AWS Cost Explorer"],
     accent: "violet",
     colSpan: "lg:col-span-5",
     insightLink: "/insights/subtrackhub-cloud-cost-optimization",
+    insightLabel: "SubTrackHub EC2 & EBS cleanup",
     archTab: "subtrackhub",
     demo: <SubTrackHubFinOpsDemo />,
   },
@@ -89,6 +93,7 @@ const FLAGSHIP_PROJECTS: FlagshipProject[] = [
     liveUrl: "https://github.com/Hrshw/env-secret-lock",
     liveLabel: "GitHub / npm",
     insightLink: "/insights/env-secret-lock-cryptography",
+    insightLabel: "AES-256-GCM CLI cryptography",
     demo: <EnvSecretLockCliDemo />,
   },
 ];
@@ -101,36 +106,59 @@ export default function ProjectsSection() {
     const root = sectionRef.current;
     if (!root || paused) return;
 
-    ensureGsapPlugins();
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
 
-    const ctx = gsap.context(() => {
-      const badges = gsap.utils.toArray<HTMLElement>("[data-gsap-metric]", root);
-      badges.forEach((badge) => {
-        const original = badge.dataset.gsapMetric || badge.textContent || "";
-        gsap.fromTo(
-          badge,
-          { opacity: 0.4 },
-          {
-            opacity: 1,
-            duration: 0.9,
-            scrambleText: {
-              text: original,
-              chars: "0123456789+%-./ms",
-              speed: 0.55,
-              revealDelay: 0.08,
-            },
-            ease: "none",
-            scrollTrigger: {
-              trigger: badge,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
-      });
-    }, root);
+    const setup = () => {
+      if (cancelled || !sectionRef.current) return;
+      ensureGsapPlugins();
 
-    return () => ctx.revert();
+      ctx = gsap.context(() => {
+        const badges = gsap.utils.toArray<HTMLElement>("[data-gsap-metric]", root);
+        badges.forEach((badge) => {
+          const original = badge.dataset.gsapMetric || badge.textContent || "";
+          gsap.fromTo(
+            badge,
+            { opacity: 0.7 },
+            {
+              opacity: 1,
+              duration: 0.85,
+              scrambleText: {
+                text: original,
+                chars: "0123456789+%-./ms",
+                speed: 0.55,
+                revealDelay: 0.08,
+              },
+              ease: "none",
+              scrollTrigger: {
+                trigger: badge,
+                start: "top 88%",
+                once: true,
+              },
+            }
+          );
+        });
+      }, root);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      idleId = win.requestIdleCallback(setup, { timeout: 800 });
+    } else {
+      timeoutId = window.setTimeout(setup, 120);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      ctx?.revert();
+    };
   }, [paused]);
 
   const jumpToArchitecture = (tab: ArchSystemId) => {
@@ -237,9 +265,9 @@ export default function ProjectsSection() {
                       )}
                       <Link
                         href={project.insightLink}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-cyan-600 dark:hover:bg-cyan-300 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold hover:bg-cyan-600 dark:hover:bg-cyan-300 transition-colors whitespace-nowrap"
                       >
-                        <span>Case Study</span>
+                        <span>{project.insightLabel}</span>
                         <span aria-hidden="true">→</span>
                       </Link>
                     </div>
@@ -289,7 +317,7 @@ export default function ProjectsSection() {
                 href="/insights/rtl8852be-2ghz-wifi-bluetooth-coexistence-rtw89"
                 className="shrink-0 px-4 py-2 rounded-full border border-black/10 dark:border-white/15 text-xs font-mono text-zinc-800 dark:text-zinc-200 hover:border-cyan-500/50 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
               >
-                Teardown →
+                RTL8852BE rtw89 teardown →
               </Link>
             </div>
           </SpotlightCard>

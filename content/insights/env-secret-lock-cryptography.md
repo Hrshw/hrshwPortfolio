@@ -152,7 +152,7 @@ Running `env-lock pull` automatically looks for the `.env.enc` file in the git r
 
 ## Conclusion
 
-Securing developer workflows requires making security easier than convenience workarounds. By utilizing zero-knowledge principles and production-ready `AES-256-GCM` encryption directly inside a Node.js CLI, Env Secret Lock allows engineering teams to keep their credentials out of Slack and Git history, completely risk-free.
+Securing developer workflows requires making security easier than convenience workarounds. By combining client-side `AES-256-GCM` encryption with pre-commit checks directly inside a Node.js CLI, Env Secret Lock helps engineering teams keep plaintext credentials out of Slack and Git history.
 
 ## Try It in 30 Seconds
 

@@ -1,9 +1,16 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
-import CommandPalette, { CommandInsightItem } from "@/components/CommandPalette";
-import TerminalDrawer from "@/components/TerminalDrawer";
+import type { CommandInsightItem } from "@/components/CommandPalette";
+
+const CommandPalette = dynamic(() => import("@/components/CommandPalette"), {
+  ssr: false,
+});
+const TerminalDrawer = dynamic(() => import("@/components/TerminalDrawer"), {
+  ssr: false,
+});
 
 export default function GlobalCommandLayer({
   insights,
@@ -76,14 +83,18 @@ export default function GlobalCommandLayer({
 
   return (
     <>
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onOpenTerminal={() => setTerminalOpen(true)}
-        onNotify={notify}
-        insights={insights}
-      />
-      <TerminalDrawer open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+      {paletteOpen && (
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onOpenTerminal={() => setTerminalOpen(true)}
+          onNotify={notify}
+          insights={insights}
+        />
+      )}
+      {terminalOpen && (
+        <TerminalDrawer open={terminalOpen} onClose={() => setTerminalOpen(false)} />
+      )}
 
       {/* Subtle top-bottom confirmation toast */}
       <AnimatePresence>

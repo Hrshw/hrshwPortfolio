@@ -14,7 +14,7 @@ import Link from "next/link";
 // ---------------------------------------------------------------------------
 
 const PROFILE = {
-  vanity: "rahul-singh-shekhawat-b4ba481ab",
+  vanity: "rahul-singh-shekhawat-hrshw",
   name: "Rahul Singh Shekhawat",
   headline: "Full-Stack & Cloud Engineer · AI-Powered SaaS",
   location: "Mumbai, India",
@@ -25,7 +25,7 @@ const PROFILE = {
 };
 
 export default function LinkedInBadge() {
-  const href = `https://www.linkedin.com/in/${PROFILE.vanity}`;
+  const href = `https://www.linkedin.com/in/${PROFILE.vanity}/`;
 
   return (
     <Link
@@ -61,7 +61,7 @@ export default function LinkedInBadge() {
       </div>
 
       <div className="flex items-center justify-between border-t border-zinc-200/70 dark:border-zinc-800 pt-3">
-        <span className="text-xs text-zinc-500 dark:text-zinc-500">{PROFILE.location}</span>
+        <span className="text-xs text-zinc-600 dark:text-zinc-400">{PROFILE.location}</span>
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0A66C2] dark:text-sky-400">
           Connect on LinkedIn
           <svg

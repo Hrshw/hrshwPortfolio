@@ -90,11 +90,11 @@ The design tradeoff: circuit breakers add latency on the check path and can caus
 
 ## Lesson 6: Compliance is a Spectrum, Not a Toggle
 
-Enterprise customers need SOC2-ready observability. But compliance is not a binary switch - it is a spectrum of controls:
+Enterprise customers need observability architectures that support SOC 2–aligned controls (alongside formal audits and governance processes). Compliance is not a binary switch - it is a spectrum of controls:
 
 1. **Client-side PII redaction:** Deterministic regex pipeline scrubs emails, credit cards, SSNs, API keys before data leaves the server
 2. **Server-side gatekeeping:** A secondary parser catches anything the client-side missed
-3. **Zero-Data-Leak Mode:** No raw data ever leaves the customer VPC - metadata only
+3. **Metadata-Only Mode:** Only sanitized trace metadata leaves the customer VPC when direct routing bypass and local redaction are enabled
 4. **Cold storage encryption:** Archived traces encrypted at rest
 5. **Access control:** Role-based access with SSO/SAML for large teams
 6. **Audit trail:** Every evaluation result stores the exact inputs, model versions, and rubric used - full reproducibility

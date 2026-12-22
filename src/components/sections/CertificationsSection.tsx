@@ -62,29 +62,51 @@ export default function CertificationsSection() {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
-    ensureGsapPlugins();
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>("[data-cred-card]", grid);
-      gsap.fromTo(
-        cards,
-        { y: 24, opacity: 0, scale: 0.96 },
-        {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.65,
-          stagger: 0.065,
-          ease: "quantumOut",
-          scrollTrigger: {
-            trigger: grid,
-            start: "top 84%",
-            once: true,
-          },
-        }
-      );
-    }, grid);
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
 
-    return () => ctx.revert();
+    const setup = () => {
+      if (cancelled || !gridRef.current) return;
+      ensureGsapPlugins();
+      ctx = gsap.context(() => {
+        const cards = gsap.utils.toArray<HTMLElement>("[data-cred-card]", grid);
+        gsap.fromTo(
+          cards,
+          { y: 20, scale: 0.97 },
+          {
+            y: 0,
+            scale: 1,
+            duration: 0.6,
+            stagger: 0.06,
+            ease: "quantumOut",
+            scrollTrigger: {
+              trigger: grid,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      }, grid);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      idleId = win.requestIdleCallback(setup, { timeout: 800 });
+    } else {
+      timeoutId = window.setTimeout(setup, 120);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      ctx?.revert();
+    };
   }, [paused]);
 
   return (

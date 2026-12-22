@@ -129,8 +129,13 @@ export default function SkillsSection() {
     });
   }, [orderedStack]);
 
-  // ScrambleText live readout whenever active focus switches
+  // ScrambleText live readout whenever active focus switches (skip initial mount)
+  const focusMountedRef = useRef(false);
   useEffect(() => {
+    if (!focusMountedRef.current) {
+      focusMountedRef.current = true;
+      return;
+    }
     const el = focusLabelRef.current;
     if (!el) return;
     const text = showAllStack
@@ -369,7 +374,7 @@ export default function SkillsSection() {
                         isMatch && activeSlug
                           ? "bg-cyan-500/15 border-cyan-500/55 text-cyan-800 dark:text-cyan-200 font-medium shadow-[0_0_14px_rgba(34,211,238,0.18)]"
                           : !isMatch
-                          ? "bg-transparent border-slate-900/[0.05] dark:border-white/[0.05] text-zinc-400 dark:text-zinc-600 opacity-35"
+                          ? "bg-transparent border-slate-900/[0.08] dark:border-white/[0.09] text-zinc-600 dark:text-zinc-400"
                           : "bg-slate-900/[0.03] dark:bg-white/[0.045] border-slate-900/[0.08] dark:border-white/[0.09] text-zinc-700 dark:text-zinc-200"
                       }`}
                     >

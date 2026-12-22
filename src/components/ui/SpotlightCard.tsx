@@ -44,8 +44,7 @@ export default function SpotlightCard({
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const paused = useUniverseMotionPaused();
-  const rotXTo = useRef<gsap.QuickToFunc | null>(null);
-  const rotYTo = useRef<gsap.QuickToFunc | null>(null);
+  const tiltEnabledRef = useRef(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -54,19 +53,16 @@ export default function SpotlightCard({
     const isFine = window.matchMedia("(pointer: fine)").matches;
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (paused || !isFine || prefersReduced) {
-      rotXTo.current = null;
-      rotYTo.current = null;
+      tiltEnabledRef.current = false;
       gsap.set(el, { clearProps: "rotateX,rotateY,transformPerspective" });
       return;
     }
 
     gsap.set(el, { transformPerspective: 1000 });
-    rotXTo.current = gsap.quickTo(el, "rotateX", { duration: 0.45, ease: "power3.out" });
-    rotYTo.current = gsap.quickTo(el, "rotateY", { duration: 0.45, ease: "power3.out" });
+    tiltEnabledRef.current = true;
 
     return () => {
-      rotXTo.current = null;
-      rotYTo.current = null;
+      tiltEnabledRef.current = false;
       gsap.set(el, { clearProps: "rotateX,rotateY,transformPerspective" });
     };
   }, [tilt, paused]);
@@ -80,11 +76,16 @@ export default function SpotlightCard({
       el.style.setProperty("--mx", `${rx}px`);
       el.style.setProperty("--my", `${ry}px`);
 
-      if (tilt && rotXTo.current && rotYTo.current) {
+      if (tilt && tiltEnabledRef.current) {
         const nx = (rx / Math.max(1, rect.width) - 0.5) * 2;
         const ny = (ry / Math.max(1, rect.height) - 0.5) * 2;
-        rotXTo.current(-ny * 2.4);
-        rotYTo.current(nx * 2.4);
+        gsap.to(el, {
+          rotateX: -ny * 2.4,
+          rotateY: nx * 2.4,
+          duration: 0.45,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
       }
     }
     onMouseMove?.(e);
@@ -95,9 +96,14 @@ export default function SpotlightCard({
     if (el) {
       el.style.setProperty("--mx", "-999px");
       el.style.setProperty("--my", "-999px");
-      if (tilt && rotXTo.current && rotYTo.current) {
-        rotXTo.current(0);
-        rotYTo.current(0);
+      if (tilt && tiltEnabledRef.current) {
+        gsap.to(el, {
+          rotateX: 0,
+          rotateY: 0,
+          duration: 0.45,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
       }
     }
     onMouseLeave?.(e);

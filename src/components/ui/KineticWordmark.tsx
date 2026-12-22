@@ -300,7 +300,7 @@ export default function KineticWordmark() {
       ref={wrapRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      aria-label="Rahul Singh Shekhawat"
+      aria-hidden="true"
       className="relative mt-10 pt-8 pb-3 border-t border-black/[0.06] dark:border-white/[0.07] select-none"
     >
       {/* Dynamic Cursor-Tracked Prism Aurora Halo (clipped vertically so it never adds scroll space) */}
@@ -334,17 +334,9 @@ export default function KineticWordmark() {
                 letterRefs.current[item.compactIdx] = el;
               }}
               data-letter-idx={rawIdx}
-              role="button"
-              tabIndex={0}
               onClick={() => triggerShockwave(item.compactIdx)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  triggerShockwave(item.compactIdx);
-                }
-              }}
               style={{ transformOrigin: "50% 80%", transformStyle: "preserve-3d" }}
-              className="kinetic-wordmark-char inline-block cursor-pointer will-change-transform text-slate-900/[0.08] dark:text-white/[0.07] [-webkit-text-stroke:1.25px_rgba(15,23,42,0.28)] dark:[-webkit-text-stroke:1.25px_rgba(255,255,255,0.24)] focus:outline-none"
+              className="kinetic-wordmark-char inline-block cursor-pointer will-change-transform text-slate-900/[0.08] dark:text-white/[0.07] [-webkit-text-stroke:1.25px_rgba(15,23,42,0.28)] dark:[-webkit-text-stroke:1.25px_rgba(255,255,255,0.24)]"
             >
               {item.char}
             </span>

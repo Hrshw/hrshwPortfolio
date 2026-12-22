@@ -65,7 +65,7 @@ export default function ContactSection() {
             <div className="lg:col-span-5 p-7 sm:p-10 border-b lg:border-b-0 lg:border-r border-black/[0.07] dark:border-white/[0.08] flex flex-col justify-between gap-8 bg-black/[0.015] dark:bg-white/[0.015]">
               <div className="space-y-6">
                 <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-2">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400 mb-2">
                     Primary Email
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -87,13 +87,13 @@ export default function ContactSection() {
 
                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-black/[0.06] dark:border-white/[0.06] text-xs font-mono">
                   <div>
-                    <span className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+                    <span className="block text-[10px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1">
                       Location
                     </span>
                     <span className="text-zinc-800 dark:text-zinc-200">Mumbai, India</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+                    <span className="block text-[10px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-1">
                       Phone / WhatsApp
                     </span>
                     <a
@@ -110,7 +110,7 @@ export default function ContactSection() {
                 </div>
 
                 <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.06]">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-3">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400 mb-3">
                     Elsewhere
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -119,7 +119,7 @@ export default function ContactSection() {
                       { label: "GitHub ↗", href: "https://github.com/Hrshw" },
                       {
                         label: "LinkedIn ↗",
-                        href: "https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab",
+                        href: "https://www.linkedin.com/in/rahul-singh-shekhawat-hrshw/",
                       },
                       { label: "Instagram ↗", href: "https://www.instagram.com/hr.shw/" },
                     ].map((link) => (
@@ -145,7 +145,7 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              <p className="text-[11px] font-mono text-zinc-500 leading-relaxed">
+              <p className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 Protected with server-side validation, honeypot trap, and per-IP rate limiting. Your email is only used to reply.
               </p>
             </div>

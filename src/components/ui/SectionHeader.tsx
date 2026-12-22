@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { ensureGsapPlugins, gsap, SplitText } from "@/lib/gsap-plugins";
-import { useUniverseMotionPaused } from "@/lib/universe-motion";
+import { onFirstScrollInteraction, useUniverseMotionPaused } from "@/lib/universe-motion";
 
 interface SectionHeaderProps {
   index: string;
@@ -51,14 +51,13 @@ export default function SectionHeader({
       return;
     }
 
-    ensureGsapPlugins();
-
     let cancelled = false;
     let split: SplitText | null = null;
     let ctx: gsap.Context | null = null;
 
     const run = () => {
       if (cancelled || !rootRef.current || !headingRef.current) return;
+      ensureGsapPlugins();
 
       ctx = gsap.context(() => {
         split = SplitText.create(headingEl, {
@@ -70,7 +69,7 @@ export default function SectionHeader({
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: root,
-            start: "top 86%",
+            start: "top 88%",
             once: true,
           },
         });
@@ -78,8 +77,8 @@ export default function SectionHeader({
         if (indexRef.current) {
           tl.fromTo(
             indexRef.current,
-            { opacity: 0, x: -8 },
-            { opacity: 1, x: 0, duration: 0.45, ease: "quantumOut" },
+            { x: -8 },
+            { x: 0, duration: 0.45, ease: "quantumOut" },
             0
           );
         }
@@ -97,7 +96,7 @@ export default function SectionHeader({
           tl.to(
             eyebrowRef.current,
             {
-              duration: 0.78,
+              duration: 0.72,
               scrambleText: {
                 text: eyebrow,
                 chars: "01/\\>_#",
@@ -113,45 +112,48 @@ export default function SectionHeader({
         tl.from(
           split.words,
           {
-            yPercent: 115,
-            rotateX: -22,
-            opacity: 0,
-            duration: 0.82,
-            stagger: 0.038,
+            yPercent: 95,
+            rotateX: -18,
+            duration: 0.72,
+            stagger: 0.032,
             ease: "quantumOut",
             transformOrigin: "50% 100%",
           },
-          0.1
+          0.08
         );
 
         if (descRef.current) {
           tl.fromTo(
             descRef.current,
-            { y: 18, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.72, ease: "quantumOut" },
-            0.3
+            { y: 14 },
+            { y: 0, duration: 0.62, ease: "quantumOut" },
+            0.22
           );
         }
 
         if (actionRef.current) {
           tl.fromTo(
             actionRef.current,
-            { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.65, ease: "quantumOut" },
-            0.36
+            { y: 12 },
+            { y: 0, duration: 0.55, ease: "quantumOut" },
+            0.26
           );
         }
       }, root);
     };
 
-    if (typeof document !== "undefined" && document.fonts?.ready) {
-      document.fonts.ready.then(run);
-    } else {
-      run();
-    }
+    const unsubscribe = onFirstScrollInteraction(() => {
+      if (cancelled) return;
+      if (typeof document !== "undefined" && document.fonts?.ready) {
+        document.fonts.ready.then(run);
+      } else {
+        run();
+      }
+    });
 
     return () => {
       cancelled = true;
+      unsubscribe();
       split?.revert();
       ctx?.revert();
     };

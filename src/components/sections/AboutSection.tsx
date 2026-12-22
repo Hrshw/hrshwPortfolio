@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
+import ViewportLazyMount from "@/components/ui/ViewportLazyMount";
+import { detectWebGLQuality } from "@/lib/universe-motion";
 import type { GitHubTelemetryResponse } from "@/app/api/github/route";
 
 const GlobalEdgeGlobe3D = dynamic(
@@ -48,6 +51,16 @@ export default function AboutSection() {
   const [gh, setGh] = useState<GitHubTelemetryResponse | null>(null);
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [photoStyle, setPhotoStyle] = useState<"studio" | "holo">("studio");
+  const [globeEnabled, setGlobeEnabled] = useState(false);
+  const [isDesktopGpu, setIsDesktopGpu] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const ok = desktop && fine && detectWebGLQuality() !== "fallback";
+    const id = window.setTimeout(() => setIsDesktopGpu(ok), 0);
+    return () => window.clearTimeout(id);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -89,12 +102,13 @@ export default function AboutSection() {
           <ScrollReveal3D variant="split-left" className="lg:col-span-4">
           <SpotlightCard accent="cyan" className="h-full p-4 flex flex-col">
             <div className="relative rounded-2xl overflow-hidden aspect-[4/5] bg-zinc-950 border border-black/[0.06] dark:border-white/[0.08]">
-              {/* Native lossless full-DPI rendering (1122x1402 PNG / 1536x2048 2K WebP) */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photoStyle === "studio" ? "/rahul.png" : "/rahul-3d-holo-hd.webp"}
+              <Image
+                src={photoStyle === "studio" ? "/rahul-hd.webp" : "/rahul-3d-holo-hd.webp"}
                 alt="Rahul Singh Shekhawat"
-                decoding="async"
+                width={1122}
+                height={1402}
+                sizes="(max-width: 768px) 90vw, (max-width: 1024px) 42vw, 360px"
+                loading="lazy"
                 className="w-full h-full object-cover object-top hover:scale-[1.03] transition-transform duration-700"
               />
 
@@ -216,7 +230,35 @@ export default function AboutSection() {
             </div>
 
             <div className="my-1">
-              <GlobalEdgeGlobe3D />
+              {isDesktopGpu || globeEnabled ? (
+                <ViewportLazyMount
+                  fallback={
+                    <div className="w-full h-[245px] sm:h-[270px] flex items-center justify-center">
+                      <div className="w-40 h-40 rounded-full border border-cyan-500/30 bg-gradient-to-br from-cyan-500/15 to-emerald-500/10 flex items-center justify-center font-mono text-[10px] text-cyan-600 dark:text-cyan-400">
+                        ap-south-1 → 6 Regions
+                      </div>
+                    </div>
+                  }
+                >
+                  <GlobalEdgeGlobe3D />
+                </ViewportLazyMount>
+              ) : (
+                <div className="w-full h-[220px] flex flex-col items-center justify-center gap-3">
+                  <div className="relative w-36 h-36 rounded-full border border-cyan-500/35 bg-[radial-gradient(circle_at_35%_30%,rgba(34,211,238,0.28),rgba(16,185,129,0.12)_55%,rgba(7,17,31,0.92)_100%)] flex items-center justify-center text-center p-3">
+                    <span className="font-mono text-[10px] text-cyan-200 leading-snug">
+                      ap-south-1
+                      <br />→ 6 AWS Regions
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setGlobeEnabled(true)}
+                    className="px-3.5 py-1.5 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono text-[11px] font-semibold"
+                  >
+                    Load Interactive 3D Globe
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/[0.06] dark:border-white/[0.06] font-mono text-[10px] text-zinc-500">

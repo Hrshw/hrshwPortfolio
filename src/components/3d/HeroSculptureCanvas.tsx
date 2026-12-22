@@ -7,7 +7,7 @@ import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { useTheme } from "next-themes";
 import { WebGLErrorBoundary, useCanvasVisibility, useHydrated } from "@/components/ui/WebGLErrorBoundary";
-import { universeScrollState, useUniverseMotionPaused } from "@/lib/universe-motion";
+import { detectWebGLQuality, universeScrollState, useUniverseMotionPaused } from "@/lib/universe-motion";
 
 export type HeroSystemKey = "observyze" | "pulseguard" | "subtrackhub" | "env-secret-lock";
 
@@ -670,7 +670,7 @@ function SingularityScene({
   return (
     <>
       {/* 100% Procedural Studio Reflections — zero external HDR CDN fetches (CSP-safe) */}
-      <Environment resolution={256}>
+      <Environment resolution={128}>
         <group rotation={[-Math.PI / 3, 0, 1]}>
           <Lightformer
             form="rect"
@@ -713,7 +713,7 @@ function SingularityScene({
             document.body.style.cursor = "auto";
           }}
         >
-          <icosahedronGeometry args={[1.38, 64]} />
+          <icosahedronGeometry args={[1.38, 28]} />
           <shaderMaterial
             ref={coreMatRef}
             uniforms={coreUniforms}
@@ -810,21 +810,23 @@ export default function HeroSculptureCanvas({
   const { containerRef, inView, reducedMotion } = useCanvasVisibility("120px");
 
   const isDark = mounted ? resolvedTheme !== "light" : true;
+  const softwareFallback = mounted && detectWebGLQuality() === "fallback";
 
   return (
     <div
       ref={containerRef}
       onClick={() => setPulseTrigger((n) => n + 1)}
-      className="w-full h-full relative cursor-grab active:cursor-grabbing select-none"
+      className="w-full h-full relative overflow-hidden cursor-grab active:cursor-grabbing select-none"
       title="Drag to orbit · Click to emit shader pulse"
     >
       <WebGLErrorBoundary fallback={<HeroCanvasFallback activeSystem={activeSystem} />}>
-        {reducedMotion ? (
+        {reducedMotion || softwareFallback ? (
           <HeroCanvasFallback activeSystem={activeSystem} />
         ) : (
           <Canvas
             camera={{ position: [0, 0, 7.2], fov: 42 }}
             dpr={[1, 1.75]}
+            resize={{ offsetSize: true }}
             frameloop={inView && !paused ? "always" : "demand"}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           >

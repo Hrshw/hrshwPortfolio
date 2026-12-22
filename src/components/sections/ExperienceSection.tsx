@@ -102,62 +102,83 @@ export default function ExperienceSection() {
       return;
     }
 
-    ensureGsapPlugins();
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
 
-    const ctx = gsap.context(() => {
-      gsap.set(beam, { drawSVG: "0%" });
+    const setup = () => {
+      if (cancelled || !containerRef.current || !railBeamRef.current) return;
+      ensureGsapPlugins();
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container,
-          start: "top 72%",
-          end: "bottom 68%",
-          scrub: 0.45,
-        },
-      });
+      ctx = gsap.context(() => {
+        gsap.set(beam, { drawSVG: "0%" });
 
-      tl.to(beam, { drawSVG: "100%", ease: "none", duration: 1 }, 0);
-
-      if (comet) {
-        tl.to(
-          comet,
-          {
-            motionPath: {
-              path: beam,
-              align: beam,
-              alignOrigin: [0.5, 0.5],
-            },
-            ease: "none",
-            duration: 1,
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: container,
+            start: "top 72%",
+            end: "bottom 68%",
+            scrub: 0.45,
           },
-          0
-        );
-      }
+        });
 
-      // Ignite each milestone beacon sequentially as the scroll laser reaches it
-      dotRefs.current.forEach((dot) => {
-        if (!dot) return;
-        gsap.fromTo(
-          dot,
-          { scale: 0.72, opacity: 0.55 },
-          {
-            scale: 1,
-            opacity: 1,
-            backgroundColor: "#22d3ee",
-            boxShadow: "0 0 14px rgba(34,211,238,0.85)",
-            duration: 0.45,
-            ease: "kineticSnap",
-            scrollTrigger: {
-              trigger: dot,
-              start: "top 70%",
-              toggleActions: "play none none reverse",
+        tl.to(beam, { drawSVG: "100%", ease: "none", duration: 1 }, 0);
+
+        if (comet) {
+          tl.to(
+            comet,
+            {
+              motionPath: {
+                path: beam,
+                align: beam,
+                alignOrigin: [0.5, 0.5],
+              },
+              ease: "none",
+              duration: 1,
             },
-          }
-        );
-      });
-    }, container);
+            0
+          );
+        }
 
-    return () => ctx.revert();
+        dotRefs.current.forEach((dot) => {
+          if (!dot) return;
+          gsap.fromTo(
+            dot,
+            { scale: 0.78 },
+            {
+              scale: 1,
+              backgroundColor: "#22d3ee",
+              boxShadow: "0 0 14px rgba(34,211,238,0.85)",
+              duration: 0.45,
+              ease: "kineticSnap",
+              scrollTrigger: {
+                trigger: dot,
+                start: "top 72%",
+                toggleActions: "play none none reverse",
+              },
+            }
+          );
+        });
+      }, container);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      idleId = win.requestIdleCallback(setup, { timeout: 800 });
+    } else {
+      timeoutId = window.setTimeout(setup, 120);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      ctx?.revert();
+    };
   }, [paused]);
 
   return (
@@ -197,7 +218,6 @@ export default function ExperienceSection() {
               stroke="currentColor"
               className="text-black/10 dark:text-white/10"
               strokeWidth="1.2"
-              vectorEffect="non-scaling-stroke"
             />
             <path
               ref={railBeamRef}
@@ -206,7 +226,6 @@ export default function ExperienceSection() {
               stroke="url(#expRailGrad)"
               strokeWidth="2.4"
               strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
             />
             <g ref={cometRef}>
               <circle cx="6" cy="0" r="6" fill="rgba(34,211,238,0.28)" />

@@ -321,6 +321,9 @@ export default function CommandPalette({
               </svg>
               <input
                 ref={inputRef}
+                id="command-palette-search"
+                name="command-palette-search"
+                aria-label="Search systems, articles, focus areas, or actions"
                 type="text"
                 value={query}
                 onChange={(e) => {

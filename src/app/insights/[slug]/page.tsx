@@ -9,7 +9,6 @@ import { notFound } from "next/navigation";
 import {
   getAllInsights,
   getInsightBySlugOrNull,
-  getInsightSlugs,
 } from "@/lib/insights";
 import { capabilitiesForTags } from "@/lib/capabilities";
 import { constructMetadata, personSchemaRef, siteMetadata } from "@/lib/metadata";
@@ -29,7 +28,7 @@ import AuditCtaCard from "@/components/AuditCtaCard";
 export const dynamic = "force-static";
 
 export async function generateStaticParams() {
-  return getInsightSlugs().map((slug) => ({ slug: slug.replace(/\.md$/, "") }));
+  return getAllInsights().map((post) => ({ slug: post.slug }));
 }
 
 interface PageProps {
@@ -302,7 +301,7 @@ export default async function InsightPost({ params }: PageProps) {
                   GitHub ↗
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab"
+                  href="https://www.linkedin.com/in/rahul-singh-shekhawat-hrshw/"
                   target="_blank"
                   rel="me noopener noreferrer"
                   className="text-zinc-700 dark:text-zinc-300 hover:text-cyan-600 dark:hover:text-cyan-400"

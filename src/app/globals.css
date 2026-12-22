@@ -195,40 +195,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Liquid-chrome shimmer gradient for the signature "scalable" hero word */
+/* Crisp static gradient text (avoids non-composited background-position repaints) */
 .hero-liquid-text {
   background-image: linear-gradient(
     110deg,
     #0891b2 0%,
-    #0284c7 28%,
-    #059669 52%,
-    #0ea5e9 76%,
-    #0891b2 100%
+    #0284c7 35%,
+    #059669 70%,
+    #0ea5e9 100%
   );
-  background-size: 220% 100%;
-  animation: liquidTextSweep 5.5s linear infinite;
+  background-size: 100% 100%;
 }
 
 .dark .hero-liquid-text {
   background-image: linear-gradient(
     110deg,
     #22d3ee 0%,
-    #7dd3fc 24%,
-    #34d399 48%,
-    #a78bfa 74%,
-    #22d3ee 100%
+    #7dd3fc 32%,
+    #34d399 66%,
+    #a78bfa 100%
   );
-  background-size: 220% 100%;
-  animation: liquidTextSweep 5.5s linear infinite;
-}
-
-@keyframes liquidTextSweep {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 220% 50%;
-  }
+  background-size: 100% 100%;
 }
 
 .universe-paused *,

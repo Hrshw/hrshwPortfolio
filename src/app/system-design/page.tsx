@@ -30,8 +30,8 @@ const ARCHITECTURE_COMPARISON = [
     compute: "Native Auto-Instrument SDK + Node.js Ingest",
     queue: "Async Buffered Ingestion Queue",
     storage: "DynamoDB (sessions) + MongoDB (analytics)",
-    scalingPattern: "Local in-memory PII scrubbing with direct proxy bypass; deterministic + local NLI triage",
-    outcome: "2M+ traces/month · 70% faster debugging · GDPR zero-trust",
+    scalingPattern: "Local in-memory redaction of configured PII fields with optional direct proxy bypass; deterministic + local NLI triage",
+    outcome: "Early access · 2M+ traces/month reported · 70% faster debugging reported",
     href: "/insights/observyze-llm-pipeline-audit",
   },
   {
@@ -41,7 +41,7 @@ const ARCHITECTURE_COMPARISON = [
     queue: "BullMQ + ioredis rate-paced sweeps",
     storage: "MongoDB resource-state cache",
     scalingPattern: "14-day hourly metric compaction before LLM synthesis + API key rotation",
-    outcome: "35% average AWS spend reduction with safe rollback guardrails",
+    outcome: "~35% staging pilot reduction with safe rollback guardrails",
     href: "/insights/subtrackhub-cloud-cost-optimization",
   },
   {

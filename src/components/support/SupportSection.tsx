@@ -220,7 +220,7 @@ export default function SupportSection() {
                     htmlFor="support-note"
                     className="block text-xs font-mono text-zinc-500 dark:text-zinc-400 tracking-widest uppercase mb-2"
                   >
-                    Note <span className="text-zinc-400 dark:text-zinc-600 normal-case">(optional)</span>
+                    Note <span className="text-zinc-600 dark:text-zinc-400 normal-case">(optional)</span>
                   </label>
                   <input
                     id="support-note"
@@ -287,7 +287,7 @@ export default function SupportSection() {
             {/* UPI ID fallback */}
             {config.upiEnabled && (
               <div className="flex items-center justify-center gap-3 pt-2 border-t border-black/5 dark:border-white/5">
-                <span className="text-xs font-mono text-zinc-500 dark:text-zinc-500">
+                <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
                   UPI ID: {config.upiId}
                 </span>
                 <button

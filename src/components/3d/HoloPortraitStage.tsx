@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { universeScrollState, useUniverseMotionPaused } from "@/lib/universe-motion";
 
 interface CornerShard {
@@ -241,12 +242,12 @@ export default function HoloPortraitStage() {
           className="relative w-full h-full rounded-2xl overflow-hidden bg-[#05070d] border border-cyan-400/40 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85),0_0_40px_rgba(34,211,238,0.18)]"
           style={{ transform: "translateZ(0px)" }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photoSource === "holo" ? "/rahul-3d-holo-hd.webp" : "/rahul.png"}
+          <Image
+            src={photoSource === "holo" ? "/rahul-3d-holo-hd.webp" : "/rahul-hd.webp"}
             alt="Rahul Singh Shekhawat"
-            fetchPriority="high"
-            decoding="async"
+            width={768}
+            height={1024}
+            sizes="(max-width: 640px) 248px, 272px"
             className="w-full h-full object-cover object-top"
           />
 

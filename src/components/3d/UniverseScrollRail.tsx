@@ -62,7 +62,7 @@ export default function UniverseScrollRail() {
   return (
     <nav
       aria-label="Section Progress Rail"
-      className="hidden xl:flex fixed right-2.5 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-2 py-2.5 px-1.5 rounded-full bg-white/65 dark:bg-[#080B13]/65 backdrop-blur-md border border-slate-900/10 dark:border-white/10 shadow-sm"
+      className="hidden xl:flex fixed right-2 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-0.5 py-2 px-1 rounded-full bg-white/65 dark:bg-[#080B13]/65 backdrop-blur-md border border-slate-900/10 dark:border-white/10 shadow-sm"
     >
       {RULER_STOPS.map((stop, idx) => {
         const isActive = idx === activeIndex;
@@ -74,7 +74,7 @@ export default function UniverseScrollRail() {
             onClick={() => jumpTo(stop.id)}
             aria-label={stop.label}
             aria-current={isActive ? "location" : undefined}
-            className="group relative flex items-center justify-end w-4 h-2.5 focus:outline-none"
+            className="group relative flex items-center justify-center w-6 h-6 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           >
             {/* Out-of-flow hover tooltip — never widens the rail or covers page text */}
             <span className="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-md bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono text-[10px] uppercase tracking-wider whitespace-nowrap opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-md">

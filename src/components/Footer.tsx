@@ -21,10 +21,7 @@ const EXPLORE_LINKS = [
 
 const RESOURCE_LINKS = [
   { label: "WhatsApp", href: getWhatsAppUrl(), external: true },
-  { label: "RSS feed", href: "/rss.xml" },
   { label: "Resume (PDF)", href: "/resume.pdf", external: true },
-  { label: "llms.txt", href: "/llms.txt" },
-  { label: "llms-full.txt", href: "/llms-full.txt" },
   { label: "GitHub", href: "https://github.com/Hrshw", external: true },
 ];
 
@@ -140,7 +137,7 @@ export default function Footer() {
 
           {/* Explore */}
           <div className="flex flex-col gap-3">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400">
               Explore
             </p>
             <nav className="flex flex-col gap-2 text-sm">
@@ -158,7 +155,7 @@ export default function Footer() {
 
           {/* Focus areas */}
           <div className="flex flex-col gap-3">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400">
               Focus Areas
             </p>
             <nav className="flex flex-col gap-2 text-sm">
@@ -176,7 +173,7 @@ export default function Footer() {
 
           {/* Resources + LinkedIn */}
           <div className="flex flex-col gap-3">
-            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500">
+            <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400">
               Resources
             </p>
             <nav className="flex flex-col gap-2 text-sm">
@@ -212,7 +209,7 @@ export default function Footer() {
         <KineticWordmark />
 
         {/* Copyright & Keyboard Shortcuts Row */}
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-500">
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
           <span>© {new Date().getFullYear()} Rahul Singh Shekhawat</span>
           <span className="flex items-center gap-3">
             <button

@@ -508,7 +508,7 @@ export default function GlobalEdgeGlobe3D() {
   return (
     <div ref={containerRef} className="w-full flex flex-col gap-2">
       <div
-        className="w-full h-[245px] sm:h-[270px] relative cursor-grab active:cursor-grabbing"
+        className="w-full h-[245px] sm:h-[270px] relative overflow-hidden cursor-grab active:cursor-grabbing"
         title="Drag to spin 3D global cloud deployment topology"
       >
         <WebGLErrorBoundary fallback={<GlobeFallback />}>
@@ -518,6 +518,7 @@ export default function GlobalEdgeGlobe3D() {
             <Canvas
               camera={{ position: [0, 0.25, 4.3], fov: 44 }}
               dpr={[1, 1.85]}
+              resize={{ offsetSize: true }}
               frameloop={inView && !paused ? "always" : "demand"}
               gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
             >

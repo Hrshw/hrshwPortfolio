@@ -201,6 +201,7 @@ export default function HireForm({
         <label htmlFor="hire-website">Website</label>
         <input
           id="hire-website"
+          name="website"
           type="text"
           tabIndex={-1}
           autoComplete="off"
@@ -212,6 +213,8 @@ export default function HireForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field label={d.nameLabel} error={errors.name}>
           <input
+            id="hire-name"
+            name="name"
             type="text"
             value={name}
             onChange={(e) => {
@@ -226,6 +229,8 @@ export default function HireForm({
         </Field>
         <Field label={d.emailLabel} error={errors.email}>
           <input
+            id="hire-email"
+            name="email"
             type="email"
             value={email}
             onChange={(e) => {
@@ -242,6 +247,8 @@ export default function HireForm({
 
       <Field label={`${d.companyLabel} (${d.optional})`}>
         <input
+          id="hire-company"
+          name="company"
           type="text"
           value={company}
           onChange={(e) => setCompany(e.target.value)}
@@ -332,6 +339,8 @@ export default function HireForm({
         error={errors.details}
       >
         <textarea
+          id="hire-details"
+          name="details"
           value={details}
           onChange={(e) => {
             setDetails(e.target.value);

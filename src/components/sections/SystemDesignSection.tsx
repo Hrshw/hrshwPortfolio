@@ -7,15 +7,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import ScrollReveal3D from "@/components/ui/ScrollReveal3D";
+import ViewportLazyMount from "@/components/ui/ViewportLazyMount";
 import { BlueprintCrosshairs } from "@/components/ui/BlueprintGrid";
 import { ensureGsapPlugins, gsap } from "@/lib/gsap-plugins";
-import { useUniverseMotionPaused } from "@/lib/universe-motion";
+import { detectWebGLQuality, useUniverseMotionPaused } from "@/lib/universe-motion";
 import {
   ARCH_TOPOLOGIES,
   type ArchNodeMeta,
   type ArchSpecCategory,
   type ArchSystemId,
-} from "@/components/3d/ArchitectureScene3D";
+} from "@/components/3d/architecture-data";
 
 const ArchitectureScene3D = dynamic(
   () => import("@/components/3d/ArchitectureScene3D"),
@@ -125,7 +126,7 @@ const ARCH_SPECS: ArchitectureSpec[] = [
     subtitle: "Zero-Trust AI Observability & Agent Safety Platform",
     insightHref: "/insights/observyze-llm-pipeline-audit",
     spikeSummary:
-      "Async buffer absorbs 10× trace surge · Local in-memory PII scrubber & NLI filters protect GDPR boundary & API budget.",
+      "Async buffer absorbs 10× trace surge · Local in-memory redaction of configured PII fields & NLI filters protect provider calls & API budget.",
     scaling: [
       "Compiled the hot-path SDK instrumentation core for sub-millisecond overhead per LLM span.",
       "Decoupled ingestion from database persistence using an async message buffer to absorb traffic spikes cleanly.",
@@ -134,12 +135,12 @@ const ARCH_SPECS: ArchitectureSpec[] = [
     costOpt: [
       "Deterministic checks (schema/syntax validation) catch common failures at zero LLM token cost.",
       "Local NLI grounding evaluators resolve ~85% of checks without calling frontier models.",
-      "Cold-storage archival keeps hot analytical collections fast while preserving full GDPR audit trails.",
+      "Cold-storage archival keeps hot analytical collections fast while preserving reproducible audit trails.",
     ],
     monitoring: [
       "Renders parent-child trace trees mapping prompts, vector retrieval chunks, tool calls, latency, and token cost.",
       "Scores hallucinations with a 3-class verdict system (entailed / neutral / contradicted) and circuit breakers.",
-      "Executes local in-memory PII scrubbing with direct proxy bypass so sensitive payloads never cross third-party proxies.",
+      "Executes local in-memory redaction of configured pattern fields (emails, API keys, SSNs, Luhn-checked cards) before telemetry export, with optional direct proxy bypass.",
     ],
     cicd: [
       "Monorepo workspace pipelines selectively build, lint, and test affected SDK & ingest packages on every PR.",
@@ -317,13 +318,23 @@ export default function SystemDesignSection({
   headingLevel = "h2",
 }: SystemDesignSectionProps) {
   const [activeTab, setActiveTab] = useState<ArchSystemId>("capitalens");
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("2d");
   const [spikeMode, setSpikeMode] = useState(false);
   const [selectedNode, setSelectedNode] = useState<ArchNodeMeta>(
     ARCH_TOPOLOGIES.capitalens.nodes[2]
   );
   const telemetryRef = useRef<HTMLDivElement>(null);
   const paused = useUniverseMotionPaused();
+
+  // Promote desktop hardware GPUs to 3D Stage automatically while keeping mobile crisp on 2D Spec
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    if (desktop && fine && detectWebGLQuality() !== "fallback") {
+      const id = window.setTimeout(() => setViewMode("3d"), 0);
+      return () => window.clearTimeout(id);
+    }
+  }, []);
 
   const selectTab = (tabId: ArchSystemId) => {
     setActiveTab(tabId);
@@ -464,7 +475,7 @@ export default function SystemDesignSection({
                 onClick={() => setViewMode("3d")}
                 className={`px-3 py-1.5 rounded-full transition-colors ${viewMode === "3d"
                   ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold"
-                  : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
                   }`}
               >
                 3D Stage
@@ -474,7 +485,7 @@ export default function SystemDesignSection({
                 onClick={() => setViewMode("2d")}
                 className={`px-3 py-1.5 rounded-full transition-colors ${viewMode === "2d"
                   ? "bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-semibold"
-                  : "text-zinc-500 hover:text-zinc-900 dark:hover:text-white"
+                  : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white"
                   }`}
               >
                 2D Spec
@@ -517,11 +528,7 @@ export default function SystemDesignSection({
             {/* Stage */}
             <div className="flex-1 relative bg-[radial-gradient(ellipse_at_center,#edf2f8_0%,#f5f8fc_100%)] dark:bg-[radial-gradient(ellipse_at_center,#0b1120_0%,#06080f_72%,#040509_100%)]">
               {viewMode === "3d" ? (
-                <ArchitectureScene3D
-                  systemId={activeTab}
-                  selectedNodeId={selectedNode.id}
-                  spikeMode={spikeMode}
-                  onSelectNode={setSelectedNode}
+                <ViewportLazyMount
                   fallback={
                     <Blueprint2DTopology
                       systemId={activeTab}
@@ -530,7 +537,22 @@ export default function SystemDesignSection({
                       onSelectNode={setSelectedNode}
                     />
                   }
-                />
+                >
+                  <ArchitectureScene3D
+                    systemId={activeTab}
+                    selectedNodeId={selectedNode.id}
+                    spikeMode={spikeMode}
+                    onSelectNode={setSelectedNode}
+                    fallback={
+                      <Blueprint2DTopology
+                        systemId={activeTab}
+                        selectedNodeId={selectedNode.id}
+                        spikeMode={spikeMode}
+                        onSelectNode={setSelectedNode}
+                      />
+                    }
+                  />
+                </ViewportLazyMount>
               ) : (
                 <Blueprint2DTopology
                   systemId={activeTab}
@@ -551,7 +573,7 @@ export default function SystemDesignSection({
                 <div>
                   <div className="font-mono text-xs font-semibold text-zinc-950 dark:text-white">
                     {selectedNode.label}{" "}
-                    <span className="font-normal text-zinc-500">· {selectedNode.sublabel}</span>
+                    <span className="font-normal text-zinc-600 dark:text-zinc-400">· {selectedNode.sublabel}</span>
                   </div>
                 </div>
               </div>

@@ -10,9 +10,10 @@ import { hireDict } from "@/lib/hire-i18n";
 // ---------------------------------------------------------------------------
 // /hire — private project-inquiry page (EN + हिंदी).
 //
-// Deliberately NOT linked in the nav and NOINDEXED (robots.txt + meta robots),
-// so it never surfaces in search engines or crawls. Share the URL directly
-// with potential clients. Rates/pricing live in src/lib/hire.ts; translations
+// Deliberately NOT linked in the nav and NOINDEXED (X-Robots-Tag HTTP header
+// + meta robots noindex, nofollow — left unblocked in robots.txt per Google
+// docs so crawlers can observe the noindex directive), so it never surfaces
+// in search engines. Share the URL directly with potential clients. Rates/pricing live in src/lib/hire.ts; translations
 // in src/lib/hire-i18n.ts. Data is always stored in canonical English.
 // ---------------------------------------------------------------------------
 export default function HirePage() {

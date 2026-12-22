@@ -63,12 +63,12 @@ export default async function SpecializationPage({ params }: PageProps) {
     ],
   };
 
-  const faqEntities = capability.approach.map((section) => ({
+  const faqEntities = capability.faqs.map((faq) => ({
     "@type": "Question",
-    name: `How do you approach ${section.heading.toLowerCase()} in ${capability.name}?`,
+    name: faq.question,
     acceptedAnswer: {
       "@type": "Answer",
-      text: section.body,
+      text: faq.answer,
     },
   }));
 
@@ -126,7 +126,7 @@ export default async function SpecializationPage({ params }: PageProps) {
         <div className="px-6 md:px-12 pb-24">
           {/* Visible breadcrumb trail, matching the BreadcrumbList schema above */}
           <nav aria-label="Breadcrumb" className="mb-10">
-            <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-500">
+            <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
               <li>
                 <Link href="/" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
                   Home
@@ -155,19 +155,24 @@ export default async function SpecializationPage({ params }: PageProps) {
             </p>
           </div>
 
-          {/* Visible Q&A Engineering Breakdown (mirrors FAQPage JSON-LD 1:1 for AEO/GEO) */}
-          <div className="mt-16 space-y-10">
-            {capability.approach.map((section) => (
-              <section key={section.heading} className="border-l-2 border-cyan-500/40 pl-6">
-                <p className="font-mono text-xs text-cyan-700 dark:text-cyan-400 mb-1.5">
-                  Q: How do you approach {section.heading.toLowerCase()} in {capability.name}?
-                </p>
+          {/* Visible Q&A Engineering Breakdown (single shared source matching FAQPage JSON-LD 1:1) */}
+          <div className="mt-16 space-y-12">
+            {capability.faqs.map((faq) => (
+              <section key={faq.question} className="border-l-2 border-cyan-500/40 pl-6">
                 <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white mb-3">
-                  {section.heading}
+                  {faq.question}
                 </h2>
-                <p className="text-zinc-700 dark:text-zinc-300 text-base md:text-lg leading-relaxed max-w-4xl">
-                  {section.body}
+                <p className="aeo-answer text-zinc-900 dark:text-zinc-100 text-base md:text-lg font-medium leading-relaxed max-w-4xl mb-4">
+                  {faq.answer}
                 </p>
+                <div className="max-w-4xl rounded-2xl bg-black/[0.025] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07] p-5 sm:p-6">
+                  <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-cyan-700 dark:text-cyan-400 mb-2">
+                    {faq.exampleHeading}
+                  </h3>
+                  <p className="text-zinc-700 dark:text-zinc-300 text-sm sm:text-base leading-relaxed">
+                    {faq.exampleBody}
+                  </p>
+                </div>
               </section>
             ))}
           </div>
@@ -192,7 +197,7 @@ export default async function SpecializationPage({ params }: PageProps) {
 
             <div className="space-y-6">
               <section className="bg-black/5 dark:bg-zinc-900/30 backdrop-blur-xl border border-black/5 dark:border-white/5 rounded-3xl p-8 transition-colors duration-500">
-                <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-5">
+                <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mb-5">
                   By the numbers
                 </h2>
                 <dl className="space-y-5">
@@ -203,7 +208,7 @@ export default async function SpecializationPage({ params }: PageProps) {
                         <span className="block text-3xl font-black tracking-tight text-zinc-900 dark:text-white">
                           {metric.value}
                         </span>
-                        <span className="block text-sm text-zinc-500 dark:text-zinc-500 font-light mt-1">
+                        <span className="block text-sm text-zinc-600 dark:text-zinc-400 font-light mt-1">
                           {metric.label}
                         </span>
                       </dd>
@@ -213,7 +218,7 @@ export default async function SpecializationPage({ params }: PageProps) {
               </section>
 
               <section className="bg-black/5 dark:bg-zinc-900/30 backdrop-blur-xl border border-black/5 dark:border-white/5 rounded-3xl p-8 transition-colors duration-500">
-                <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-5">
+                <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400 mb-5">
                   Stack
                 </h2>
                 <ul className="flex flex-wrap gap-2">

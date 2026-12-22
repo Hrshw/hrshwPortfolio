@@ -146,7 +146,7 @@ export default function TerminalDrawer({ open, onClose }: TerminalDrawerProps) {
         } else if (arg === "env-secret-lock" || arg === "env") {
           setLogs([
             ...next,
-            { kind: "accent", text: "ENV-SECRET-LOCK // Zero-Knowledge Local Secret CLI" },
+            { kind: "accent", text: "ENV-SECRET-LOCK // Client-Side Encrypted Local Secret CLI" },
             { kind: "output", text: "• PBKDF2 key derivation + AES-256-GCM authenticated encryption" },
             { kind: "output", text: "• In-memory process injection + automated Git pre-commit leak guard" },
             { kind: "output", text: "• Repo: https://github.com/Hrshw/env-secret-lock" },
@@ -182,7 +182,7 @@ export default function TerminalDrawer({ open, onClose }: TerminalDrawerProps) {
           ...next,
           { kind: "accent", text: "Email:    rahulsinghpilani7@gmail.com" },
           { kind: "output", text: "GitHub:   https://github.com/Hrshw" },
-          { kind: "output", text: "LinkedIn: https://www.linkedin.com/in/rahul-singh-shekhawat-b4ba481ab" },
+          { kind: "output", text: "LinkedIn: https://www.linkedin.com/in/rahul-singh-shekhawat-hrshw/" },
         ]);
         break;
       case "theme": {
@@ -331,6 +331,9 @@ export default function TerminalDrawer({ open, onClose }: TerminalDrawerProps) {
               <span className="text-cyan-400 shrink-0">rahul@observatory:~$</span>
               <input
                 ref={inputRef}
+                id="terminal-command-input"
+                name="terminal-command-input"
+                aria-label="Interactive terminal command input"
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

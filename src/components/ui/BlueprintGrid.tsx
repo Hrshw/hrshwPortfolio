@@ -47,46 +47,68 @@ export function BlueprintDivider() {
       return;
     }
 
-    ensureGsapPlugins();
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: wrap,
-          start: "top 90%",
-          once: true,
-        },
-      });
+    const setup = () => {
+      if (cancelled || !wrapRef.current || !beamRef.current) return;
+      ensureGsapPlugins();
 
-      tl.fromTo(
-        beam,
-        { drawSVG: "50% 50%", opacity: 0.9 },
-        {
-          drawSVG: "0% 100%",
-          opacity: 0.45,
-          duration: 1.05,
-          ease: "quantumOut",
-        },
-        0
-      );
-
-      if (leftMarkRef.current && rightMarkRef.current) {
-        tl.fromTo(
-          [leftMarkRef.current, rightMarkRef.current],
-          { scale: 0.4, rotate: -90, opacity: 0 },
-          {
-            scale: 1,
-            rotate: 0,
-            opacity: 1,
-            duration: 0.65,
-            ease: "kineticSnap",
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: wrap,
+            start: "top 92%",
+            once: true,
           },
-          0.12
-        );
-      }
-    }, wrap);
+        });
 
-    return () => ctx.revert();
+        tl.fromTo(
+          beam,
+          { drawSVG: "50% 50%", opacity: 0.9 },
+          {
+            drawSVG: "0% 100%",
+            opacity: 0.45,
+            duration: 1.05,
+            ease: "quantumOut",
+          },
+          0
+        );
+
+        if (leftMarkRef.current && rightMarkRef.current) {
+          tl.fromTo(
+            [leftMarkRef.current, rightMarkRef.current],
+            { scale: 0.4, rotate: -90 },
+            {
+              scale: 1,
+              rotate: 0,
+              duration: 0.65,
+              ease: "kineticSnap",
+            },
+            0.12
+          );
+        }
+      }, wrap);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (win.requestIdleCallback) {
+      idleId = win.requestIdleCallback(setup, { timeout: 700 });
+    } else {
+      timeoutId = window.setTimeout(setup, 100);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      ctx?.revert();
+    };
   }, [paused]);
 
   return (

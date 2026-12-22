@@ -32,7 +32,7 @@ const TRACE_SPANS = [
     offsetPct: 30,
     widthPct: 12,
     color: "bg-emerald-400",
-    detail: "Zero-trust local in-memory PII redaction + direct proxy bypass before egress (GDPR).",
+    detail: "Local in-memory redaction of configured PII fields (emails, API keys, SSNs, Luhn-checked cards) + optional direct provider bypass.",
   },
   {
     id: "eval",
@@ -56,7 +56,7 @@ export function ObservyzeTraceDemo() {
           <span>trace_8f2a9c</span>
         </div>
         <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px]">
-          ENTAILED · GDPR SAFE
+          ENTAILED · REDACTED
         </span>
       </div>
 

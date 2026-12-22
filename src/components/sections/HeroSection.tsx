@@ -11,6 +11,8 @@ import Magnetic from "@/components/ui/MagneticButton";
 import InteractiveHeadline from "@/components/hero/InteractiveHeadline";
 import HoloPortraitStage from "@/components/3d/HoloPortraitStage";
 import {
+  detectWebGLQuality,
+  onFirstScrollInteraction,
   universeScrollState,
   useUniverseMotionPaused,
 } from "@/lib/universe-motion";
@@ -37,7 +39,7 @@ interface HeroProps {
 
 const STATS = [
   { value: "4+", target: 4, suffix: "+", decimals: 0, label: "Production SaaS" },
-  { value: "35%", target: 35, suffix: "%", decimals: 0, label: "Avg AWS Cost Cut" },
+  { value: "35%", target: 35, suffix: "%", decimals: 0, label: "Staging AWS Cut" },
   { value: "10M+", target: 10, suffix: "M+", decimals: 0, label: "Traces Processed" },
   { value: "99.9%", target: 99.9, suffix: "%", decimals: 1, label: "Check Success" },
 ];
@@ -50,15 +52,19 @@ const HERO_SYSTEMS: {
   summary: string;
   insightHref: string;
   accentDot: string;
+  accentHex: string;
+  secondaryHex: string;
 }[] = [
     {
       key: "observyze",
       name: "Observyze",
       formation: "NEURAL TRACE LATTICE",
-      metric: "2M+ traces/mo · 0.4ms overhead",
-      summary: "Zero-trust AI observability with local in-memory PII scrubbing & hybrid evals.",
+      metric: "Early access · 2M+ traces/mo",
+      summary: "AI observability with in-memory SDK redaction of configured PII fields & hybrid evals.",
       insightHref: "/insights/observyze-llm-pipeline-audit",
       accentDot: "bg-cyan-400",
+      accentHex: "#22d3ee",
+      secondaryHex: "#a78bfa",
     },
     {
       key: "pulseguard",
@@ -68,26 +74,127 @@ const HERO_SYSTEMS: {
       summary: "Event-driven ECS Fargate + BullMQ monitoring with Z-score anomaly filtering.",
       insightHref: "/insights/pulseguard-realtime-monitoring-anomalies",
       accentDot: "bg-emerald-400",
+      accentHex: "#38bdf8",
+      secondaryHex: "#10b981",
     },
     {
       key: "subtrackhub",
       name: "SubTrackHub",
       formation: "MULTI-CLOUD STRATUM",
-      metric: "35% avg AWS spend reduction",
+      metric: "35% staging pilot cut",
       summary: "Multi-cloud billing telemetry paired with Gemini FinOps optimization plans.",
       insightHref: "/insights/subtrackhub-cloud-cost-optimization",
       accentDot: "bg-violet-400",
+      accentHex: "#a78bfa",
+      secondaryHex: "#22d3ee",
     },
     {
       key: "env-secret-lock",
       name: "env-secret-lock",
       formation: "CIPHER HELIX SHIELD",
       metric: "AES-256-GCM · 5+ eng teams",
-      summary: "Zero-knowledge local secret manager CLI with Git pre-commit leak protection.",
+      summary: "Client-side encrypted local secret manager CLI with Git pre-commit leak protection.",
       insightHref: "/insights/env-secret-lock-cryptography",
       accentDot: "bg-amber-400",
+      accentHex: "#f59e0b",
+      secondaryHex: "#22d3ee",
     },
   ];
+
+function HeroCorePreview({
+  primaryHex,
+  secondaryHex,
+  formation,
+  showTapButton,
+  onEnable3D,
+}: {
+  primaryHex: string;
+  secondaryHex: string;
+  formation: string;
+  showTapButton?: boolean;
+  onEnable3D?: () => void;
+}) {
+  return (
+    <div className="w-full h-full flex items-center justify-center relative overflow-hidden p-6">
+      <div
+        className="w-56 h-56 rounded-full blur-3xl opacity-35"
+        style={{
+          background: `radial-gradient(circle, ${primaryHex}, ${secondaryHex}, transparent 72%)`,
+        }}
+        aria-hidden="true"
+      />
+      <svg
+        viewBox="0 0 280 280"
+        className="absolute w-64 h-64 sm:w-72 sm:h-72 opacity-85"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="140"
+          cy="140"
+          r="116"
+          stroke={primaryHex}
+          strokeOpacity="0.35"
+          strokeWidth="1.2"
+          strokeDasharray="10 10 2 10"
+        />
+        <ellipse
+          cx="140"
+          cy="140"
+          rx="102"
+          ry="46"
+          transform="rotate(-24 140 140)"
+          stroke={secondaryHex}
+          strokeOpacity="0.55"
+          strokeWidth="1.25"
+        />
+        <ellipse
+          cx="140"
+          cy="140"
+          rx="94"
+          ry="40"
+          transform="rotate(28 140 140)"
+          stroke={primaryHex}
+          strokeOpacity="0.5"
+          strokeWidth="1.15"
+        />
+        <circle
+          cx="140"
+          cy="140"
+          r="56"
+          fill={`url(#heroPreviewCore-${formation.replace(/\s+/g, "")})`}
+          stroke={primaryHex}
+          strokeOpacity="0.65"
+          strokeWidth="1"
+        />
+        <circle cx="222" cy="96" r="3.5" fill={primaryHex} />
+        <circle cx="66" cy="184" r="3" fill={secondaryHex} />
+        <defs>
+          <radialGradient
+            id={`heroPreviewCore-${formation.replace(/\s+/g, "")}`}
+            cx="38%"
+            cy="34%"
+            r="68%"
+          >
+            <stop offset="0%" stopColor={primaryHex} stopOpacity="0.85" />
+            <stop offset="55%" stopColor={secondaryHex} stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#090d16" stopOpacity="0.9" />
+          </radialGradient>
+        </defs>
+      </svg>
+
+      {showTapButton && onEnable3D && (
+        <button
+          type="button"
+          onClick={onEnable3D}
+          className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-zinc-950/90 dark:bg-white/95 text-white dark:text-zinc-950 font-mono text-[11px] font-semibold shadow-lg border border-cyan-500/40 hover:scale-[1.03] transition-transform"
+        >
+          Tap for Live 3D
+        </button>
+      )}
+    </div>
+  );
+}
 
 const DEFAULT_EYEBROW = "Full-Stack · Cloud Infrastructure · AI Systems";
 
@@ -103,6 +210,9 @@ export default function HeroSection({
 }: HeroProps) {
   const [activeSystem, setActiveSystem] = useState<HeroSystemKey>("observyze");
   const [stageView, setStageView] = useState<"portrait" | "singularity">("singularity");
+  const [core3DActive, setCore3DActive] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(true);
+  const [canUseWebGL, setCanUseWebGL] = useState(false);
   const paused = useUniverseMotionPaused();
 
   const outerRef = useRef<HTMLElement>(null);
@@ -113,57 +223,80 @@ export default function HeroSection({
   const scrollCueRef = useRef<HTMLDivElement>(null);
   const eyebrowTextRef = useRef<HTMLSpanElement>(null);
   const stageBadgeRef = useRef<HTMLSpanElement>(null);
-  const statRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const currentSys = HERO_SYSTEMS.find((s) => s.key === activeSystem) ?? HERO_SYSTEMS[0];
   const eyebrowText = cleanEyebrow(eyebrow);
 
-  // GSAP Entrance Choreography: ScrambleText eyebrow decode + rolling KPI odometers
+  // Defer WebGL 3D Core on initial paint:
+  //  - Desktop hardware GPUs auto-upgrade on first interaction or idle after window.load
+  //  - Mobile stays on lightweight HeroCorePreview until the user taps "Tap for Live 3D"
   useEffect(() => {
     if (heading) return;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (paused || prefersReduced) return;
 
-    ensureGsapPlugins();
+    const desktop = window.matchMedia("(min-width: 768px)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const quality = detectWebGLQuality();
 
-    const ctx = gsap.context(() => {
-      if (eyebrowTextRef.current) {
-        gsap.to(eyebrowTextRef.current, {
-          duration: 1.0,
-          delay: 0.15,
-          scrambleText: {
-            text: eyebrowText,
-            chars: "01/\\>_#",
-            speed: 0.65,
-            revealDelay: 0.08,
-          },
-          ease: "none",
-        });
+    const syncId = window.setTimeout(() => {
+      setIsMobileViewport(!desktop);
+      setCanUseWebGL(quality !== "fallback");
+    }, 0);
+
+    if (!desktop || !finePointer || reduced || paused || quality === "fallback") {
+      return () => window.clearTimeout(syncId);
+    }
+
+    let mounted = false;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+
+    const activate = () => {
+      if (mounted) return;
+      mounted = true;
+      cleanup();
+      setCore3DActive(true);
+    };
+
+    const evts: (keyof WindowEventMap)[] = ["pointermove", "wheel", "scroll", "keydown"];
+    const cleanup = () => evts.forEach((e) => window.removeEventListener(e, activate));
+    evts.forEach((e) => window.addEventListener(e, activate, { passive: true, once: true }));
+
+    const scheduleIdle = () => {
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (win.requestIdleCallback) {
+        idleId = win.requestIdleCallback(activate, { timeout: 1800 });
+      } else {
+        timeoutId = window.setTimeout(activate, 1400);
       }
+    };
 
-      STATS.forEach((stat, idx) => {
-        const el = statRefs.current[idx];
-        if (!el) return;
-        const counter = { val: 0 };
-        gsap.to(counter, {
-          val: stat.target,
-          duration: 1.25,
-          delay: 0.35 + idx * 0.1,
-          ease: "quantumOut",
-          onUpdate: () => {
-            el.textContent = `${
-              stat.decimals > 0 ? counter.val.toFixed(stat.decimals) : Math.round(counter.val)
-            }${stat.suffix}`;
-          },
-        });
-      });
-    }, outerRef);
+    if (document.readyState === "complete") {
+      scheduleIdle();
+    } else {
+      window.addEventListener("load", scheduleIdle, { once: true });
+    }
 
-    return () => ctx.revert();
-  }, [heading, eyebrowText, paused]);
+    return () => {
+      window.clearTimeout(syncId);
+      cleanup();
+      window.removeEventListener("load", scheduleIdle);
+      const win = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idleId !== undefined && win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [heading, paused]);
 
   // Scramble-decode the right-stage telemetry chip when switching 3D Portrait / 3D Core / System
+  const stageBadgeMountedRef = useRef(false);
   useEffect(() => {
+    if (!stageBadgeMountedRef.current) {
+      stageBadgeMountedRef.current = true;
+      return;
+    }
     if (heading || paused) return;
     const badge = stageBadgeRef.current;
     if (!badge) return;
@@ -190,11 +323,12 @@ export default function HeroSection({
     };
   }, [heading, paused, stageView, currentSys.formation]);
 
-  // pedagogiaparma.it-inspired Pinned Hero Assembly & Portal Dive Transition
+  // pedagogiaparma.it-inspired Sticky Hero Assembly & Portal Dive Transition
+  // Uses native CSS sticky pinning on desktop (zero .pin-spacer DOM wrap -> 0.000 CLS)
+  // and schedules ScrollTrigger registration inside requestIdleCallback for smooth hydration.
   useEffect(() => {
     if (heading) return;
 
-    ensureGsapPlugins();
     const outer = outerRef.current;
     const stage = pinStageRef.current;
     const left = leftColRef.current;
@@ -211,91 +345,98 @@ export default function HeroSection({
 
     universeScrollState.heroPortalProgress = 0;
 
-    const ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
 
-      mm.add("(min-width: 1024px)", () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: stage,
-            start: "top top",
-            end: "+=115%",
-            pin: true,
-            scrub: 0.5,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              universeScrollState.heroPortalProgress = self.progress;
+    const setup = () => {
+      if (cancelled || !outerRef.current) return;
+      ensureGsapPlugins();
+
+      ctx = gsap.context(() => {
+        const mm = gsap.matchMedia();
+
+        mm.add("(min-width: 1024px)", () => {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: outer,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 0.5,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                universeScrollState.heroPortalProgress = self.progress;
+              },
             },
-          },
-        });
+          });
 
-        // 0.00 -> 0.44: Left column stays crisp while the 4 shards magnetically lock onto the 2K 3D Portrait!
-        // 0.44 -> 0.88: Left column gently rises & dissolves (never clipped horizontally!),
-        //               while the Right 3D Stage elevates & dives cleanly toward the viewer!
-        tl.to(
-          left,
-          {
-            y: -34,
-            opacity: 0.08,
-            scale: 0.97,
-            ease: "power2.inOut",
-            duration: 0.48,
-          },
-          0.42
-        );
-
-        tl.to(
-          card,
-          {
-            scale: 1.035,
-            opacity: 0.0,
-            ease: "power2.in",
-            duration: 0.24,
-          },
-          0.76
-        );
-
-        if (cue) {
           tl.to(
-            cue,
+            left,
             {
-              opacity: 0,
-              y: 12,
-              duration: 0.28,
-              ease: "power1.out",
+              y: -34,
+              opacity: 0.08,
+              scale: 0.97,
+              ease: "power2.inOut",
+              duration: 0.48,
             },
-            0.22
+            0.42
           );
-        }
-      });
 
-      // Mobile & tablet (< 1024px): smooth unpinned scroll-scrubbed shard lock + 3D portal parallax
-      mm.add("(max-width: 1023px)", () => {
-        gsap.set(card, { transformPerspective: 1100 });
-
-        gsap.to(card, {
-          scale: 0.965,
-          y: -14,
-          rotateX: 2.5,
-          ease: "none",
-          scrollTrigger: {
-            trigger: outer,
-            start: "top top",
-            end: "bottom 28%",
-            scrub: 0.45,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              universeScrollState.heroPortalProgress = self.progress;
+          tl.to(
+            card,
+            {
+              scale: 1.035,
+              opacity: 0.0,
+              ease: "power2.in",
+              duration: 0.24,
             },
-          },
+            0.76
+          );
+
+          if (cue) {
+            tl.to(
+              cue,
+              {
+                opacity: 0,
+                y: 12,
+                duration: 0.28,
+                ease: "power1.out",
+              },
+              0.22
+            );
+          }
         });
-      });
-    }, outer);
+
+        // Mobile & tablet (< 1024px): smooth unpinned scroll-scrubbed shard lock + 3D portal parallax
+        mm.add("(max-width: 1023px)", () => {
+          gsap.set(card, { transformPerspective: 1100 });
+
+          gsap.to(card, {
+            scale: 0.965,
+            y: -14,
+            rotateX: 2.5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: outer,
+              start: "top top",
+              end: "bottom 28%",
+              scrub: 0.45,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                universeScrollState.heroPortalProgress = self.progress;
+              },
+            },
+          });
+        });
+      }, outer);
+    };
+
+    const unsubscribe = onFirstScrollInteraction(setup);
 
     return () => {
+      cancelled = true;
+      unsubscribe();
       universeScrollState.heroPortalProgress = 0;
-      ctx.revert();
+      ctx?.revert();
     };
   }, [heading, paused]);
 
@@ -346,12 +487,16 @@ export default function HeroSection({
     );
   }
 
-  // Flagship Homepage Pinned 100vh Observatory Hero (100% Original Live Copy)
+  // Flagship Homepage Sticky 100vh Observatory Hero (100% Original Live Copy, Zero CLS)
   return (
-    <section ref={outerRef} id="section-hero" className="relative z-10 overflow-x-clip">
+    <section
+      ref={outerRef}
+      id="section-hero"
+      className={`relative z-10 overflow-x-clip ${paused ? "" : "lg:h-[215vh]"}`}
+    >
       <div
         ref={pinStageRef}
-        className="w-full lg:min-h-screen flex flex-col justify-center pt-[76px] pb-5 px-6 md:px-12"
+        className="w-full lg:sticky lg:top-0 lg:min-h-screen flex flex-col pt-[76px] lg:pt-[96px] pb-5 px-6 md:px-12"
       >
         <div
           ref={heroCardRef}
@@ -376,12 +521,7 @@ export default function HeroSection({
               className="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-900/[0.08] dark:border-white/[0.08] will-change-transform"
             >
               <div>
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-slate-900/[0.1] dark:border-white/[0.1] bg-slate-900/[0.03] dark:bg-white/[0.04] mb-5"
-                >
+                <div className="inline-flex flex-wrap items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-slate-900/[0.1] dark:border-white/[0.1] bg-slate-900/[0.03] dark:bg-white/[0.04] mb-5">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -392,26 +532,19 @@ export default function HeroSection({
                   >
                     {eyebrowText}
                   </span>
-                </motion.div>
+                </div>
 
                 <InteractiveHeadline />
 
-                <motion.p
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-4 text-sm sm:text-base lg:text-[16.5px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl"
+                <p
+                  id="hero-intro"
+                  className="mt-5 text-sm sm:text-base lg:text-[16.5px] text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl"
                 >
                   {customTagline ||
-                    "Cloud & Full-Stack Engineer building event-driven AWS infrastructure, high-throughput Node.js services, and traceable AI observability platforms — and documenting the real architecture trade-offs behind them."}
-                </motion.p>
+                    "I’m a software engineer based in Mumbai building event-driven AWS infrastructure and high-throughput Node.js backends at Envint Services LLP. I also built Observyze to help developers trace AI agents, redact sensitive prompt fields in memory, and investigate failed LLM calls."}
+                </p>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-6 flex flex-wrap items-center gap-3"
-                >
+                <div className="mt-6 flex flex-wrap items-center gap-3">
                   <Magnetic>
                     <a
                       href="#section-enterprise"
@@ -453,23 +586,13 @@ export default function HeroSection({
                     </svg>
                     <span>Resume.pdf</span>
                   </a>
-                </motion.div>
+                </div>
               </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-6 pt-5 border-t border-slate-900/[0.08] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4"
-              >
-                {STATS.map((stat, idx) => (
+              <div className="mt-6 pt-5 border-t border-slate-900/[0.08] dark:border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {STATS.map((stat) => (
                   <div key={stat.label}>
-                    <div
-                      ref={(el) => {
-                        statRefs.current[idx] = el;
-                      }}
-                      className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums"
-                    >
+                    <div className="font-display text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white tabular-nums">
                       {stat.value}
                     </div>
                     <div className="mt-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
@@ -477,7 +600,7 @@ export default function HeroSection({
                     </div>
                   </div>
                 ))}
-              </motion.div>
+              </div>
             </div>
 
             {/* RIGHT COLUMN (5 cols): 2K HD 3D Portrait Portal + 3D Quantum Core Switcher */}
@@ -517,11 +640,21 @@ export default function HeroSection({
                 </div>
               </div>
 
-              <div className="flex-1 min-h-[290px] sm:min-h-[320px] relative">
+              <div className="flex-1 min-h-[290px] sm:min-h-[320px] relative overflow-hidden">
                 {stageView === "portrait" ? (
                   <HoloPortraitStage />
+                ) : core3DActive ? (
+                  <div className="absolute inset-0 overflow-hidden">
+                    <HeroSculptureCanvas activeSystem={activeSystem} />
+                  </div>
                 ) : (
-                  <HeroSculptureCanvas activeSystem={activeSystem} />
+                  <HeroCorePreview
+                    primaryHex={currentSys.accentHex}
+                    secondaryHex={currentSys.secondaryHex}
+                    formation={currentSys.formation}
+                    showTapButton={isMobileViewport && canUseWebGL}
+                    onEnable3D={() => setCore3DActive(true)}
+                  />
                 )}
               </div>
 

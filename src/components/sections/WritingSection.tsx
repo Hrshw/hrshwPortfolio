@@ -101,9 +101,11 @@ export default function WritingSection({
                 </div>
                 <Link
                   href={`/insights/${featured.slug}`}
-                  className="shrink-0 font-mono text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:underline underline-offset-4"
+                  className="shrink-0 font-mono text-xs font-medium text-cyan-700 dark:text-cyan-400 hover:underline underline-offset-4"
                 >
-                  Read →
+                  Read article
+                  <span className="sr-only">: {featured.title}</span>{" "}
+                  <span aria-hidden="true">→</span>
                 </Link>
               </div>
             </div>

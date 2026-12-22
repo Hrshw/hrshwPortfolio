@@ -52,6 +52,9 @@ function LoginGate({
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
+            id="admin-passcode"
+            name="passcode"
+            aria-label="Admin passcode"
             type="password"
             value={passcode}
             onChange={(e) => setPasscode(e.target.value)}
@@ -408,6 +411,9 @@ export default function AdminPage() {
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-zinc-500">₹</span>
                 <input
+                  id="admin-donation-amount"
+                  name="donationAmount"
+                  aria-label="Donation amount in INR"
                   type="text"
                   inputMode="decimal"
                   value={donationAmount}
@@ -656,6 +662,9 @@ export default function AdminPage() {
 
                   <div className="flex items-center gap-3 flex-wrap">
                     <select
+                      id={`inquiry-status-${q.id}`}
+                      name={`inquiry-status-${q.id}`}
+                      aria-label={`Status for inquiry from ${q.name}`}
                       value={q.status}
                       onChange={(e) =>
                         handleInquiryChange(q.id, {

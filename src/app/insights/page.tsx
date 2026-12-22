@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React from "react";
 import Link from "next/link";
 import { getAllInsights, getInsightBySlugOrNull } from "@/lib/insights";
 import { capabilities } from "@/lib/capabilities";
@@ -72,7 +72,7 @@ export default function InsightsPage() {
 
       <div className="max-w-5xl mx-auto">
         <nav aria-label="Breadcrumb" className="mb-8">
-          <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-500">
+          <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
             <li>
               <Link href="/" className="hover:text-zinc-950 dark:hover:text-white transition-colors">
                 Home
@@ -109,7 +109,7 @@ export default function InsightsPage() {
         </div>
 
         <section className="mb-12">
-          <h2 className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-500 mb-3.5">
+          <h2 className="text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-600 dark:text-zinc-400 mb-3.5">
             Browse by focus area
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -126,9 +126,7 @@ export default function InsightsPage() {
           </ul>
         </section>
 
-        <Suspense fallback={<div className="py-10 font-mono text-xs text-zinc-500">Loading articles…</div>}>
-          <InsightsBrowser items={insights} />
-        </Suspense>
+        <InsightsBrowser items={insights} />
       </div>
     </main>
   );

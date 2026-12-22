@@ -77,7 +77,7 @@ This reduced my debugging time by over **70%**.
 
 While the visual tracing solved my debugging loops, deploying it in enterprise environments immediately raised Infosec flags. Standard observability platforms require you to rewrite your API base URL to route your LLM calls through their third-party proxy gateway. If a user inputs proprietary IP, patient records (PII), or API keys, that data is instantly leaked outside your Virtual Private Cloud (VPC).
 
-To bridge the gap between telemetry and corporate compliance (GDPR, HIPAA), I architected **Compliance Mode**—a dual-layer security wrapper for the ingestion pipeline:
+To support privacy-sensitive workflows and compliance-oriented controls (such as GDPR and HIPAA redaction requirements—alongside an organization's own formal audits and BAAs), I architected **Compliance Mode**—a dual-layer security wrapper for the ingestion pipeline:
 
 1. **Direct Routing Bypass (`enableProxyRedirect: false`):** The client SDK communicates directly with the model providers (OpenAI, Anthropic). Telemetry packets bypass the Observyze proxy server completely.
 2. **Local SDK-side PII Scrubbing (`enablePiiRedaction: true`):** The SDK acts as in-memory middleware, scrubbing credit cards, SSNs, API keys, and emails on the client VPC before shipping the sanitized metadata logs.
@@ -120,7 +120,7 @@ export function scrubPromptPii(input: string): string {
 }
 ```
 
-This zero-data-leak pipeline runs with `<3ms` of overhead, giving developers deep visibility without security compromise.
+This local in-memory redaction pass runs with low overhead, reducing configured sensitive-field exposure before telemetry leaves the host.
 
 ## The Engineering Value
 
